@@ -94,13 +94,16 @@ BEGIN
                                             t.Properties_bAvatar
                                          ),
 
-                  ', "nChildren":  ',    IFNULL (cat.nCount, 0) + IFNULL (cap.nCount, 0),
+                  ', "nChildren":  ',    (SELECT COUNT(*) FROM RMTObject AS child
+                     WHERE child.ObjectHead_Parent_wClass = SBO_CLASS_RMTOBJECT
+                       AND child.ObjectHead_Parent_twObjectIx = t.ObjectHead_Self_twObjectIx)
+                  + (SELECT COUNT(*) FROM RMPObject AS child
+                     WHERE child.ObjectHead_Parent_wClass = SBO_CLASS_RMTOBJECT
+                       AND child.ObjectHead_Parent_twObjectIx = t.ObjectHead_Self_twObjectIx),
                  ' }'               
                ) AS `Object`
           FROM Results   AS x
           JOIN RMTObject AS t on t.ObjectHead_Self_twObjectIx = x.ObjectHead_Self_twObjectIx
-     LEFT JOIN (SELECT ObjectHead_Parent_twObjectIx, COUNT(*) AS nCount FROM RMTObject WHERE ObjectHead_Parent_wClass = SBO_CLASS_RMTOBJECT GROUP BY ObjectHead_Parent_twObjectIx) AS cat ON cat.ObjectHead_Parent_twObjectIx = t.ObjectHead_Self_twObjectIx
-     LEFT JOIN (SELECT ObjectHead_Parent_twObjectIx, COUNT(*) AS nCount FROM RMPObject WHERE ObjectHead_Parent_wClass = SBO_CLASS_RMTOBJECT GROUP BY ObjectHead_Parent_twObjectIx) AS cap ON cap.ObjectHead_Parent_twObjectIx = t.ObjectHead_Self_twObjectIx
          WHERE x.nResultSet = nResultSet;
 END$$
   
