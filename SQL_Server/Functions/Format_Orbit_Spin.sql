@@ -21,22 +21,73 @@
 DROP FUNCTION IF EXISTS dbo.Format_Orbit_Spin
 GO
 
-CREATE FUNCTION dbo.Format_Orbit_Spin
+DROP FUNCTION IF EXISTS dbo.Format_Orbit
+GO
+
+CREATE FUNCTION dbo.Format_Orbit
 (
-   @tmPeriod                 BIGINT,
-   @tmOrigin                 BIGINT,
+   @dtxPeriod                BIGINT,
+   @dtxOrigin                BIGINT,
+   @dA                       FLOAT (53),
+   @dB                       FLOAT (53),
+   @Precession_dX            FLOAT (53),
+   @Precession_dY            FLOAT (53),
+   @Precession_dZ            FLOAT (53),
+   @Axis_dX                  FLOAT (53),
+   @Axis_dY                  FLOAT (53)
+)
+RETURNS NVARCHAR (512)
+AS
+BEGIN
+      DECLARE @Axis_dZ FLOAT (53) = SQRT (IIF (1 - @Axis_dX * @Axis_dX - @Axis_dY * @Axis_dY > 0, 1 - @Axis_dX * @Axis_dX - @Axis_dY * @Axis_dY, 0))
+
+      RETURN ', "Orbit": ' +
+                '{ ' +
+                   '"dtxPeriod": '    + CAST (@dtxPeriod AS NVARCHAR (32))                                  +
+                 ', "dtxOrigin": '    + CAST (@dtxOrigin AS NVARCHAR (32))                                  +
+                 ', "dA": '           + dbo.Format_Double  (@dA)                                            +
+                 ', "dB": '           + dbo.Format_Double  (@dB)                                            +
+                 ', "d3Precession": ' + dbo.Format_Double3 (@Precession_dX, @Precession_dY, @Precession_dZ) +
+                 ', "dv3Axis": '      + dbo.Format_Double3 (@Axis_dX,       @Axis_dY,       @Axis_dZ      ) +
+               ' }'
+  END
+GO
+
+DROP FUNCTION IF EXISTS dbo.Format_Spin
+GO
+
+CREATE FUNCTION dbo.Format_Spin
+(
+   @dtxPeriod                BIGINT,
+   @dtxOrigin                BIGINT
+)
+RETURNS NVARCHAR (256)
+AS
+BEGIN
+      RETURN ', "Spin": ' +
+                '{ ' +
+                   '"dtxPeriod": ' + CAST (@dtxPeriod AS NVARCHAR (32)) +
+                 ', "dtxOrigin": ' + CAST (@dtxOrigin AS NVARCHAR (32)) +
+               ' }'
+  END
+GO
+
+DROP FUNCTION IF EXISTS dbo.Format_Ring
+GO
+
+CREATE FUNCTION dbo.Format_Ring
+(
    @dA                       FLOAT (53),
    @dB                       FLOAT (53)
 )
 RETURNS NVARCHAR (256)
 AS
 BEGIN
-      RETURN '{ ' + 
-                '"tmPeriod": ' + CAST (@tmPeriod AS NVARCHAR (32)) + ', ' +
-                '"tmOrigin": ' + CAST (@tmOrigin AS NVARCHAR (32)) + ', ' +
-                '"dA": '       + dbo.Format_Double (@dA)           + ', ' +
-                '"dB": '       + dbo.Format_Double (@dB)           +
-             ' }'
+      RETURN ', "Ring": ' +
+                '{ ' +
+                   '"dInner": ' + dbo.Format_Double (@dB) +
+                 ', "dOuter": ' + dbo.Format_Double (@dA) +
+               ' }'
   END
 GO
 

@@ -31,7 +31,7 @@ CREATE FUNCTION Format_Type_C
 RETURNS VARCHAR (256)
 DETERMINISTIC
 BEGIN
-      RETURN CONCAT ('{ "bType": ', CAST(bType AS CHAR), ', "bSubtype": ', CAST(bSubtype AS CHAR), ', "bFiction": ', CAST(bFiction AS CHAR), ' }');
+      RETURN CONCAT (', "bType": ', CAST(bType AS CHAR), ', "bSubtype": ', CAST(bSubtype AS CHAR), ', "bFiction": ', CAST(bFiction AS CHAR));
 END$$
   
 DELIMITER ;

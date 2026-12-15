@@ -1,6 +1,6 @@
 # MSF_Map_Db
 
-**MSF_Map_Db** is a SQL database project that provides persistent storage for the **Metaverse Spatial Fabric (MSF)** — a hierarchical 3D spatial object system designed for metaverse applications.
+**MSF_Map_Db** is a SQL database project that provides persistent storage for the **Metaverse Spatial Fabric (MSF)** - a hierarchical 3D spatial object system designed for metaverse applications.
 
 ## Overview
 
@@ -31,37 +31,39 @@ The spatial fabric consists of four object types arranged in a hierarchy:
 | [RMTObject](./MSF_Map_Db/RMTObject) | 72 | Terrestrial Object | Continent, Country, City, Parcel |
 | [RMPObject](./MSF_Map_Db/RMPObject) | 73 | Physical Object | Building, Tree, Furniture, Vehicle |
 
-**Celestial objects** exist at the universe scale — galaxies containing stars, stars with orbiting planets, planets with moons. These objects have properties like orbit, spin, mass, and gravity.
+All positions are in metres in a right-handed, Z-up frame. On a surface, +X is east, +Y north and +Z up.
 
-**Terrestrial objects** exist on the surface of celestial bodies — continents, countries, cities, parcels of land. These objects define regions using geographic or Cartesian coordinates.
+**Celestial objects** exist at the universe scale - galaxies containing stars, stars with orbiting planets, planets with moons. These objects have properties like orbit, spin, mass, and gravity.
 
-**Physical objects** are tangible 3D items placed in the world — buildings, trees, furniture, vehicles. These are the objects users directly interact with.
+**Terrestrial objects** exist on the surface of celestial bodies - continents, countries, cities, parcels of land. These objects define regions using geographic or Cartesian coordinates.
+
+**Physical objects** are tangible 3D items placed in the world - buildings, trees, furniture, vehicles. These are the objects users directly interact with.
 
 ### Object Reference
 
 Each object type has detailed documentation for its stored procedures:
 
 **RMRoot (Root Container)**
-- [Get Procedures](./MSF_Map_Db/RMRoot/Get) — Retrieve root and child objects
-- [Set Procedures](./MSF_Map_Db/RMRoot/Set) — Create, modify, and delete objects
-- [Call Procedures](./MSF_Map_Db/RMRoot/Call) — Events, validation, and utilities
+- [Get Procedures](./MSF_Map_Db/RMRoot/Get) - Retrieve root and child objects
+- [Set Procedures](./MSF_Map_Db/RMRoot/Set) - Create, modify, and delete objects
+- [Call Procedures](./MSF_Map_Db/RMRoot/Call) - Events, validation, and utilities
 
 **RMCObject (Celestial Object)**
-- [Get Procedures](./MSF_Map_Db/RMCObject/Get) — Retrieve celestial objects
-- [Search Procedures](./MSF_Map_Db/RMCObject/Search) — Find celestial objects by name
-- [Set Procedures](./MSF_Map_Db/RMCObject/Set) — Create and modify celestial objects
-- [Call Procedures](./MSF_Map_Db/RMCObject/Call) — Events, validation, and utilities
+- [Get Procedures](./MSF_Map_Db/RMCObject/Get) - Retrieve celestial objects
+- [Search Procedures](./MSF_Map_Db/RMCObject/Search) - Find celestial objects by name
+- [Set Procedures](./MSF_Map_Db/RMCObject/Set) - Create and modify celestial objects
+- [Call Procedures](./MSF_Map_Db/RMCObject/Call) - Events, validation, and utilities
 
 **RMTObject (Terrestrial Object)**
-- [Get Procedures](./MSF_Map_Db/RMTObject/Get) — Retrieve terrestrial objects
-- [Search Procedures](./MSF_Map_Db/RMTObject/Search) — Find terrestrial objects by name
-- [Set Procedures](./MSF_Map_Db/RMTObject/Set) — Create and modify terrestrial objects
-- [Call Procedures](./MSF_Map_Db/RMTObject/Call) — Events, validation, geo, and matrix operations
+- [Get Procedures](./MSF_Map_Db/RMTObject/Get) - Retrieve terrestrial objects
+- [Search Procedures](./MSF_Map_Db/RMTObject/Search) - Find terrestrial objects by name
+- [Set Procedures](./MSF_Map_Db/RMTObject/Set) - Create and modify terrestrial objects
+- [Call Procedures](./MSF_Map_Db/RMTObject/Call) - Events, validation, geo, and matrix operations
 
 **RMPObject (Physical Object)**
-- [Get Procedures](./MSF_Map_Db/RMPObject/Get) — Retrieve physical objects
-- [Set Procedures](./MSF_Map_Db/RMPObject/Set) — Create and modify physical objects
-- [Call Procedures](./MSF_Map_Db/RMPObject/Call) — Events, validation, and utilities
+- [Get Procedures](./MSF_Map_Db/RMPObject/Get) - Retrieve physical objects
+- [Set Procedures](./MSF_Map_Db/RMPObject/Set) - Create and modify physical objects
+- [Call Procedures](./MSF_Map_Db/RMPObject/Call) - Events, validation, and utilities
 
 ## Quick Start
 
@@ -78,7 +80,7 @@ EXEC dbo.get_RMRoot @sIPAddress = '127.0.0.1', @twRMRootIx = 1
 ### MySQL
 
 ```sql
-CALL get_RMRoot('127.0.0.1', 1);
+CALL get_RMRoot('127.0.0.1', 1, @nResult);
 ```
 
 ##
@@ -90,37 +92,33 @@ CALL get_RMRoot('127.0.0.1', 1);
 ### SQL Server
 
 ```sql
-DECLARE @twRMCObjectIx BIGINT
-
 EXEC dbo.set_RMRoot_RMCObject_Open
     @sIPAddress = '127.0.0.1',
     @twRPersonaIx = 1,
     @twRMRootIx = 1,
     @Name_wsRMCObjectId = 'Sol',
-    @Type_bType = 2,           -- Star
+    @Type_bType = 10,          -- Star
     @Type_bSubtype = 0,
     @Type_bFiction = 0,
     @Owner_twRPersonaIx = 1,
     -- ... additional parameters ...
-    @twRMCObjectIx = @twRMCObjectIx OUTPUT
+-- Returns result set: twRMCObjectIx
 ```
 
 ### MySQL
 
 ```sql
-SET @twRMCObjectIx = 0;
-
 CALL set_RMRoot_RMCObject_Open(
     '127.0.0.1',
     1,                         -- twRPersonaIx
     1,                         -- twRMRootIx
     'Sol',                     -- Name
-    2,                         -- Type (Star)
+    10,                        -- Type (Star)
     0,                         -- Subtype
     0,                         -- Fiction
     1,                         -- Owner
     -- ... additional parameters ...
-    @twRMCObjectIx
+    @nResult
 );
 ```
 
@@ -137,8 +135,8 @@ MSF_Map_Db follows a consistent naming convention:
 
 ## Related Projects
 
-- **[MVMF](/en/MVMF)** — Metaversal Model Foundation, the client-side JavaScript framework for connecting to MSF services
-- **[MSF_Map_Svc](/en/MSF_Map_Svc)** — The service layer that exposes MSF_Map_Db to MVMF clients
+- **[MVMF](/en/MVMF)** - Metaversal Model Foundation, the client-side JavaScript framework for connecting to MSF services
+- **[MSF_Map_Svc](/en/MSF_Map_Svc)** - The service layer that exposes MSF_Map_Db to MVMF clients
 
 ## License
 

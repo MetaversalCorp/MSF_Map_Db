@@ -36,11 +36,7 @@ CALL call_RMPObject_Event_Name(1000, 'New Building Name');
 #### Generated Event
 
 ```json
-{
-  "pName": {
-    "wsRMPObjectId": "New Building Name"
-  }
-}
+{ "wsName": "New Building Name" }
 ```
 
 ---
@@ -66,8 +62,8 @@ Generates an event when the object's type classification changes. Updates the da
 ```sql
 EXEC dbo.call_RMPObject_Event_Type
     @twRMPObjectIx = 1000,
-    @Type_bType = 1,           -- Furniture
-    @Type_bSubtype = 2,        -- Chair
+    @Type_bType = 2,           -- Other
+    @Type_bSubtype = 0,
     @Type_bFiction = 0,
     @Type_bMovable = 1
 ```
@@ -75,7 +71,7 @@ EXEC dbo.call_RMPObject_Event_Type
 ##### MySQL
 
 ```sql
-CALL call_RMPObject_Event_Type(1000, 1, 2, 0, 1);
+CALL call_RMPObject_Event_Type(1000, 2, 0, 0, 1);
 ```
 
 ####
@@ -83,14 +79,7 @@ CALL call_RMPObject_Event_Type(1000, 1, 2, 0, 1);
 #### Generated Event
 
 ```json
-{
-  "pType": {
-    "bType": 1,
-    "bSubtype": 2,
-    "bFiction": 0,
-    "bMovable": 1
-  }
-}
+{ "bType": 2, "bSubtype": 0, "bFiction": 0, "bMovable": 1 }
 ```
 
 ---
@@ -127,11 +116,7 @@ CALL call_RMPObject_Event_Owner(1000, 2);
 #### Generated Event
 
 ```json
-{
-  "pOwner": {
-    "twRPersonaIx": 2
-  }
-}
+{ "twRPersonaIx": 2 }
 ```
 
 ---
@@ -157,11 +142,11 @@ Generates an event when position/rotation/scale changes. Updates the database an
 EXEC dbo.call_RMPObject_Event_Transform
     @twRMPObjectIx = 1000,
     @Transform_Position_dX = 100,
-    @Transform_Position_dY = 0,
-    @Transform_Position_dZ = 50,
+    @Transform_Position_dY = -50,
+    @Transform_Position_dZ = 0,
     @Transform_Rotation_dX = 0,
-    @Transform_Rotation_dY = 0.707,
-    @Transform_Rotation_dZ = 0,
+    @Transform_Rotation_dY = 0,
+    @Transform_Rotation_dZ = 0.707,
     @Transform_Rotation_dW = 0.707,
     @Transform_Scale_dX = 1,
     @Transform_Scale_dY = 1,
@@ -173,8 +158,8 @@ EXEC dbo.call_RMPObject_Event_Transform
 ```sql
 CALL call_RMPObject_Event_Transform(
     1000,
-    100, 0, 50,
-    0, 0.707, 0, 0.707,
+    100, -50, 0,
+    0, 0, 0.707, 0.707,
     1, 1, 1
 );
 ```
@@ -184,13 +169,7 @@ CALL call_RMPObject_Event_Transform(
 #### Generated Event
 
 ```json
-{
-  "pTransform": {
-    "Position": [100, 0, 50],
-    "Rotation": [0, 0.707, 0, 0.707],
-    "Scale": [1, 1, 1]
-  }
-}
+{ "dp3Position": [100, -50, 0], "dq4Rotation": [0, 0, 0.707, 0.707], "dd3Scale": [1, 1, 1] }
 ```
 
 ---
@@ -216,14 +195,14 @@ Generates an event when the object's bounding box dimensions change. Updates the
 EXEC dbo.call_RMPObject_Event_Bound
     @twRMPObjectIx = 1000,
     @Bound_dX = 2.5,
-    @Bound_dY = 1.2,
-    @Bound_dZ = 2.5
+    @Bound_dY = 2.5,
+    @Bound_dZ = 1.2
 ```
 
 ##### MySQL
 
 ```sql
-CALL call_RMPObject_Event_Bound(1000, 2.5, 1.2, 2.5);
+CALL call_RMPObject_Event_Bound(1000, 2.5, 2.5, 1.2);
 ```
 
 ####
@@ -231,11 +210,7 @@ CALL call_RMPObject_Event_Bound(1000, 2.5, 1.2, 2.5);
 #### Generated Event
 
 ```json
-{
-  "pBound": {
-    "Max": [2.5, 1.2, 2.5]
-  }
-}
+{ "dd3Bound": [2.5, 2.5, 1.2] }
 ```
 
 ---
@@ -281,13 +256,7 @@ CALL call_RMPObject_Event_Resource(
 #### Generated Event
 
 ```json
-{
-  "pResource": {
-    "qwResource": 2001,
-    "sName": "office_chair_v2",
-    "sReference": "models/furniture/office_chair_v2.glb"
-  }
-}
+{ "Resource": { "qwResource": 2001, "sName": "office_chair_v2", "sReference": "models/furniture/office_chair_v2.glb" } }
 ```
 
 ---
@@ -328,7 +297,7 @@ EXEC dbo.call_RMPObject_Event_RMPObject_Open
     @twRMPObjectIx = 1000,
     @Name_wsRMPObjectId = 'Desk Lamp',
     @Type_bType = 2,
-    @Type_bSubtype = 0,
+    @Type_bSubtype = 1,
     @Type_bFiction = 0,
     @Type_bMovable = 1,
     @Owner_twRPersonaIx = 1,
@@ -336,8 +305,8 @@ EXEC dbo.call_RMPObject_Event_RMPObject_Open
     @Resource_sName = 'lamp_desk',
     @Resource_sReference = 'models/furniture/lamp_desk.glb',
     @Transform_Position_dX = 0.5,
-    @Transform_Position_dY = 0.8,
-    @Transform_Position_dZ = 0.3,
+    @Transform_Position_dY = -0.3,
+    @Transform_Position_dZ = 0.8,
     @Transform_Rotation_dX = 0,
     @Transform_Rotation_dY = 0,
     @Transform_Rotation_dZ = 0,
@@ -346,8 +315,8 @@ EXEC dbo.call_RMPObject_Event_RMPObject_Open
     @Transform_Scale_dY = 1,
     @Transform_Scale_dZ = 1,
     @Bound_dX = 0.2,
-    @Bound_dY = 0.4,
-    @Bound_dZ = 0.2,
+    @Bound_dY = 0.2,
+    @Bound_dZ = 0.4,
     @twRMPObjectIx_Open = @twChildIx OUTPUT,
     @bReparent = 0
 ```
@@ -359,12 +328,12 @@ SET @twChildIx = 0;
 
 CALL call_RMPObject_Event_RMPObject_Open(
     1000,
-    'Desk Lamp', 2, 0, 0, 1, 1,
+    'Desk Lamp', 2, 1, 0, 1, 1,
     0, 'lamp_desk', 'models/furniture/lamp_desk.glb',
-    0.5, 0.8, 0.3,
+    0.5, -0.3, 0.8,
     0, 0, 0, 1,
     1, 1, 1,
-    0.2, 0.4, 0.2,
+    0.2, 0.2, 0.4,
     @twChildIx,
     0
 );
@@ -374,17 +343,19 @@ CALL call_RMPObject_Event_RMPObject_Open(
 
 #### Generated Event
 
-The event includes complete child object data in `sJSON_Child`:
+The event carries the new child's [object JSON](../Core-Concepts#object-json) in `sJSON_Child`:
 
 ```json
-{
-  "pName": { "wsRMPObjectId": "Desk Lamp" },
-  "pType": { "bType": 2, "bSubtype": 0, "bFiction": 0, "bMovable": 1 },
-  "pOwner": { "twRPersonaIx": 1 },
-  "pResource": { "qwResource": 0, "sName": "lamp_desk", "sReference": "models/furniture/lamp_desk.glb" },
-  "pTransform": { "Position": [0.5, 0.8, 0.3], "Rotation": [0, 0, 0, 1], "Scale": [1, 1, 1] },
-  "pBound": { "Max": [0.2, 0.4, 0.2] }
-}
+{ "ObjectHead": { "Parent": { "wClass": 73, "twObjectIx": 1000 }, "Self": { "wClass": 73, "twObjectIx": 1001 }, "twEventIz": 0, "wFlags": 16 },
+  "bType": 2, "bSubtype": 1, "bFiction": 0, "bMovable": 1,
+  "wsName": "Desk Lamp",
+  "twRPersonaIx": 1,
+  "dp3Position": [0.5, -0.3, 0.8],
+  "dq4Rotation": [0, 0, 0, 1],
+  "dd3Scale": [1, 1, 1],
+  "dd3Bound": [0.2, 0.2, 0.4],
+  "Resource": { "qwResource": 0, "sName": "lamp_desk", "sReference": "models/furniture/lamp_desk.glb" },
+  "nChildren": 0 }
 ```
 
 ---
@@ -658,8 +629,8 @@ Validates position, rotation, and scale values.
 ```sql
 EXEC dbo.call_RMPObject_Validate_Transform
     @Transform_Position_dX = 100,
-    @Transform_Position_dY = 0,
-    @Transform_Position_dZ = 50,
+    @Transform_Position_dY = -50,
+    @Transform_Position_dZ = 0,
     @Transform_Rotation_dX = 0,
     @Transform_Rotation_dY = 0,
     @Transform_Rotation_dZ = 0,
@@ -674,7 +645,7 @@ EXEC dbo.call_RMPObject_Validate_Transform
 
 ```sql
 CALL call_RMPObject_Validate_Transform(
-    100, 0, 50,
+    100, -50, 0,
     0, 0, 0, 1,
     1, 1, 1,
     nError
@@ -718,8 +689,8 @@ EXEC dbo.call_RMPObject_Validate_Bound
     @ObjectHead_Parent_twObjectIx = 100,
     @twRMPObjectIx = 0,
     @Bound_dX = 2.5,
-    @Bound_dY = 1.2,
-    @Bound_dZ = 2.5,
+    @Bound_dY = 2.5,
+    @Bound_dZ = 1.2,
     @nError = @nError OUTPUT
 ```
 
@@ -728,7 +699,7 @@ EXEC dbo.call_RMPObject_Validate_Bound
 ```sql
 SET @nError = 0;
 
-CALL call_RMPObject_Validate_Bound(72, 100, 0, 2.5, 1.2, 2.5, @nError);
+CALL call_RMPObject_Validate_Bound(72, 100, 0, 2.5, 2.5, 1.2, @nError);
 ```
 
 ####
@@ -933,8 +904,8 @@ CALL call_RMPObject_Delete_Descendants(1000);
 #### Dependencies
 
 This procedure expects the following temporary tables to exist:
-- `#PObject` — Stores object indices to delete
-- `#TObject` — (Optional) Contains terrestrial objects when `@twRMPObjectIx` is NULL
+- `#PObject` - Stores object indices to delete
+- `#TObject` - (Optional) Contains terrestrial objects when `@twRMPObjectIx` is NULL
 
 ---
 
@@ -959,8 +930,8 @@ DECLARE @nError INT = 0
 -- 2. Validate input
 EXEC dbo.call_RMPObject_Validate_Transform
     @Transform_Position_dX = 10,
-    @Transform_Position_dY = 0,
-    @Transform_Position_dZ = 5,
+    @Transform_Position_dY = -5,
+    @Transform_Position_dZ = 0,
     @Transform_Rotation_dX = 0,
     @Transform_Rotation_dY = 0,
     @Transform_Rotation_dZ = 0,
@@ -976,8 +947,8 @@ BEGIN
     EXEC dbo.call_RMPObject_Event_Transform
         @twRMPObjectIx = 1001,
         @Transform_Position_dX = 10,
-        @Transform_Position_dY = 0,
-        @Transform_Position_dZ = 5,
+        @Transform_Position_dY = -5,
+        @Transform_Position_dZ = 0,
         @Transform_Rotation_dX = 0,
         @Transform_Rotation_dY = 0,
         @Transform_Rotation_dZ = 0,
@@ -989,8 +960,8 @@ BEGIN
     -- 4. Update the database
     UPDATE dbo.RMPObject
        SET Transform_Position_dX = 10,
-           Transform_Position_dY = 0,
-           Transform_Position_dZ = 5,
+           Transform_Position_dY = -5,
+           Transform_Position_dZ = 0,
            Transform_Rotation_dX = 0,
            Transform_Rotation_dY = 0,
            Transform_Rotation_dZ = 0,
@@ -1023,7 +994,7 @@ SET nError = 0;
 
 -- 2. Validate input
 CALL call_RMPObject_Validate_Transform(
-    10, 0, 5,
+    10, -5, 0,
     0, 0, 0, 1,
     1, 1, 1,
     nError
@@ -1033,7 +1004,7 @@ IF nError = 0 THEN
     -- 3. Generate event record
     CALL call_RMPObject_Event_Transform(
         1001,
-        10, 0, 5,
+        10, -5, 0,
         0, 0, 0, 1,
         1, 1, 1
     );
@@ -1041,8 +1012,8 @@ IF nError = 0 THEN
     -- 4. Update the database
     UPDATE RMPObject
        SET Transform_Position_dX = 10,
-           Transform_Position_dY = 0,
-           Transform_Position_dZ = 5,
+           Transform_Position_dY = -5,
+           Transform_Position_dZ = 0,
            Transform_Rotation_dX = 0,
            Transform_Rotation_dY = 0,
            Transform_Rotation_dZ = 0,

@@ -93,9 +93,9 @@ SET SQL_SAFE_UPDATES = 0;        -- this is necessary to prevent error 1175 in t
                ( dLatitude, dLongitude, dX, dY, dZ )
         SELECT dLatitude, 
                dLongitude,
+               dRad * COS(RADIANS(dLatitude)) * COS(RADIANS(dLongitude)),
                dRad * COS(RADIANS(dLatitude)) * SIN(RADIANS(dLongitude)),
-               dRad * SIN(RADIANS(dLatitude)),
-               dRad * COS(RADIANS(dLatitude)) * COS(RADIANS(dLongitude))
+               dRad * SIN(RADIANS(dLatitude))
           FROM _Node;
 
             -- Choose an origin based on the middle of the latitude and longitude (will need to be corrected in a second round)
@@ -140,7 +140,7 @@ SET SQL_SAFE_UPDATES = 0;        -- this is necessary to prevent error 1175 in t
                      -- Delete any past attempts
 
                  DELETE FROM RMTMatrix     WHERE bnMatrix      IN (twRMTObjectIx, twRMTObjectIx_);
-                 DELETE FROM RMTSubsurface WHERE twRMTObjectIx IN (twRMTObjectIx);
+                 DELETE FROM RMTSubsurface WHERE RMTSubsurface.twRMTObjectIx IN (twRMTObjectIx);
         
                      -- Compute the subsurface matrix for the origin of the relation
 
@@ -156,33 +156,32 @@ SET SQL_SAFE_UPDATES = 0;        -- this is necessary to prevent error 1175 in t
 
                      -- Compute the bounding box values
 
-                 SELECT MIN(dX_), MAX(dX_), MIN(dY_), MAX(dY_), MIN(dZ_), MAX(dZ_)  -- MAX(_dY) should be 0
+                 SELECT MIN(dX_), MAX(dX_), MIN(dY_), MAX(dY_), MIN(dZ_), MAX(dZ_)  -- MAX(dZ_) should be 0
                    INTO dX_Min,   dX_Max,   dY_Min,   dY_Max,   dZ_Min,   dZ_Max
                    FROM Node;
                  
                     SET dX_Mid = (dX_Min + dX_Max) / 2,
-                     -- dY_Mid = (dY_Min + dX_Max) / 2,
-                        dZ_Mid = (dZ_Min + dZ_Max) / 2;
+                        dY_Mid = (dY_Min + dY_Max) / 2;
 
--- SELECT 1, bIter, dX_Mid AS dX_Mid, dZ_Mid AS dZ_Mid
+-- SELECT 1, bIter, dX_Mid AS dX_Mid, dY_Mid AS dY_Mid
                   
-                     IF dY_Min < 0 - dRad
+                     IF dZ_Min < 0 - dRad
                    THEN
-                             SET dY_Min = dY_Min;
+                             SET dZ_Min = dZ_Min;
                  END IF ;
 
                      -- Check to see if the origin is close to the middle of the bounding box
 
-                     IF ABS(dX_Mid) > 0.000001  OR  ABS(dZ_Mid) > 0.000001
+                     IF ABS(dX_Mid) > 0.000001  OR  ABS(dY_Mid) > 0.000001
                    THEN
                          -- Convert the midpoint back to a surface relative coordinate
 
                              SET dX_Mid = dX_Mid * 0.97,
-                                 dZ_Mid = dZ_Mid * 0.97;
+                                 dY_Mid = dY_Mid * 0.97;
 
-                             SET dY_Mid = 0;
+                             SET dZ_Mid = 0;
 
--- SELECT 2, dX_Mid AS dX_Mid, dZ_Mid AS dZ_Mid, dY_Mid AS dY_Mid
+-- SELECT 2, dX_Mid AS dX_Mid, dY_Mid AS dY_Mid, dZ_Mid AS dZ_Mid
                   
                           SELECT (m.d00 * dX_Mid) + (m.d01 * dY_Mid) + (m.d02 * dZ_Mid) + (m.d03 * 1),
                                  (m.d10 * dX_Mid) + (m.d11 * dY_Mid) + (m.d12 * dZ_Mid) + (m.d13 * 1),
@@ -191,16 +190,16 @@ SET SQL_SAFE_UPDATES = 0;        -- this is necessary to prevent error 1175 in t
                             FROM RMTMatrix AS m
                            WHERE m.bnMatrix = twRMTObjectIx;
 
--- SELECT 3, dX AS dX, dZ AS dZ, dY AS dY
+-- SELECT 3, dX AS dX, dY AS dY, dZ AS dZ
 
-                             SET dY = SQRT((dRad * dRad) - (dX * dX) - (dZ * dZ)) * (CASE WHEN dY < 0 THEN -1 ELSE 1 END);
+                             SET dZ = SQRT((dRad * dRad) - (dX * dX) - (dY * dY)) * (CASE WHEN dZ < 0 THEN -1 ELSE 1 END);
                   
--- SELECT 4, dX AS dX, dZ AS dZ, dY AS dY
+-- SELECT 4, dX AS dX, dY AS dY, dZ AS dZ
 
                               -- Convert the midpoint back to latitude and longitude
 
-                             SET dLat_Mid = DEGREES(ASIN(dY / dRad)),
-                                 dLon_Mid = DEGREES(ATAN2(dX, dZ));
+                             SET dLat_Mid = DEGREES(ASIN(dZ / dRad)),
+                                 dLon_Mid = DEGREES(ATAN2(dY, dX));
 
 -- SELECT 5, dLat_Mid AS dLat_Mid, dLon_Mid AS dLon_Mid
 
@@ -213,28 +212,28 @@ SET SQL_SAFE_UPDATES = 0;        -- this is necessary to prevent error 1175 in t
             -- Calculate the bounding box dimensions
 
            SET dX = (dX_Max - dX_Min) / 2,
-               dZ = (dZ_Max - dZ_Min) / 2;
+               dY = (dY_Max - dY_Min) / 2;
 
            SET dX_Bound = dX * (dRad + dHeight) / dRad,
-               dZ_Bound = dZ * (dRad + dHeight) / dRad;
+               dY_Bound = dY * (dRad + dHeight) / dRad;
 
-           SET dY = IF (dX > dZ, dX, dZ);
+           SET dZ = IF (dX > dY, dX, dY);
 
-           SET dY = dY * (dRad - dDepth) / dRad;
+           SET dZ = dZ * (dRad - dDepth) / dRad;
 
-           SET dY = SQRT(((dRad - dDepth) * (dRad - dDepth)) - (dY * dY));
+           SET dZ = SQRT(((dRad - dDepth) * (dRad - dDepth)) - (dZ * dZ));
 
-           SET dY_Bound = dRad + dHeight - dY;
+           SET dZ_Bound = dRad + dHeight - dZ;
 
 -- SELECT 6, dX AS dX, dY AS dY, dZ AS dZ, dX_Bound AS dX_Bound, dY_Bound AS dY_Bound, dZ_Bound AS dZ_Bound
 
             -- Now that we have the coordinates of the origin, we need to call call_RMTMatrix_Geo one last time
 
         DELETE FROM RMTMatrix     WHERE bnMatrix      IN (twRMTObjectIx, twRMTObjectIx_);
-        DELETE FROM RMTSubsurface WHERE twRMTObjectIx IN (twRMTObjectIx);
+        DELETE FROM RMTSubsurface WHERE RMTSubsurface.twRMTObjectIx IN (twRMTObjectIx);
         
-            -- Note that dY sits at the bottom of the bounding box and acts as the effective radius
-            -- All nodes should be above dY (positive) after this call
+            -- Note that dZ sits at the bottom of the bounding box and acts as the effective radius
+            -- All nodes should be above dZ (positive) after this call
 
 /*
         INSERT RMTObject
@@ -264,22 +263,22 @@ SET SQL_SAFE_UPDATES = 0;        -- this is necessary to prevent error 1175 in t
                0, 0, 0, 1, 
                1, 1, 1, 
                0, 0, 0, 
-               dX_Bound * 2, dY_Bound, dZ_Bound * 2, 
+               dX_Bound * 2, dY_Bound * 2, dZ_Bound, 
                0, 0, 0, 0
              );
 
            SET twRMTObjectIx = SCOPE_IDENTITY ();
 
-          CALL call_RMTMatrix_Geo (twRMTObjectIx, dLat_Mid, dLon_Mid, dY);
+          CALL call_RMTMatrix_Geo (twRMTObjectIx, dLat_Mid, dLon_Mid, dZ);
 
           CALL call_RMTMatrix_Relative (SBO_CLASS_RMTOBJECT, twRMTParentIx, twRMTObjectIx);
 */
         SELECT dLat_Mid     AS dLatitude, 
                dLon_Mid     AS dLongitude,
-               dY           AS dRadius, 
+               dZ           AS dRadius, 
                dX_Bound * 2 AS Bound_dX, 
-               dY_Bound     AS Bound_dY, 
-               dZ_Bound * 2 AS Bound_dZ;
+               dY_Bound * 2 AS Bound_dY, 
+               dZ_Bound     AS Bound_dZ;
 
 SET SQL_SAFE_UPDATES = bSafe;    -- this is necessary to prevent error 1175 in the UPDATE Node statement
 

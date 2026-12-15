@@ -63,18 +63,7 @@ BEGIN
                                  SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                                  twEventIz,
 
-                                 CONCAT
-                                 (
-                                   '{ ',
-                                     '"pProperties": ',   Format_Properties_T
-                                                          (
-                                                             Properties_bLockToGround,
-                                                             Properties_bYouth,
-                                                             Properties_bAdult,
-                                                             Properties_bAvatar
-                                                          ),
-                                  ' }'
-                                 ),
+                                 Format_Change (Format_Properties_T (Properties_bLockToGround, Properties_bYouth, Properties_bAdult, Properties_bAvatar)),
 
                                  '{ }',
 

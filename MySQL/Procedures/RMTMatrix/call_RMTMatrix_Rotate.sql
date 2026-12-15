@@ -51,26 +51,44 @@ BEGIN
        DECLARE d32 DOUBLE DEFAULT                                 0;
        DECLARE d33 DOUBLE DEFAULT                                 1;
 
+       DECLARE l00, l01, l02, l03 DOUBLE;
+       DECLARE l10, l11, l12, l13 DOUBLE;
+       DECLARE l20, l21, l22, l23 DOUBLE;
+       DECLARE l30, l31, l32, l33 DOUBLE;
+
+            -- MySQL applies SET assignments left to right, so the old cells are read first
+
+        SELECT ml.d00, ml.d01, ml.d02, ml.d03,
+               ml.d10, ml.d11, ml.d12, ml.d13,
+               ml.d20, ml.d21, ml.d22, ml.d23,
+               ml.d30, ml.d31, ml.d32, ml.d33
+          INTO l00, l01, l02, l03,
+               l10, l11, l12, l13,
+               l20, l21, l22, l23,
+               l30, l31, l32, l33
+          FROM RMTMatrix AS ml
+         WHERE ml.bnMatrix = bnMatrix_L;
+
         UPDATE RMTMatrix AS ml
-           SET ml.d00 = (ml.d00 * d00) + (ml.d01 * d10) + (ml.d02 * d20) + (ml.d03 * d30),
-               ml.d01 = (ml.d00 * d01) + (ml.d01 * d11) + (ml.d02 * d21) + (ml.d03 * d31),
-               ml.d02 = (ml.d00 * d02) + (ml.d01 * d12) + (ml.d02 * d22) + (ml.d03 * d32),
-               ml.d03 = (ml.d00 * d03) + (ml.d01 * d13) + (ml.d02 * d23) + (ml.d03 * d33),
+           SET ml.d00 = (l00 * d00) + (l01 * d10) + (l02 * d20) + (l03 * d30),
+               ml.d01 = (l00 * d01) + (l01 * d11) + (l02 * d21) + (l03 * d31),
+               ml.d02 = (l00 * d02) + (l01 * d12) + (l02 * d22) + (l03 * d32),
+               ml.d03 = (l00 * d03) + (l01 * d13) + (l02 * d23) + (l03 * d33),
 
-               ml.d10 = (ml.d10 * d00) + (ml.d11 * d10) + (ml.d12 * d20) + (ml.d13 * d30),
-               ml.d11 = (ml.d10 * d01) + (ml.d11 * d11) + (ml.d12 * d21) + (ml.d13 * d31),
-               ml.d12 = (ml.d10 * d02) + (ml.d11 * d12) + (ml.d12 * d22) + (ml.d13 * d32),
-               ml.d13 = (ml.d10 * d03) + (ml.d11 * d13) + (ml.d12 * d23) + (ml.d13 * d33),
+               ml.d10 = (l10 * d00) + (l11 * d10) + (l12 * d20) + (l13 * d30),
+               ml.d11 = (l10 * d01) + (l11 * d11) + (l12 * d21) + (l13 * d31),
+               ml.d12 = (l10 * d02) + (l11 * d12) + (l12 * d22) + (l13 * d32),
+               ml.d13 = (l10 * d03) + (l11 * d13) + (l12 * d23) + (l13 * d33),
 
-               ml.d20 = (ml.d20 * d00) + (ml.d21 * d10) + (ml.d22 * d20) + (ml.d23 * d30),
-               ml.d21 = (ml.d20 * d01) + (ml.d21 * d11) + (ml.d22 * d21) + (ml.d23 * d31),
-               ml.d22 = (ml.d20 * d02) + (ml.d21 * d12) + (ml.d22 * d22) + (ml.d23 * d32),
-               ml.d23 = (ml.d20 * d03) + (ml.d21 * d13) + (ml.d22 * d23) + (ml.d23 * d33),
+               ml.d20 = (l20 * d00) + (l21 * d10) + (l22 * d20) + (l23 * d30),
+               ml.d21 = (l20 * d01) + (l21 * d11) + (l22 * d21) + (l23 * d31),
+               ml.d22 = (l20 * d02) + (l21 * d12) + (l22 * d22) + (l23 * d32),
+               ml.d23 = (l20 * d03) + (l21 * d13) + (l22 * d23) + (l23 * d33),
 
-               ml.d30 = (ml.d30 * d00) + (ml.d31 * d10) + (ml.d32 * d20) + (ml.d33 * d30),
-               ml.d31 = (ml.d30 * d01) + (ml.d31 * d11) + (ml.d32 * d21) + (ml.d33 * d31),
-               ml.d32 = (ml.d30 * d02) + (ml.d31 * d12) + (ml.d32 * d22) + (ml.d33 * d32),
-               ml.d33 = (ml.d30 * d03) + (ml.d31 * d13) + (ml.d32 * d23) + (ml.d33 * d33)
+               ml.d30 = (l30 * d00) + (l31 * d10) + (l32 * d20) + (l33 * d30),
+               ml.d31 = (l30 * d01) + (l31 * d11) + (l32 * d21) + (l33 * d31),
+               ml.d32 = (l30 * d02) + (l31 * d12) + (l32 * d22) + (l33 * d32),
+               ml.d33 = (l30 * d03) + (l31 * d13) + (l32 * d23) + (l33 * d33)
 
          WHERE ml.bnMatrix = bnMatrix_L;
 END$$

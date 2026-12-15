@@ -60,15 +60,7 @@ BEGIN
                              @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                              @twEventIz,
 
-                             CONCAT
-                             (
-                               '{ ',
-                                 '"pName": ',         dbo.Format_Name_P
-                                                      (
-                                                         @Name_wsRMPObjectId
-                                                      ),
-                              ' }'
-                             ),
+                             dbo.Format_Change (dbo.Format_Name (@Name_wsRMPObjectId)),
 
                              '{ }',
 

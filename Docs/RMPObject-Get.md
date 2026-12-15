@@ -1,25 +1,23 @@
 # RMPObject Get Procedures
 
-Get procedures retrieve RMPObject data without modification.
+Get procedures read a physical object and its children without changing anything. Each result set has one `Object` column holding one [object JSON](../Core-Concepts#object-json) string per row.
 
 ## get_RMPObject_Update
 
-Retrieves a physical object with all children for synchronization.
+Reads a physical object and its children, for a session.
 
 ### Parameters
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `@sIPAddress` | NVARCHAR(16) | Client IP address |
-| `@twRPersonaIx` | BIGINT | Session persona index |
-| `@twRMPObjectIx` | BIGINT | Physical object index |
+| `@twRPersonaIx` | BIGINT | Session persona |
+| `@twRMPObjectIx` | BIGINT | The physical object |
 
 ### Returns
 
-Two result sets, each containing a single `[Object]` column with a JSON string per row:
-
-1. **Result Set 0**: The physical object — JSON keys: `pObjectHead`, `twRMPObjectIx`, `pName`, `pType`, `pOwner`, `pResource`, `pTransform`, `pBound`, `nChildren`
-2. **Result Set 1**: RMPObject children — same JSON structure as Result Set 0
+1. **Result set 0**: the object (`ObjectHead.wFlags` = `0x20`)
+2. **Result set 1**: its physical children (`ObjectHead.wFlags` = `0x10`)
 
 ### Tabs {.tabset}
 
@@ -35,7 +33,7 @@ EXEC dbo.get_RMPObject_Update
 #### MySQL
 
 ```sql
-CALL get_RMPObject_Update('127.0.0.1', 1, 1000, @nResult);
+CALL get_RMPObject_Update ('127.0.0.1', 1, 1000, @nResult);
 ```
 
 ###
@@ -44,7 +42,7 @@ CALL get_RMPObject_Update('127.0.0.1', 1, 1000, @nResult);
 
 - `@twRPersonaIx` must be >= 0
 - `@twRMPObjectIx` must be > 0
-- Object must exist
+- The object must exist
 
 ### Error Codes
 
@@ -53,6 +51,37 @@ CALL get_RMPObject_Update('127.0.0.1', 1, 1000, @nResult);
 | 1 | Session is invalid |
 | 2 | PObject is invalid |
 | 3 | PObject does not exist |
+
+## get_RMPObject
+
+The same read without a session.
+
+### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `@sIPAddress` | NVARCHAR(16) | Client IP address |
+| `@twRMPObjectIx` | BIGINT | The physical object |
+
+### Returns
+
+The same two result sets as `get_RMPObject_Update`.
+
+### Tabs {.tabset}
+
+#### SQL Server
+
+```sql
+EXEC dbo.get_RMPObject @sIPAddress = '127.0.0.1', @twRMPObjectIx = 1000
+```
+
+#### MySQL
+
+```sql
+CALL get_RMPObject ('127.0.0.1', 1000, @nResult);
+```
+
+###
 
 ---
 

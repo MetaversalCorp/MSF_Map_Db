@@ -35,6 +35,7 @@ BEGIN
        DECLARE @SBO_CLASS_NULL                            INT = 0
        DECLARE @SBO_CLASS_RMCOBJECT                       INT = 71
        DECLARE @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL   INT = 0x10
+       DECLARE @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL         INT = 0x10
 
        DECLARE @bError    INT,
                @twEventIz BIGINT
@@ -64,17 +65,7 @@ BEGIN
                              @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                              @twEventIz,
 
-                             CONCAT
-                             (
-                               '{ ',
-                                 '"pType": ',         dbo.Format_Type_C
-                                                      (
-                                                         @Type_bType,
-                                                         @Type_bSubtype,
-                                                         @Type_bFiction
-                                                      ),
-                              ' }'
-                             ),
+                             dbo.Json_RMCObject (@twRMCObjectIx, @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL),
 
                              '{ }',
 

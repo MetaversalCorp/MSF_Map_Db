@@ -1,270 +1,260 @@
 # Core Concepts
 
-This page explains the fundamental architecture of MSF_Map_Db and how its components work together to support a streaming metaverse.
+This page explains how MSF_Map_Db organizes a map and how clients read and change it.
 
 ## The Streaming Paradigm
 
-Traditional game worlds load all content at startup or during level transitions. MSF takes a fundamentally different approach: **streaming**.
+MSF does not load a whole world at once. Clients stream it:
 
-In a streaming architecture:
+1. **Start with the root** - a client first reads one object.
+2. **Discover by opening** - reading an object also returns its immediate children.
+3. **Load on demand** - a client opens only the children it needs.
+4. **Stay current** - every change is pushed to the clients looking at the changed object.
 
-1. **Clients start with minimal data** — typically just the root object
-2. **Objects are discovered through navigation** — opening a parent reveals its children
-3. **Data loads on-demand** — only objects the client needs are transferred
-4. **Updates flow in real-time** — changes propagate to all interested clients
+A client exploring Earth never loads Mars, and a user in New York never loads Tokyo's buildings.
 
-This approach enables worlds of unlimited scale. A client exploring Earth doesn't need to load data about Mars. A user in New York doesn't need building data from Tokyo.
+## The Hierarchy
 
-## The Three-Tier Hierarchy
+A map is a tree with a root (RMRoot, class 70) and three tiers of objects.
 
-MSF organizes spatial objects into three tiers based on scale:
+### Tier 1: Celestial Objects (RMCObject, class 71)
 
-### Tier 1: Celestial Objects (RMCObject)
+Everything from the universe down to the surface of a body.
 
-Celestial objects represent universe-scale entities:
+| Type | Name | Type | Name |
+|------|------|------|------|
+| 1 | Universe | 11 | Planet System |
+| 2 | Supercluster | 12 | Planet |
+| 3 | Galaxy Cluster | 13 | Moon System |
+| 4 | Galaxy | 14 | Moon |
+| 5 | Galaxy Sector | 15 | Debris System |
+| 6 | Nebula | 16 | Debris |
+| 7 | Star Cluster | 17 | Satellite System |
+| 8 | Black Hole | 18 | Satellite |
+| 9 | Star System | 19 | Transport |
+| 10 | Star | 20 | Surface |
 
-| Type ID | Type | Description |
-|---------|------|-------------|
-| 0 | Void | Empty space |
-| 1 | Galaxy | Collection of star systems |
-| 2 | Star | Luminous celestial body |
-| 3 | Planet | Body orbiting a star |
-| 4 | Moon | Body orbiting a planet |
-| 5 | Asteroid | Small rocky body |
-| 6 | Comet | Icy body with tail |
-| 7 | Station | Artificial structure in space |
-| 8 | Surface | Walkable surface of a celestial body |
+A system (star, planet, moon, debris or satellite system) holds a body of the same kind and whatever orbits it. A body holds its surface. Celestial objects carry an orbit, a spin or a ring, plus mass, gravity, colour, brightness and reflectivity; see [Database Schema](./Database-Schema#rmcobject) for how those columns are read.
 
-Celestial objects have unique properties:
-- **Orbit/Spin**: Period, start time, and elliptical parameters
-- **Mass/Gravity**: Physical properties affecting child objects
-- **Transform**: Position, rotation, and scale relative to parent
+### Tier 2: Terrestrial Objects (RMTObject, class 72)
 
-### Tier 2: Terrestrial Objects (RMTObject)
+Regions on a surface.
 
-Terrestrial objects exist on celestial surfaces:
+| Type | Name | Type | Name |
+|------|------|------|------|
+| 1 | Mantle | 7 | County |
+| 2 | Water | 8 | City |
+| 3 | Land | 9 | Community |
+| 4 | Country | 10 | Sector |
+| 5 | Territory | 11 | Parcel |
+| 6 | State | | |
 
-| Type ID | Type | Description |
-|---------|------|-------------|
-| 0 | Void | Empty region |
-| 1 | Continent | Major landmass |
-| 2 | Ocean | Large body of water |
-| 3 | Country | Political boundary |
-| 4 | State | Administrative region |
-| 5 | County | Local administrative region |
-| 6 | City | Urban area |
-| 7 | District | City subdivision |
-| 8 | Parcel | Individual lot or property |
-| 9 | Zone | Functional area within a parcel |
-| 10 | Room | Interior space |
+Terrestrial objects are placed with geographic, cylindrical or Cartesian coordinates (see [Coordinate Systems](#coordinate-systems)).
 
-Terrestrial objects have:
-- **Geographic coordinates**: Latitude, longitude, radius for Earth-like surfaces
-- **Cartesian coordinates**: X, Y, Z for flat or non-spherical surfaces
-- **Subsurface geometry**: Transformation matrices for precise positioning
-- **Properties**: Terrain type, climate, and other surface characteristics
+### Tier 3: Physical Objects (RMPObject, class 73)
 
-### Tier 3: Physical Objects (RMPObject)
-
-Physical objects are tangible 3D items:
-
-- Buildings and structures
-- Vegetation (trees, plants)
-- Furniture and props
-- Vehicles
-- Interactive items
-
-Physical objects have:
-- **Transform**: Position, rotation, scale
-- **Bound**: Bounding box dimensions
-- **Resource**: Reference to 3D model/asset
-- **Owner**: User who owns/controls the object
+Things placed in the world: buildings, vegetation, furniture, vehicles. A physical object has a type (1 = Transport, 2 = Other), and is either fixed or movable.
 
 ## Parent-Child Relationships
 
-Every object (except the root) has a parent. The `ObjectHead` structure defines this relationship:
+Every object except a root has a parent, recorded in its `ObjectHead`:
 
 ```
-ObjectHead_Parent_wClass      -- Class ID of parent (70-73)
-ObjectHead_Parent_twObjectIx  -- Object index of parent
-ObjectHead_Self_wClass        -- Class ID of this object
-ObjectHead_Self_twObjectIx    -- Object index of this object
+ObjectHead_Parent_wClass      -- class of the parent (70-73)
+ObjectHead_Parent_twObjectIx  -- index of the parent
+ObjectHead_Self_wClass        -- class of this object
+ObjectHead_Self_twObjectIx    -- index of this object
 ```
 
-Valid parent-child relationships:
-
-| Parent | Can Contain |
+| Parent | Can contain |
 |--------|-------------|
 | RMRoot | RMCObject, RMTObject, RMPObject |
-| RMCObject | RMCObject, RMTObject |
-| RMTObject | RMTObject, RMPObject |
+| RMCObject | RMCObject; a surface (type 20) holds RMTObjects instead |
+| RMTObject | RMTObject; a parcel (type 11) holds RMPObjects instead |
 | RMPObject | RMPObject |
 
-This hierarchy enables:
-- A galaxy containing stars
-- A star containing planets
-- A planet containing a surface
-- A surface containing continents
-- A continent containing countries
-- A country containing cities
-- A city containing parcels
-- A parcel containing buildings
-- A building containing furniture
+Within a tier a child's type must be greater than or equal to its parent's, and if equal its subtype must be greater. An object with subtype 255 is an attachment point: it stands for another fabric (named by its resource reference) and has no children of its own.
 
-## Object Discovery
+## The Coordinate Frame
 
-Clients discover objects by "opening" parents. When you open an object, you receive:
+All positions, rotations, scales and bounds are right-handed and Z-up:
 
-1. **The object's full data** — all properties and attributes
-2. **A list of child object IDs** — what children exist (but not their full data)
-
-To get a child's data, you must open that child. This creates a progressive loading pattern:
-
-```
-Open Root
-  → Receive Root data + list of celestial children
-  
-Open Galaxy
-  → Receive Galaxy data + list of star children
-  
-Open Star
-  → Receive Star data + list of planet children
-  
-Open Planet
-  → Receive Planet data + list of surface children
-  
-... and so on
-```
+- In an object's local frame, +X is east, +Y is north and +Z is up.
+- At the root of a terrestrial tree (a planet), +Z is the spin axis through the north pole, +X points to latitude 0, longitude 0, and +Y to latitude 0, longitude 90 E.
+- Rotations are quaternions `(x, y, z, w)`.
+- A celestial bound is three semi-axes about the object's origin. A terrestrial or physical bound is a box standing on the object's origin: the origin sits at the bottom of the box, in the middle of X and Y, so the box reaches from -X/2 to +X/2, -Y/2 to +Y/2, and 0 to Z. X and Y are full widths and Z is the full height.
 
 ## Coordinate Systems
 
-MSF supports multiple coordinate systems for terrestrial objects:
+A terrestrial object is placed with one of four coordinate systems. The coordinates are kept in `RMTSubsurface`, and the transform they produce in `RMTMatrix`.
 
 ### Geographic (Geo)
-For Earth-like spherical surfaces:
-- **Latitude**: -90° to +90° (south to north)
-- **Longitude**: -180° to +180° (west to east)
-- **Radius**: Distance from center (for altitude)
+On a sphere, such as a planet:
+- **Latitude**: -90 to +90 degrees
+- **Longitude**: -180 to +180 degrees, east positive
+- **Radius**: distance from the centre
+
+The object's local +X points east, +Y north and +Z away from the centre.
 
 ### Cylindrical (Cyl)
-For cylindrical surfaces:
-- **Angle**: 0° to 360° around the axis
-- **Height**: Position along the axis
-- **Radius**: Distance from the axis
+On the inside or outside of a cylinder, such as a rotating habitat:
+- **Angle**: around the cylinder's Z axis
+- **Height**: along the Z axis
+- **Radius**: distance from the axis
 
 ### Cartesian (Car)
-For flat or arbitrary surfaces:
-- **X, Y, Z**: Standard 3D coordinates
+A plain offset (x, y, z) in the frame of the terrestrial tree's root.
 
 ### Null (Nul)
-For objects without specific coordinates (positioned relative to parent transform only).
+The object's own transform (position, rotation, scale) relative to its parent.
 
 ## Transformation Matrices
 
-Terrestrial objects use 4x4 transformation matrices stored in the `RMTMatrix` table. These matrices:
+Each terrestrial object has two 4x4 matrices in `RMTMatrix`:
+- `bnMatrix = N`: object N's frame to the frame of its terrestrial tree's root
+- `bnMatrix = -N`: the inverse
 
-- Convert between local and world coordinates
-- Enable efficient spatial queries
-- Support hierarchical transformations
+An object's stored transform (relative to its parent) is derived from these: `call_RMTMatrix_Relative` multiplies the parent's inverse by the object's matrix. Searches use the matrices to measure distances.
 
-Each terrestrial object has two matrices:
-- **Forward matrix** (positive index): Local → World
-- **Inverse matrix** (negative index): World → Local
+## Object JSON
+
+Every procedure that returns objects, and every event that carries one, writes the object as a single JSON string. The keys are the same for all four classes; each class writes the ones it has, in this order:
+
+| Key | Classes | Value |
+|-----|---------|-------|
+| `ObjectHead` | all | `{ "Parent": { "wClass", "twObjectIx" }, "Self": { "wClass", "twObjectIx" }, "twEventIz", "wFlags" }` |
+| `bType`, `bSubtype`, `bFiction` | RMC, RMT, RMP | Type |
+| `bMovable` | RMP | 0 = fixed, 1 = movable |
+| `wsName` | all | Name |
+| `twRPersonaIx` | all | Owner |
+| `Orbit` | RMC orbit | `{ "dtxPeriod", "dtxOrigin", "dA", "dB", "d3Precession": [x, y, z], "dv3Axis": [x, y, z] }` |
+| `Spin` | RMC spin | `{ "dtxPeriod", "dtxOrigin" }` |
+| `Ring` | RMC ring | `{ "dInner", "dOuter" }` |
+| `dv3Precession` | RMC body | `[x, y, z]`, axial precession, rad/tick |
+| `dp3Position` | RMC spin or position, RMT, RMP | `[x, y, z]` |
+| `dq4Rotation` | RMC, RMT, RMP | `[x, y, z, w]` |
+| `dd3Scale` | RMC, RMT, RMP | `[x, y, z]` |
+| `dd3Bound` | RMC, RMT, RMP | `[x, y, z]` |
+| `Resource` | RMC, RMT, RMP | `{ "qwResource", "sName", "sReference" }` |
+| `sAttachment` | RMC, RMT and RMP attachment points | The attached fabric's URL |
+| `fMass`, `fGravity` | RMC | Mass, gravity |
+| `rgbColor` | RMC except stars | `"RRGGBB"` |
+| `fTemperature` | RMC star | Kelvin |
+| `fBrightness`, `fReflectivity` | RMC except orbits | Brightness, reflectivity |
+| `bLockToGround`, `bYouth`, `bAdult`, `bAvatar` | RMT | Properties |
+| `nChildren` | RMC, RMT, RMP | Number of children |
+
+An orbit's precession key is `d3Precession` while a body's is `dv3Precession`; both are as written. A resource name of the form `~<prefix>:<10 digits>` is expanded into the sector URL `https://<prefix>-cdn.rp1.com/sector/...json`.
+
+`ObjectHead.wFlags` is `0x20` for the object a client asked for and `0x10` for its children and for objects carried by events.
+
+An orbiting planet system, for example:
+
+```json
+{ "ObjectHead": { "Parent": { "wClass": 71, "twObjectIx": 2 }, "Self": { "wClass": 71, "twObjectIx": 104 }, "twEventIz": 0, "wFlags": 16 },
+  "bType": 11, "bSubtype": 0, "bFiction": 0,
+  "wsName": "Earth System",
+  "twRPersonaIx": 1,
+  "Orbit": { "dtxPeriod": 2019686400, "dtxOrigin": 0, "dA": 149598023000, "dB": 149577110000, "d3Precession": [0, 0, 0], "dv3Axis": [0, 0, 1] },
+  "dq4Rotation": [0, 0, 0, 1],
+  "dd3Scale": [1, 1, 1],
+  "dd3Bound": [1500000000, 1500000000, 1500000000],
+  "Resource": { "qwResource": 0, "sName": "", "sReference": "" },
+  "fMass": 6.0457e24, "fGravity": 0, "rgbColor": "4488FF",
+  "nChildren": 2 }
+```
 
 ## The Event System
 
-Every modification to the database generates an event. Events are:
-
-1. **Recorded in the RMEvent table** — creating an audit log
-2. **Formatted as JSON** — for easy transmission to clients
-3. **Ordered by sequence** — ensuring consistent state
-
-See [Event System](./Event-System) for a comprehensive explanation.
+Every change made through a `set_*` procedure records an event, and MSF_Map_Svc pushes it to the clients subscribed to the changed object. See [Event System](./Event-System).
 
 ## Procedure Categories
 
-MSF_Map_Db procedures follow a consistent naming pattern:
-
 ### get_* Procedures
-Read operations that retrieve data without modification:
-- `get_RMRoot` — Get root object and immediate children
-- `get_RMCObject` — Get celestial object data
-- `get_*_Update` — Get object with full child list for synchronization
+Read an object and its immediate children:
+- `get_<Class>_Update` - for a session (takes `twRPersonaIx`)
+- `get_<Class>` - without a session (`get_RMRoot` returns only the root's celestial children)
+- `get_RMTObject_Compute` - the centre and bound of a region given by latitude/longitude points
+
+### search_* Procedures
+Find objects by name near a position: `search_RMCObject`, `search_RMTObject`.
 
 ### set_* Procedures
-Write operations that modify data:
-- `set_*_Open` — Create a new child object
-- `set_*_Close` — Delete an object
-- `set_*_Name` — Update object name
-- `set_*_Transform` — Update position/rotation/scale
-- `set_*_Owner` — Transfer ownership
+Change the map, recording events:
+- `set_<Parent>_<Child>_Open` / `_Close` - create or delete a child
+- `set_<Class>_Name`, `_Type`, `_Owner`, `_Resource`, `_Transform`, `_Bound`, `_Properties` - change one aspect of an object
+- `set_RMCObject_Orbit_Spin` - change a celestial object's orbit, spin or ring
+- `set_RMPObject_Parent` - move a physical object to a new parent
+- `set_RMTObject_Fabric_*` and `set_RMTObject_Campus_*` - place parcels and campuses by latitude and longitude
 
 ### call_* Procedures
-Internal procedures not called directly by clients:
-- `call_*_Event_*` — Generate event records
-- `call_*_Validate_*` — Validate input parameters
-- `call_*_Select` — Format output result sets
-- `call_RMTMatrix_*` — Matrix operations (terrestrial only)
+Internal procedures, not called by clients:
+- `call_*_Validate_*` - validate inputs
+- `call_*_Event_*` - apply a change and record its event
+- `call_*_Select` - return result sets as object JSON
+- `call_RMTMatrix_*` - matrix operations for terrestrial objects
 
 ## Error Handling
 
-All procedures use a consistent error handling pattern:
+Every procedure follows the same pattern:
 
-1. Create temporary `#Error` table
-2. Validate inputs, calling `call_Error` for each failure
-3. If no errors, perform operation
-4. If errors occurred, return error result set
-5. Return status code: 0 = success, negative = error count
+1. Create a temporary Error table.
+2. Validate the inputs; `call_Error` adds a row for each problem.
+3. If there were no errors, do the work.
+4. If the work did not complete, return the Error rows as a result set and roll back.
+5. Return 0 on success, negative otherwise (SQL Server's return value; MySQL's `nResult` output).
 
 ## Tabs {.tabset}
 
 ### SQL Server
 
 ```sql
--- Error handling pattern
-SELECT * INTO #Error FROM dbo.Table_Error()
+SELECT * INTO #Error FROM dbo.Table_Error ()
 
-DECLARE @nError INT = 0
+DECLARE @nError  INT = 0,
+        @bCommit INT = 0
 
 IF @twRMRootIx <= 0
-    EXEC dbo.call_Error 1, 'Root is invalid', @nError OUTPUT
+   EXEC dbo.call_Error 2, 'Root is invalid', @nError OUTPUT
 
 IF @nError = 0
 BEGIN
-    -- Perform operation
+   -- do the work
+   SET @bCommit = 1
 END
 
-IF @nError > 0
-    SELECT dwError, sError FROM #Error
+IF @bCommit = 0
+   SELECT dwError, sError FROM #Error
 
-RETURN -@nError
+RETURN @bCommit - 1 - @nError
 ```
 
 ### MySQL
 
 ```sql
--- Error handling pattern
-CREATE TEMPORARY TABLE Error (
-    nOrder INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    dwError INT NOT NULL,
-    sError VARCHAR(255) NOT NULL
+CREATE TEMPORARY TABLE Error
+(
+   nOrder   INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,
+   dwError  INT          NOT NULL,
+   sError   VARCHAR(255) NOT NULL
 );
 
-SET nError = 0;
-
 IF twRMRootIx <= 0 THEN
-    CALL call_Error(1, 'Root is invalid', nError);
+   CALL call_Error (2, 'Root is invalid', nError);
 END IF;
 
 IF nError = 0 THEN
-    -- Perform operation
+   -- do the work
+   SET bCommit = 1;
 END IF;
 
-IF nError > 0 THEN
-    SELECT dwError, sError FROM Error;
+IF bCommit = 0 THEN
+   SELECT dwError, sError FROM Error;
 END IF;
 
 DROP TEMPORARY TABLE Error;
+
+SET nResult = bCommit - 1 - nError;
 ```
 
 ##

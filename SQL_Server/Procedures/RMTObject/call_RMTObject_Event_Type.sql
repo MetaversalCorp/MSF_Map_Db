@@ -64,17 +64,7 @@ BEGIN
                              @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                              @twEventIz,
 
-                             CONCAT
-                             (
-                               '{ ',
-                                 '"pType": ',         dbo.Format_Type_T
-                                                      (
-                                                         @Type_bType,
-                                                         @Type_bSubtype,
-                                                         @Type_bFiction
-                                                      ),
-                              ' }'
-                             ),
+                             dbo.Format_Change (dbo.Format_Type_T (@Type_bType, @Type_bSubtype, @Type_bFiction)),
 
                              '{ }',
 

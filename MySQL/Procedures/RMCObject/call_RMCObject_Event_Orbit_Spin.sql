@@ -25,8 +25,8 @@ DELIMITER $$
 CREATE PROCEDURE call_RMCObject_Event_Orbit_Spin
 (
    IN    twRMCObjectIx                 BIGINT,
-   IN    Orbit_Spin_tmPeriod           DOUBLE,
-   IN    Orbit_Spin_tmOrigin           DOUBLE,
+   IN    Orbit_Spin_dtxPeriod          BIGINT,
+   IN    Orbit_Spin_dtxOrigin          BIGINT,
    IN    Orbit_Spin_dA                 DOUBLE,
    IN    Orbit_Spin_dB                 DOUBLE,
    OUT   bError                        INT
@@ -35,6 +35,7 @@ BEGIN
        DECLARE SBO_CLASS_NULL                             INT DEFAULT 0;
        DECLARE SBO_CLASS_RMCOBJECT                        INT DEFAULT 71;
        DECLARE SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL    INT DEFAULT 0x10;
+       DECLARE OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL          INT DEFAULT 0x10;
 
        DECLARE twEventIz BIGINT;
 
@@ -42,8 +43,8 @@ BEGIN
             IF bError = 0
           THEN
                  UPDATE RMCObject AS o
-                    SET o.Orbit_Spin_tmPeriod = Orbit_Spin_tmPeriod,
-                        o.Orbit_Spin_tmOrigin = Orbit_Spin_tmOrigin,
+                    SET o.Orbit_Spin_dtxPeriod = Orbit_Spin_dtxPeriod,
+                        o.Orbit_Spin_dtxOrigin = Orbit_Spin_dtxOrigin,
                         o.Orbit_Spin_dA       = Orbit_Spin_dA,
                         o.Orbit_Spin_dB       = Orbit_Spin_dB
                   WHERE o.ObjectHead_Self_twObjectIx = twRMCObjectIx;
@@ -63,18 +64,7 @@ BEGIN
                                  SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                                  twEventIz,
     
-                                 CONCAT
-                                 (
-                                   '{ ',
-                                     '"pOrbit_Spin": ',   Format_Orbit_Spin
-                                                          (
-                                                             Orbit_Spin_tmPeriod,
-                                                             Orbit_Spin_tmOrigin,
-                                                             Orbit_Spin_dA,
-                                                             Orbit_Spin_dB
-                                                          ),
-                                  ' }'
-                                 ),
+                                 Json_RMCObject (twRMCObjectIx, OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL),
     
                                  '{ }',
     

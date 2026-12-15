@@ -36,7 +36,7 @@ BEGIN
            SET NOCOUNT ON
 
        DECLARE @SBO_CLASS_RMCOBJECT                       INT = 71
-       DECLARE @MVO_RMCOBJECT_TYPE_SATELLITE              INT = 15
+       DECLARE @MVO_RMCOBJECT_TYPE_SATELLITE              INT = 18
 
             -- Create the temp Error table
         SELECT * INTO #Error FROM dbo.Table_Error ()

@@ -36,9 +36,9 @@ BEGIN
        DECLARE @dLat       FLOAT (53) = RADIANS (@dLatitude),
                @dLon       FLOAT (53) = RADIANS (@dLongitude)
       
-       DECLARE @dX         FLOAT (53) = @dRadius * COS (@dLat) * SIN (@dLon),
-               @dY         FLOAT (53) = @dRadius * SIN (@dLat),
-               @dZ         FLOAT (53) = @dRadius * COS (@dLat) * COS (@dLon)
+       DECLARE @dX         FLOAT (53) = @dRadius * COS (@dLat) * COS (@dLon),
+               @dY         FLOAT (53) = @dRadius * COS (@dLat) * SIN (@dLon),
+               @dZ         FLOAT (53) = @dRadius * SIN (@dLat)
       
        DECLARE @nCount        INT,
                @bType         TINYINT,
@@ -81,7 +81,7 @@ BEGIN
       
                  INSERT @Child
                       ( twRMTObjectIx, dX, dY, dZ )
-                 SELECT o.ObjectHead_Self_twObjectIx, o.Bound_dX / 2, o.Bound_dY, o.Bound_dZ / 2
+                 SELECT o.ObjectHead_Self_twObjectIx, o.Bound_dX / 2, o.Bound_dY / 2, o.Bound_dZ
                    FROM @Match        AS m
                    JOIN dbo.RMTObject AS o  ON m.nStep                        = 0
                                            AND o.ObjectHead_Parent_wClass     = 72
@@ -92,14 +92,14 @@ BEGIN
       
                  DELETE @Bound
       
-                 INSERT @Bound (twRMTObjectIx, dX, dY, dZ) SELECT twRMTObjectIx,  dX,   0,  dZ FROM @Child
-                 INSERT @Bound (twRMTObjectIx, dX, dY, dZ) SELECT twRMTObjectIx,  dX,   0, -dZ FROM @Child
-                 INSERT @Bound (twRMTObjectIx, dX, dY, dZ) SELECT twRMTObjectIx, -dX,   0,  dZ FROM @Child
-                 INSERT @Bound (twRMTObjectIx, dX, dY, dZ) SELECT twRMTObjectIx, -dX,   0, -dZ FROM @Child
+                 INSERT @Bound (twRMTObjectIx, dX, dY, dZ) SELECT twRMTObjectIx,  dX,  dY,   0 FROM @Child
+                 INSERT @Bound (twRMTObjectIx, dX, dY, dZ) SELECT twRMTObjectIx,  dX, -dY,   0 FROM @Child
+                 INSERT @Bound (twRMTObjectIx, dX, dY, dZ) SELECT twRMTObjectIx, -dX,  dY,   0 FROM @Child
+                 INSERT @Bound (twRMTObjectIx, dX, dY, dZ) SELECT twRMTObjectIx, -dX, -dY,   0 FROM @Child
                  INSERT @Bound (twRMTObjectIx, dX, dY, dZ) SELECT twRMTObjectIx,  dX,  dY,  dZ FROM @Child
-                 INSERT @Bound (twRMTObjectIx, dX, dY, dZ) SELECT twRMTObjectIx,  dX,  dY, -dZ FROM @Child
+                 INSERT @Bound (twRMTObjectIx, dX, dY, dZ) SELECT twRMTObjectIx,  dX, -dY,  dZ FROM @Child
                  INSERT @Bound (twRMTObjectIx, dX, dY, dZ) SELECT twRMTObjectIx, -dX,  dY,  dZ FROM @Child
-                 INSERT @Bound (twRMTObjectIx, dX, dY, dZ) SELECT twRMTObjectIx, -dX,  dY, -dZ FROM @Child
+                 INSERT @Bound (twRMTObjectIx, dX, dY, dZ) SELECT twRMTObjectIx, -dX, -dY,  dZ FROM @Child
       
                  UPDATE b
                     SET b.dX = (m.d00 * b.dX) + (m.d01 * b.dY) + (m.d02 * b.dZ) + (m.d03 * 1),

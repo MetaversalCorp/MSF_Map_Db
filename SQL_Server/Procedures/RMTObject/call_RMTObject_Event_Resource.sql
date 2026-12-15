@@ -64,17 +64,7 @@ BEGIN
                              @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                              @twEventIz,
 
-                             CONCAT
-                             (
-                               '{ ',
-                                 '"pResource": ',     dbo.Format_Resource
-                                                      (
-                                                         @Resource_qwResource,
-                                                         @Resource_sName,
-                                                         @Resource_sReference
-                                                      ),
-                              ' }'
-                             ),
+                             dbo.Format_Change (dbo.Format_Resource (@Resource_qwResource, @Resource_sName, @Resource_sReference)),
 
                              '{ }',
 

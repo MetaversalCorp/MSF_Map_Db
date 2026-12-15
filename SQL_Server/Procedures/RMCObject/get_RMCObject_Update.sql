@@ -31,7 +31,7 @@ AS
 BEGIN
            SET NOCOUNT ON
 
-       DECLARE @MVO_RMCOBJECT_TYPE_SURFACE                INT = 17
+       DECLARE @MVO_RMCOBJECT_TYPE_SURFACE                INT = 20
 
             -- Create the temp Error table
         SELECT * INTO #Error FROM dbo.Table_Error ()

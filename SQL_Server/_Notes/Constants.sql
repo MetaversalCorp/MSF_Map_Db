@@ -59,8 +59,8 @@
 
 -- RMCObject
 
-       DECLARE @MVO_RMCOBJECT_TYPE_SATELLITE              INT = 15
-       DECLARE @MVO_RMCOBJECT_TYPE_SURFACE                INT = 17
+       DECLARE @MVO_RMCOBJECT_TYPE_SATELLITE              INT = 18
+       DECLARE @MVO_RMCOBJECT_TYPE_SURFACE                INT = 20
 
        DECLARE @RMCOBJECT_OP_NULL                         INT = 0
        DECLARE @RMCOBJECT_OP_NAME                         INT = 1

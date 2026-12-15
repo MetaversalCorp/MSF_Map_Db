@@ -89,16 +89,16 @@ BEGIN
           CALL call_RMTObject_Validate (twRPersonaIx, twRMTObjectIx, ObjectHead_Parent_wClass, ObjectHead_Parent_twObjectIx, nError);
             IF nError = 0
           THEN
-                     IF bCoord = 3 -- RMTMATRIX_COORD_NUL
+                     IF bCoord = RMTMATRIX_COORD_NUL
                    THEN
                         CALL call_RMTObject_Validate_Coord_Nul (ObjectHead_Parent_wClass, ObjectHead_Parent_twObjectIx, twRMTObjectIx, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, nError);
-                 ELSEIF bCoord = 2 -- RMTMATRIX_COORD_CAR
+                 ELSEIF bCoord = RMTMATRIX_COORD_CAR
                    THEN
                         CALL call_RMTObject_Validate_Coord_Car (ObjectHead_Parent_wClass, ObjectHead_Parent_twObjectIx, twRMTObjectIx, dA, dB, dC, nError);
-                 ELSEIF bCoord = 1 -- RMTMATRIX_COORD_CYL
+                 ELSEIF bCoord = RMTMATRIX_COORD_CYL
                    THEN
                         CALL call_RMTObject_Validate_Coord_Cyl (ObjectHead_Parent_wClass, ObjectHead_Parent_twObjectIx, twRMTObjectIx, dA, dB, dC, nError);
-                 ELSEIF bCoord = 0 -- RMTMATRIX_COORD_GEO
+                 ELSEIF bCoord = RMTMATRIX_COORD_GEO
                    THEN
                         CALL call_RMTObject_Validate_Coord_Geo (ObjectHead_Parent_wClass, ObjectHead_Parent_twObjectIx, twRMTObjectIx, dA, dB, dC, nError);
                    ELSE 
@@ -124,16 +124,16 @@ BEGIN
 
                           -- assume these succeeded for now
 
-                              IF bCoord = 3 -- RMTMATRIX_COORD_NUL
+                              IF bCoord = RMTMATRIX_COORD_NUL
                             THEN
                                  CALL call_RMTMatrix_Nul (ObjectHead_Parent_wClass, ObjectHead_Parent_twObjectIx, twRMTObjectIx, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, nResult);
-                          ELSEIF bCoord = 2 -- RMTMATRIX_COORD_CAR
+                          ELSEIF bCoord = RMTMATRIX_COORD_CAR
                             THEN
                                  CALL call_RMTMatrix_Car (twRMTObjectIx, dA, dB, dC, nResult);
-                          ELSEIF bCoord = 1 -- RMTMATRIX_COORD_CYL
+                          ELSEIF bCoord = RMTMATRIX_COORD_CYL
                             THEN
                                  CALL call_RMTMatrix_Cyl (twRMTObjectIx, dA, dB, dC, nResult);
-                          ELSEIF bCoord = 0 -- RMTMATRIX_COORD_GEO
+                          ELSEIF bCoord = RMTMATRIX_COORD_GEO
                             THEN
                                  CALL call_RMTMatrix_Geo (twRMTObjectIx, dA, dB, dC, nResult);
                           END IF ;

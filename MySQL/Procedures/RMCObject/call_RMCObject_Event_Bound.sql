@@ -61,17 +61,7 @@ BEGIN
                                  SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                                  twEventIz,
 
-                                 CONCAT
-                                 (
-                                   '{ ',
-                                     '"pBound": ',        Format_Bound
-                                                          (
-                                                             Bound_dX,
-                                                             Bound_dY,
-                                                             Bound_dZ
-                                                          ),
-                                  ' }'
-                                 ),
+                                 Format_Change (Format_Bound (Bound_dX, Bound_dY, Bound_dZ)),
 
                                  '{ }',
 

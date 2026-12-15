@@ -115,16 +115,16 @@ BEGIN
                    CALL call_RMTObject_Validate_Bound      (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, Bound_dX, Bound_dY, Bound_dZ, nError);
                    CALL call_RMTObject_Validate_Properties (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, Properties_bLockToGround, Properties_bYouth, Properties_bAdult, Properties_bAvatar, nError);
 
-                     IF bCoord = 3 -- RMTMATRIX_COORD_NUL
+                     IF bCoord = RMTMATRIX_COORD_NUL
                    THEN
                         CALL call_RMTObject_Validate_Coord_Nul (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, nError);
-                 ELSEIF bCoord = 2 -- RMTMATRIX_COORD_CAR
+                 ELSEIF bCoord = RMTMATRIX_COORD_CAR
                    THEN
                         CALL call_RMTObject_Validate_Coord_Car (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, dA, dB, dC, nError);
-                 ELSEIF bCoord = 1 -- RMTMATRIX_COORD_CYL
+                 ELSEIF bCoord = RMTMATRIX_COORD_CYL
                    THEN
                         CALL call_RMTObject_Validate_Coord_Cyl (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, dA, dB, dC, nError);
-                 ELSEIF bCoord = 0 -- RMTMATRIX_COORD_GEO
+                 ELSEIF bCoord = RMTMATRIX_COORD_GEO
                    THEN
                         CALL call_RMTObject_Validate_Coord_Geo (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, dA, dB, dC, nError);
                    ELSE 
@@ -137,16 +137,16 @@ BEGIN
                    CALL call_RMTObject_Event_RMTObject_Open (twRMTObjectIx, Name_wsRMTObjectId, Type_bType, Type_bSubtype, Type_bFiction, Owner_twRPersonaIx, Resource_qwResource, Resource_sName, Resource_sReference, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, Bound_dX, Bound_dY, Bound_dZ, Properties_bLockToGround, Properties_bYouth, Properties_bAdult, Properties_bAvatar, twRMTObjectIx_Open, bError);
                      IF bError = 0
                    THEN
-                              IF bCoord = 3 -- RMTMATRIX_COORD_NUL
+                              IF bCoord = RMTMATRIX_COORD_NUL
                             THEN
                                  CALL call_RMTMatrix_Nul (SBO_CLASS_RMTOBJECT, twRMTObjectIx, twRMTObjectIx_Open, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, nResult);
-                          ELSEIF bCoord = 2 -- RMTMATRIX_COORD_CAR
+                          ELSEIF bCoord = RMTMATRIX_COORD_CAR
                             THEN
                                  CALL call_RMTMatrix_Car (twRMTObjectIx_Open, dA, dB, dC, nResult);
-                          ELSEIF bCoord = 1 -- RMTMATRIX_COORD_CYL
+                          ELSEIF bCoord = RMTMATRIX_COORD_CYL
                             THEN
                                  CALL call_RMTMatrix_Cyl (twRMTObjectIx_Open, dA, dB, dC, nResult);
-                          ELSEIF bCoord = 0 -- RMTMATRIX_COORD_GEO
+                          ELSEIF bCoord = RMTMATRIX_COORD_GEO
                             THEN
                                  CALL call_RMTMatrix_Geo (twRMTObjectIx_Open, dA, dB, dC, nResult);
                           END IF ;

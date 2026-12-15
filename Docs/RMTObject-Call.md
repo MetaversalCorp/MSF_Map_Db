@@ -36,11 +36,7 @@ CALL call_RMTObject_Event_Name(100, 'New York City');
 #### Generated Event
 
 ```json
-{
-  "pName": {
-    "wsRMTObjectId": "New York City"
-  }
-}
+{ "wsName": "New York City" }
 ```
 
 ---
@@ -54,7 +50,7 @@ Generates an event when the terrestrial object's type classification changes. Up
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `@twRMTObjectIx` | BIGINT | Object index |
-| `@Type_bType` | TINYINT | Terrestrial type (0-10) |
+| `@Type_bType` | TINYINT | Terrestrial type (0-11) |
 | `@Type_bSubtype` | TINYINT | Subtype |
 | `@Type_bFiction` | TINYINT | 0=real, 1=fictional |
 
@@ -65,7 +61,7 @@ Generates an event when the terrestrial object's type classification changes. Up
 ```sql
 EXEC dbo.call_RMTObject_Event_Type
     @twRMTObjectIx = 100,
-    @Type_bType = 6,           -- City
+    @Type_bType = 8,           -- City
     @Type_bSubtype = 0,
     @Type_bFiction = 0
 ```
@@ -73,7 +69,7 @@ EXEC dbo.call_RMTObject_Event_Type
 ##### MySQL
 
 ```sql
-CALL call_RMTObject_Event_Type(100, 6, 0, 0);
+CALL call_RMTObject_Event_Type(100, 8, 0, 0);
 ```
 
 ####
@@ -81,13 +77,7 @@ CALL call_RMTObject_Event_Type(100, 6, 0, 0);
 #### Generated Event
 
 ```json
-{
-  "pType": {
-    "bType": 6,
-    "bSubtype": 0,
-    "bFiction": 0
-  }
-}
+{ "bType": 8, "bSubtype": 0, "bFiction": 0 }
 ```
 
 ---
@@ -124,11 +114,7 @@ CALL call_RMTObject_Event_Owner(100, 2);
 #### Generated Event
 
 ```json
-{
-  "pOwner": {
-    "twRPersonaIx": 2
-  }
-}
+{ "twRPersonaIx": 2 }
 ```
 
 ---
@@ -154,8 +140,8 @@ Generates an event when the terrestrial object's position, rotation, or scale ch
 EXEC dbo.call_RMTObject_Event_Transform
     @twRMTObjectIx = 100,
     @Transform_Position_dX = 1000,
-    @Transform_Position_dY = 0,
-    @Transform_Position_dZ = 500,
+    @Transform_Position_dY = -500,
+    @Transform_Position_dZ = 0,
     @Transform_Rotation_dX = 0,
     @Transform_Rotation_dY = 0,
     @Transform_Rotation_dZ = 0,
@@ -170,7 +156,7 @@ EXEC dbo.call_RMTObject_Event_Transform
 ```sql
 CALL call_RMTObject_Event_Transform(
     100,
-    1000, 0, 500,
+    1000, -500, 0,
     0, 0, 0, 1,
     1, 1, 1
 );
@@ -181,13 +167,7 @@ CALL call_RMTObject_Event_Transform(
 #### Generated Event
 
 ```json
-{
-  "pTransform": {
-    "Position": [1000, 0, 500],
-    "Rotation": [0, 0, 0, 1],
-    "Scale": [1, 1, 1]
-  }
-}
+{ "dp3Position": [1000, -500, 0], "dq4Rotation": [0, 0, 0, 1], "dd3Scale": [1, 1, 1] }
 ```
 
 ---
@@ -202,8 +182,8 @@ Generates an event when the terrestrial object's bounding box dimensions change.
 |-----------|------|-------------|
 | `@twRMTObjectIx` | BIGINT | Object index |
 | `@Bound_dX` | FLOAT(53) | Bounding box X dimension |
-| `@Bound_dY` | FLOAT(53) | Bounding box Y dimension (height) |
-| `@Bound_dZ` | FLOAT(53) | Bounding box Z dimension |
+| `@Bound_dY` | FLOAT(53) | Bounding box Y dimension |
+| `@Bound_dZ` | FLOAT(53) | Bounding box Z dimension (height) |
 
 #### Tabs {.tabset}
 
@@ -213,14 +193,14 @@ Generates an event when the terrestrial object's bounding box dimensions change.
 EXEC dbo.call_RMTObject_Event_Bound
     @twRMTObjectIx = 100,
     @Bound_dX = 50000,
-    @Bound_dY = 1000,
-    @Bound_dZ = 50000
+    @Bound_dY = 50000,
+    @Bound_dZ = 1000
 ```
 
 ##### MySQL
 
 ```sql
-CALL call_RMTObject_Event_Bound(100, 50000, 1000, 50000);
+CALL call_RMTObject_Event_Bound(100, 50000, 50000, 1000);
 ```
 
 ####
@@ -228,11 +208,7 @@ CALL call_RMTObject_Event_Bound(100, 50000, 1000, 50000);
 #### Generated Event
 
 ```json
-{
-  "pBound": {
-    "Max": [50000, 1000, 50000]
-  }
-}
+{ "dd3Bound": [50000, 50000, 1000] }
 ```
 
 ---
@@ -278,13 +254,7 @@ CALL call_RMTObject_Event_Resource(
 #### Generated Event
 
 ```json
-{
-  "pResource": {
-    "qwResource": 3001,
-    "sName": "nyc_terrain",
-    "sReference": "terrain/cities/nyc_heightmap.bin"
-  }
-}
+{ "Resource": { "qwResource": 3001, "sName": "nyc_terrain", "sReference": "terrain/cities/nyc_heightmap.bin" } }
 ```
 
 ---
@@ -327,14 +297,7 @@ CALL call_RMTObject_Event_Properties(100, 1, 1, 0, 1);
 #### Generated Event
 
 ```json
-{
-  "pProperties": {
-    "bLockToGround": 1,
-    "bYouth": 1,
-    "bAdult": 0,
-    "bAvatar": 1
-  }
-}
+{ "bLockToGround": 1, "bYouth": 1, "bAdult": 0, "bAvatar": 1 }
 ```
 
 ---
@@ -349,7 +312,7 @@ Generates an event when a new terrestrial child object is created. Inserts the n
 |-----------|------|-------------|
 | `@twRMTObjectIx` | BIGINT | Parent terrestrial object index |
 | `@Name_wsRMTObjectId` | NVARCHAR(48) | Child object name |
-| `@Type_bType` | TINYINT | Terrestrial type (0-10) |
+| `@Type_bType` | TINYINT | Terrestrial type (0-11) |
 | `@Type_bSubtype` | TINYINT | Subtype |
 | `@Type_bFiction` | TINYINT | 0=real, 1=fictional |
 | `@Owner_twRPersonaIx` | BIGINT | Owner persona index |
@@ -371,12 +334,12 @@ Generates an event when a new terrestrial child object is created. Inserts the n
 ##### SQL Server
 
 ```sql
-DECLARE @twDistrictIx BIGINT
+DECLARE @twCountyIx BIGINT
 
 EXEC dbo.call_RMTObject_Event_RMTObject_Open
     @twRMTObjectIx = 100,
     @Name_wsRMTObjectId = 'Manhattan',
-    @Type_bType = 7,           -- District
+    @Type_bType = 7,           -- County
     @Type_bSubtype = 0,
     @Type_bFiction = 0,
     @Owner_twRPersonaIx = 1,
@@ -394,19 +357,19 @@ EXEC dbo.call_RMTObject_Event_RMTObject_Open
     @Transform_Scale_dY = 1,
     @Transform_Scale_dZ = 1,
     @Bound_dX = 10000,
-    @Bound_dY = 500,
-    @Bound_dZ = 5000,
+    @Bound_dY = 5000,
+    @Bound_dZ = 500,
     @Properties_bLockToGround = 1,
     @Properties_bYouth = 1,
     @Properties_bAdult = 0,
     @Properties_bAvatar = 1,
-    @twRMTObjectIx_Open = @twDistrictIx OUTPUT
+    @twRMTObjectIx_Open = @twCountyIx OUTPUT
 ```
 
 ##### MySQL
 
 ```sql
-SET @twDistrictIx = 0;
+SET @twCountyIx = 0;
 
 CALL call_RMTObject_Event_RMTObject_Open(
     100, 'Manhattan', 7, 0, 0, 1,
@@ -414,9 +377,9 @@ CALL call_RMTObject_Event_RMTObject_Open(
     0, 0, 0,
     0, 0, 0, 1,
     1, 1, 1,
-    10000, 500, 5000,
+    10000, 5000, 500,
     1, 1, 0, 1,
-    @twDistrictIx
+    @twCountyIx
 );
 ```
 
@@ -507,8 +470,8 @@ EXEC dbo.call_RMTObject_Event_RMPObject_Open
     @Resource_sName = 'esb',
     @Resource_sReference = 'models/buildings/esb.glb',
     @Transform_Position_dX = 100,
-    @Transform_Position_dY = 0,
-    @Transform_Position_dZ = 50,
+    @Transform_Position_dY = -50,
+    @Transform_Position_dZ = 0,
     @Transform_Rotation_dX = 0,
     @Transform_Rotation_dY = 0,
     @Transform_Rotation_dZ = 0,
@@ -517,8 +480,8 @@ EXEC dbo.call_RMTObject_Event_RMPObject_Open
     @Transform_Scale_dY = 1,
     @Transform_Scale_dZ = 1,
     @Bound_dX = 50,
-    @Bound_dY = 443,
-    @Bound_dZ = 50,
+    @Bound_dY = 50,
+    @Bound_dZ = 443,
     @twRMPObjectIx_Open = @twBuildingIx OUTPUT,
     @bReparent = 0
 ```
@@ -531,10 +494,10 @@ SET @twBuildingIx = 0;
 CALL call_RMTObject_Event_RMPObject_Open(
     100, 'Empire State Building', 1, 0, 0, 0, 1,
     0, 'esb', 'models/buildings/esb.glb',
-    100, 0, 50,
+    100, -50, 0,
     0, 0, 0, 1,
     1, 1, 1,
-    50, 443, 50,
+    50, 50, 443,
     @twBuildingIx,
     0
 );
@@ -692,7 +655,7 @@ Validates type classification.
 | `@ObjectHead_Parent_wClass` | SMALLINT | Parent class ID |
 | `@ObjectHead_Parent_twObjectIx` | BIGINT | Parent object index |
 | `@twRMTObjectIx` | BIGINT | Object index (0 for new objects) |
-| `@Type_bType` | TINYINT | Terrestrial type (0-10) |
+| `@Type_bType` | TINYINT | Terrestrial type (0-11) |
 | `@Type_bSubtype` | TINYINT | Subtype |
 | `@Type_bFiction` | TINYINT | 0=real, 1=fictional |
 | `@nError` | INT OUTPUT | Error count (default 0) |
@@ -703,7 +666,7 @@ Validates type classification.
 - Subtype must not be NULL
 - Fiction flag must not be NULL
 - Fiction flag must be 0 or 1
-- If parent is RMCObject: parent type must be SURFACE (17)
+- If parent is RMCObject: parent type must be SURFACE (20)
 - If parent is RMTObject: child type must be >= parent type
 - If parent is RMTObject and same type: child subtype must be > parent subtype
 
@@ -808,8 +771,8 @@ EXEC dbo.call_RMTObject_Validate_Transform
     @ObjectHead_Parent_twObjectIx = 100,
     @twRMTObjectIx = 101,
     @Transform_Position_dX = 1000,
-    @Transform_Position_dY = 0,
-    @Transform_Position_dZ = 500,
+    @Transform_Position_dY = -500,
+    @Transform_Position_dZ = 0,
     @Transform_Rotation_dX = 0,
     @Transform_Rotation_dY = 0,
     @Transform_Rotation_dZ = 0,
@@ -825,7 +788,7 @@ EXEC dbo.call_RMTObject_Validate_Transform
 ```sql
 CALL call_RMTObject_Validate_Transform(
     72, 100, 101,
-    1000, 0, 500,
+    1000, -500, 0,
     0, 0, 0, 1,
     1, 1, 1,
     nError
@@ -871,8 +834,8 @@ EXEC dbo.call_RMTObject_Validate_Bound
     @ObjectHead_Parent_twObjectIx = 100,
     @twRMTObjectIx = 0,
     @Bound_dX = 10000,
-    @Bound_dY = 500,
-    @Bound_dZ = 5000,
+    @Bound_dY = 5000,
+    @Bound_dZ = 500,
     @nError = @nError OUTPUT
 ```
 
@@ -881,7 +844,7 @@ EXEC dbo.call_RMTObject_Validate_Bound
 ```sql
 SET @nError = 0;
 
-CALL call_RMTObject_Validate_Bound(72, 100, 0, 10000, 500, 5000, @nError);
+CALL call_RMTObject_Validate_Bound(72, 100, 0, 10000, 5000, 500, @nError);
 ```
 
 ####
@@ -1030,7 +993,7 @@ EXEC dbo.call_RMTObject_Validate_Coord_Geo
     @twRMTObjectIx = 0,
     @dLatitude = 40.7128,
     @dLongitude = -74.0060,
-    @dRadius = 6371,
+    @dRadius = 6371000,
     @nError = @nError OUTPUT
 ```
 
@@ -1039,7 +1002,7 @@ EXEC dbo.call_RMTObject_Validate_Coord_Geo
 ```sql
 SET @nError = 0;
 
-CALL call_RMTObject_Validate_Coord_Geo(72, 100, 0, 40.7128, -74.0060, 6371, @nError);
+CALL call_RMTObject_Validate_Coord_Geo(72, 100, 0, 40.7128, -74.0060, 6371000, @nError);
 ```
 
 ####
@@ -1058,14 +1021,14 @@ Validates cylindrical coordinates.
 | `@ObjectHead_Parent_twObjectIx` | BIGINT | Parent object index |
 | `@twRMTObjectIx` | BIGINT | Object index (0 for new objects) |
 | `@dTheta` | FLOAT(53) | Angle in degrees (-180 to +180) |
-| `@dY` | FLOAT(53) | Y coordinate |
-| `@dRadius` | FLOAT(53) | Distance from axis |
+| `@dY` | FLOAT(53) | Height along the axis (+Z) |
+| `@dRadius` | FLOAT(53) | Distance from the axis; negative faces the axis |
 | `@nError` | INT OUTPUT | Error count (default 0) |
 
 #### Validation Rules
 
 - Theta must be -180 to +180
-- Y can be any value
+- Height can be any value
 - Radius must not be 0
 
 #### Tabs {.tabset}
@@ -1130,8 +1093,8 @@ EXEC dbo.call_RMTObject_Validate_Coord_Car
     @ObjectHead_Parent_twObjectIx = 100,
     @twRMTObjectIx = 0,
     @dX = 1000,
-    @dY = 0,
-    @dZ = 500,
+    @dY = -500,
+    @dZ = 0,
     @nError = @nError OUTPUT
 ```
 
@@ -1140,7 +1103,7 @@ EXEC dbo.call_RMTObject_Validate_Coord_Car
 ```sql
 SET @nError = 0;
 
-CALL call_RMTObject_Validate_Coord_Car(72, 100, 0, 1000, 0, 500, @nError);
+CALL call_RMTObject_Validate_Coord_Car(72, 100, 0, 1000, -500, 0, @nError);
 ```
 
 ####
@@ -1179,8 +1142,8 @@ EXEC dbo.call_RMTObject_Validate_Coord_Nul
     @ObjectHead_Parent_twObjectIx = 100,
     @twRMTObjectIx = 0,
     @Transform_Position_dX = 1000,
-    @Transform_Position_dY = 0,
-    @Transform_Position_dZ = 500,
+    @Transform_Position_dY = -500,
+    @Transform_Position_dZ = 0,
     @Transform_Rotation_dX = 0,
     @Transform_Rotation_dY = 0,
     @Transform_Rotation_dZ = 0,
@@ -1198,7 +1161,7 @@ SET @nError = 0;
 
 CALL call_RMTObject_Validate_Coord_Nul(
     72, 100, 0,
-    1000, 0, 500,
+    1000, -500, 0,
     0, 0, 0, 1,
     1, 1, 1,
     @nError
@@ -1215,7 +1178,7 @@ Geographic procedures handle Earth-like spherical coordinate systems.
 
 ### call_RMTObject_Parent_Geo
 
-Finds the best parent object for a given geographic location. Used when placing objects on a surface.
+Finds the best parent object for a given geographic location. Used when placing objects on a surface. SQL Server returns the parent's index as the procedure's return value; MySQL returns it in the `twRMTObjectIx_Parent` OUT parameter.
 
 #### Parameters
 
@@ -1232,18 +1195,21 @@ Finds the best parent object for a given geographic location. Used when placing 
 ##### SQL Server
 
 ```sql
-EXEC dbo.call_RMTObject_Parent_Geo
+DECLARE @twRMTObjectIx_Parent BIGINT
+
+EXEC @twRMTObjectIx_Parent = dbo.call_RMTObject_Parent_Geo
     @twRMTObjectIx_Root = 100,
-    @bType_Min = 5,            -- Minimum type (e.g., City level)
+    @bType_Min = 8,            -- Minimum type (e.g., City level)
     @dLatitude = 40.7128,
     @dLongitude = -74.0060,
-    @dRadius = 6371
+    @dRadius = 6371000
 ```
 
 ##### MySQL
 
 ```sql
-CALL call_RMTObject_Parent_Geo(100, 5, 40.7128, -74.0060, 6371);
+CALL call_RMTObject_Parent_Geo(100, 8, 40.7128, -74.0060, 6371000, @twRMTObjectIx_Parent);
+SELECT @twRMTObjectIx_Parent;
 ```
 
 ####
@@ -1276,13 +1242,13 @@ EXEC dbo.call_RMTMatrix_Geo
     @twRMTObjectIx = 101,
     @dLatitude = 40.7128,      -- NYC latitude
     @dLongitude = -74.0060,    -- NYC longitude
-    @dRadius = 6371            -- Earth radius (km)
+    @dRadius = 6371000         -- Earth radius in metres
 ```
 
 ##### MySQL
 
 ```sql
-CALL call_RMTMatrix_Geo(101, 40.7128, -74.0060, 6371);
+CALL call_RMTMatrix_Geo(101, 40.7128, -74.0060, 6371000);
 ```
 
 ####
@@ -1292,7 +1258,7 @@ CALL call_RMTMatrix_Geo(101, 40.7128, -74.0060, 6371);
 The procedure:
 1. Converts lat/lon to radians
 2. Calculates the position on the sphere
-3. Builds a rotation matrix aligning local Y-up with surface normal
+3. Builds a rotation whose local axes are +X east, +Y north and +Z up, away from the centre (the planet's +Z is the north pole; latitude 0, longitude 0 lies on +X)
 4. Stores the forward matrix in `RMTMatrix` (positive index)
 5. Calculates and stores the inverse matrix (negative index)
 6. Records the coordinate parameters in `RMTSubsurface`
@@ -1308,9 +1274,9 @@ Creates transformation matrices from cylindrical coordinates.
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `@twRMTObjectIx` | BIGINT | Object index |
-| `@dAngle` | FLOAT(53) | Angle in degrees (0-360) |
-| `@dHeight` | FLOAT(53) | Height along axis |
-| `@dRadius` | FLOAT(53) | Distance from axis |
+| `@dTheta` | FLOAT(53) | Angle around the axis in degrees; 0 lies on +X, 90 on +Y |
+| `@dHeight` | FLOAT(53) | Height along the axis (+Z) |
+| `@dRadius` | FLOAT(53) | Distance from the axis; negative faces the axis |
 
 #### Tabs {.tabset}
 
@@ -1319,7 +1285,7 @@ Creates transformation matrices from cylindrical coordinates.
 ```sql
 EXEC dbo.call_RMTMatrix_Cyl
     @twRMTObjectIx = 101,
-    @dAngle = 45,
+    @dTheta = 45,
     @dHeight = 100,
     @dRadius = 500
 ```
@@ -1355,14 +1321,14 @@ Creates transformation matrices from Cartesian coordinates.
 EXEC dbo.call_RMTMatrix_Car
     @twRMTObjectIx = 101,
     @dX = 1000,
-    @dY = 0,
-    @dZ = 500
+    @dY = -500,
+    @dZ = 0
 ```
 
 ##### MySQL
 
 ```sql
-CALL call_RMTMatrix_Car(101, 1000, 0, 500);
+CALL call_RMTMatrix_Car(101, 1000, -500, 0);
 ```
 
 ####
@@ -1394,8 +1360,8 @@ EXEC dbo.call_RMTMatrix_Nul
     @ObjectHead_Parent_twObjectIx = 100,
     @twRMTObjectIx = 101,
     @Transform_Position_dX = 1000,
-    @Transform_Position_dY = 0,
-    @Transform_Position_dZ = 500,
+    @Transform_Position_dY = -500,
+    @Transform_Position_dZ = 0,
     @Transform_Rotation_dX = 0,
     @Transform_Rotation_dY = 0,
     @Transform_Rotation_dZ = 0,
@@ -1410,7 +1376,7 @@ EXEC dbo.call_RMTMatrix_Nul
 ```sql
 CALL call_RMTMatrix_Nul(
     72, 100, 101,
-    1000, 0, 500,
+    1000, -500, 0,
     0, 0, 0, 1,
     1, 1, 1
 );
@@ -1574,7 +1540,7 @@ CALL call_RMTMatrix_Mult(101, 100);
 
 #### Behavior
 
-Performs standard 4x4 matrix multiplication: `R = L × R`
+Performs standard 4x4 matrix multiplication: `R = L x R`
 
 This is used to combine transformations, such as applying a parent's transformation to a child object.
 
@@ -1796,8 +1762,8 @@ CALL call_RMTObject_Delete_Descendants(100);
 #### Dependencies
 
 This procedure expects the following temporary tables to exist:
-- `#TObject` — Stores object indices to delete
-- `#CObject` — (Optional) Contains celestial objects when `@twRMTObjectIx` is NULL
+- `#TObject` - Stores object indices to delete
+- `#CObject` - (Optional) Contains celestial objects when `@twRMTObjectIx` is NULL
 
 ---
 

@@ -241,6 +241,9 @@
     <None Include="SQL_Server\Functions\Format_Bound.sql">
       <Filter>SQL_Server\Functions\Format</Filter>
     </None>
+    <None Include="SQL_Server\Functions\Format_Change.sql">
+      <Filter>SQL_Server\Functions\Format</Filter>
+    </None>
     <None Include="SQL_Server\Functions\Format_Control.sql">
       <Filter>SQL_Server\Functions\Format</Filter>
     </None>
@@ -256,13 +259,7 @@
     <None Include="SQL_Server\Functions\Format_Float.sql">
       <Filter>SQL_Server\Functions\Format</Filter>
     </None>
-    <None Include="SQL_Server\Functions\Format_Name_C.sql">
-      <Filter>SQL_Server\Functions\Format</Filter>
-    </None>
-    <None Include="SQL_Server\Functions\Format_Name_R.sql">
-      <Filter>SQL_Server\Functions\Format</Filter>
-    </None>
-    <None Include="SQL_Server\Functions\Format_Name_T.sql">
+    <None Include="SQL_Server\Functions\Format_Name.sql">
       <Filter>SQL_Server\Functions\Format</Filter>
     </None>
     <None Include="SQL_Server\Functions\Format_ObjectHead.sql">
@@ -305,6 +302,18 @@
       <Filter>SQL_Server\Functions\Table</Filter>
     </None>
     <None Include="SQL_Server\Functions\ArcLength.sql">
+      <Filter>SQL_Server\Functions</Filter>
+    </None>
+    <None Include="SQL_Server\Functions\Json_RMCObject.sql">
+      <Filter>SQL_Server\Functions</Filter>
+    </None>
+    <None Include="SQL_Server\Functions\Json_RMPObject.sql">
+      <Filter>SQL_Server\Functions</Filter>
+    </None>
+    <None Include="SQL_Server\Functions\Json_RMRoot.sql">
+      <Filter>SQL_Server\Functions</Filter>
+    </None>
+    <None Include="SQL_Server\Functions\Json_RMTObject.sql">
       <Filter>SQL_Server\Functions</Filter>
     </None>
     <None Include="SQL_Server\Functions\Date_DateTime2.sql">
@@ -370,7 +379,7 @@
     <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Event_RMCObject_Close.sql">
       <Filter>SQL_Server\Procedures\RMCObject\Call\Event</Filter>
     </None>
-    <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Event_RMCObject_Openj.sql">
+    <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Event_RMCObject_Open.sql">
       <Filter>SQL_Server\Procedures\RMCObject\Call\Event</Filter>
     </None>
     <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Event_RMTObject_Close.sql">
@@ -775,6 +784,9 @@
     <None Include="MySQL\Functions\Format_Bound.sql">
       <Filter>MySQL\Functions</Filter>
     </None>
+    <None Include="MySQL\Functions\Format_Change.sql">
+      <Filter>MySQL\Functions</Filter>
+    </None>
     <None Include="MySQL\Functions\Format_Control.sql">
       <Filter>MySQL\Functions</Filter>
     </None>
@@ -790,13 +802,7 @@
     <None Include="MySQL\Functions\Format_Float.sql">
       <Filter>MySQL\Functions</Filter>
     </None>
-    <None Include="MySQL\Functions\Format_Name_C.sql">
-      <Filter>MySQL\Functions</Filter>
-    </None>
-    <None Include="MySQL\Functions\Format_Name_R.sql">
-      <Filter>MySQL\Functions</Filter>
-    </None>
-    <None Include="MySQL\Functions\Format_Name_T.sql">
+    <None Include="MySQL\Functions\Format_Name.sql">
       <Filter>MySQL\Functions</Filter>
     </None>
     <None Include="MySQL\Functions\Format_ObjectHead.sql">
@@ -830,6 +836,18 @@
       <Filter>MySQL\Functions</Filter>
     </None>
     <None Include="MySQL\Functions\IPstob.sql">
+      <Filter>MySQL\Functions</Filter>
+    </None>
+    <None Include="MySQL\Functions\Json_RMCObject.sql">
+      <Filter>MySQL\Functions</Filter>
+    </None>
+    <None Include="MySQL\Functions\Json_RMPObject.sql">
+      <Filter>MySQL\Functions</Filter>
+    </None>
+    <None Include="MySQL\Functions\Json_RMRoot.sql">
+      <Filter>MySQL\Functions</Filter>
+    </None>
+    <None Include="MySQL\Functions\Json_RMTObject.sql">
       <Filter>MySQL\Functions</Filter>
     </None>
     <None Include="MySQL\Functions\Table_Error.sql">
@@ -889,14 +907,23 @@
     <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Select.sql">
       <Filter>MySQL\Procedures\RMCObject\Call</Filter>
     </None>
+    <None Include="MySQL\Procedures\RMCObject\get_RMCObject.sql">
+      <Filter>MySQL\Procedures\RMCObject\Get</Filter>
+    </None>
     <None Include="MySQL\Procedures\RMCObject\get_RMCObject_Update.sql">
       <Filter>MySQL\Procedures\RMCObject\Get</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMPObject\get_RMPObject.sql">
+      <Filter>MySQL\Procedures\RMPObjects\Get</Filter>
     </None>
     <None Include="MySQL\Procedures\RMPObject\get_RMPObject_Update.sql">
       <Filter>MySQL\Procedures\RMPObjects\Get</Filter>
     </None>
     <None Include="MySQL\Procedures\RMPObject\call_RMPObject_Select.sql">
       <Filter>MySQL\Procedures\RMPObjects\Call</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMRoot\get_RMRoot.sql">
+      <Filter>MySQL\Procedures\RMRoot\Get</Filter>
     </None>
     <None Include="MySQL\Procedures\RMRoot\get_RMRoot_Update.sql">
       <Filter>MySQL\Procedures\RMRoot\Get</Filter>
@@ -906,6 +933,9 @@
     </None>
     <None Include="MySQL\Procedures\RMTObject\call_RMTObject_Select.sql">
       <Filter>MySQL\Procedures\RMTObject\Call</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMTObject\get_RMTObject.sql">
+      <Filter>MySQL\Procedures\RMTObject\Get</Filter>
     </None>
     <None Include="MySQL\Procedures\RMTObject\get_RMTObject_Update.sql">
       <Filter>MySQL\Procedures\RMTObject\Get</Filter>
@@ -1297,12 +1327,6 @@
     <None Include="SQL_Server\Procedures\RMTObject\set_RMTObject_Fabric_Open_Misc.sql">
       <Filter>SQL_Server\Procedures\RMTObject\Set</Filter>
     </None>
-    <None Include="MySQL\Functions\Format_Name_P.sql">
-      <Filter>MySQL\Functions</Filter>
-    </None>
-    <None Include="SQL_Server\Functions\Format_Name_P.sql">
-      <Filter>SQL_Server\Functions\Format</Filter>
-    </None>
     <None Include="MySQL\Procedures\RMPObject\call_RMPObject_Validate_Name.sql">
       <Filter>MySQL\Procedures\RMPObjects\Call\Validate</Filter>
     </None>
@@ -1414,10 +1438,46 @@
     <None Include="MySQL\Procedures\RMTObject\get_RMTObject_Compute.sql">
       <Filter>MySQL\Procedures\RMTObject\Get</Filter>
     </None>
+    <None Include="MySQL\Procedures\RMTObject\call_RMTObject_Compute.sql">
+      <Filter>MySQL\Procedures\RMTObject\Call</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMTObject\call_RMTObject_Parent_Geo.sql">
+      <Filter>MySQL\Procedures\RMTObject\Call</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMTObject\call_RMTObject_Validate_Campus.sql">
+      <Filter>MySQL\Procedures\RMTObject\Call\Validate</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMTObject\set_RMTObject_Campus_Close.sql">
+      <Filter>MySQL\Procedures\RMTObject\Set</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMTObject\set_RMTObject_Campus_Configure.sql">
+      <Filter>MySQL\Procedures\RMTObject\Set</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMTObject\set_RMTObject_Campus_Open_Earth.sql">
+      <Filter>MySQL\Procedures\RMTObject\Set</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMTObject\set_RMTObject_Fabric_Close.sql">
+      <Filter>MySQL\Procedures\RMTObject\Set</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMTObject\set_RMTObject_Fabric_Configure.sql">
+      <Filter>MySQL\Procedures\RMTObject\Set</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMTObject\set_RMTObject_Fabric_Open_Earth.sql">
+      <Filter>MySQL\Procedures\RMTObject\Set</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMTObject\set_RMTObject_Fabric_Open_Misc.sql">
+      <Filter>MySQL\Procedures\RMTObject\Set</Filter>
+    </None>
     <None Include="SQL_Server\Version\002-Rename_tmStart_to_tmOrigin.sql">
       <Filter>SQL_Server\Version</Filter>
     </None>
     <None Include="MySQL\Version\002-Rename_tmStart_to_tmOrigin.sql">
+      <Filter>MySQL\Version</Filter>
+    </None>
+    <None Include="SQL_Server\Version\003-Convert_to_Z_up.sql">
+      <Filter>SQL_Server\Version</Filter>
+    </None>
+    <None Include="MySQL\Version\003-Convert_to_Z_up.sql">
       <Filter>MySQL\Version</Filter>
     </None>
     <None Include="SQL_Server\Procedures\RMTObject\set_RMTObject_Campus_Open_Earth.sql">

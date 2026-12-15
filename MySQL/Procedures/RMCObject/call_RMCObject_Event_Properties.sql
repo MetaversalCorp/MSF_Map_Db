@@ -36,6 +36,7 @@ BEGIN
        DECLARE SBO_CLASS_NULL                             INT DEFAULT 0;
        DECLARE SBO_CLASS_RMCOBJECT                        INT DEFAULT 71;
        DECLARE SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL    INT DEFAULT 0x10;
+       DECLARE OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL          INT DEFAULT 0x10;
 
        DECLARE twEventIz BIGINT;
 
@@ -65,19 +66,7 @@ BEGIN
                                  SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                                  twEventIz,
 
-                                 CONCAT
-                                 (
-                                   '{ ',
-                                     '"pProperties": ',   Format_Properties_C
-                                                          (
-                                                             Properties_fMass,
-                                                             Properties_fGravity,
-                                                             Properties_fColor,
-                                                             Properties_fBrightness,
-                                                             Properties_fReflectivity
-                                                          ),
-                                  ' }'
-                                 ),
+                                 Json_RMCObject (twRMCObjectIx, OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL),
 
                                  '{ }',
 

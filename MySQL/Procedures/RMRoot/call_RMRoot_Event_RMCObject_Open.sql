@@ -43,8 +43,8 @@ CREATE PROCEDURE call_RMRoot_Event_RMCObject_Open
    IN    Transform_Scale_dX            DOUBLE,
    IN    Transform_Scale_dY            DOUBLE,
    IN    Transform_Scale_dZ            DOUBLE,
-   IN    Orbit_Spin_tmPeriod           BIGINT,
-   IN    Orbit_Spin_tmOrigin           BIGINT,
+   IN    Orbit_Spin_dtxPeriod          BIGINT,
+   IN    Orbit_Spin_dtxOrigin          BIGINT,
    IN    Orbit_Spin_dA                 DOUBLE,
    IN    Orbit_Spin_dB                 DOUBLE,
    IN    Bound_dX                      DOUBLE,
@@ -62,6 +62,7 @@ BEGIN
        DECLARE SBO_CLASS_RMROOT                           INT DEFAULT 70;
        DECLARE SBO_CLASS_RMCOBJECT                        INT DEFAULT 71;
        DECLARE SUBSCRIBE_REFRESH_EVENT_EX_FLAG_OPEN       INT DEFAULT 0x01;
+       DECLARE OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL          INT DEFAULT 0x10;
 
        DECLARE twEventIz BIGINT;
 
@@ -69,8 +70,8 @@ BEGIN
             IF bError = 0
           THEN
                  INSERT INTO RMCObject
-                        (ObjectHead_Parent_wClass, ObjectHead_Parent_twObjectIx, ObjectHead_Self_wClass, ObjectHead_twEventIz, ObjectHead_wFlags, Name_wsRMCObjectId, Type_bType, Type_bSubtype, Type_bFiction, Owner_twRPersonaIx, Resource_qwResource, Resource_sName, Resource_sReference, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, Orbit_Spin_tmPeriod, Orbit_Spin_tmOrigin, Orbit_Spin_dA, Orbit_Spin_dB, Bound_dX, Bound_dY, Bound_dZ, Properties_fMass, Properties_fGravity, Properties_fColor, Properties_fBrightness, Properties_fReflectivity)
-                 VALUES (SBO_CLASS_RMROOT,         twRMRootIx,                   SBO_CLASS_RMCOBJECT,    0,                    32,                Name_wsRMCObjectId, Type_bType, Type_bSubtype, Type_bFiction, Owner_twRPersonaIx, Resource_qwResource, Resource_sName, Resource_sReference, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, Orbit_Spin_tmPeriod, Orbit_Spin_tmOrigin, Orbit_Spin_dA, Orbit_Spin_dB, Bound_dX, Bound_dY, Bound_dZ, Properties_fMass, Properties_fGravity, Properties_fColor, Properties_fBrightness, Properties_fReflectivity);
+                        (ObjectHead_Parent_wClass, ObjectHead_Parent_twObjectIx, ObjectHead_Self_wClass, ObjectHead_twEventIz, ObjectHead_wFlags, Name_wsRMCObjectId, Type_bType, Type_bSubtype, Type_bFiction, Owner_twRPersonaIx, Resource_qwResource, Resource_sName, Resource_sReference, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, Orbit_Spin_dtxPeriod, Orbit_Spin_dtxOrigin, Orbit_Spin_dA, Orbit_Spin_dB, Bound_dX, Bound_dY, Bound_dZ, Properties_fMass, Properties_fGravity, Properties_fColor, Properties_fBrightness, Properties_fReflectivity)
+                 VALUES (SBO_CLASS_RMROOT,         twRMRootIx,                   SBO_CLASS_RMCOBJECT,    0,                    32,                Name_wsRMCObjectId, Type_bType, Type_bSubtype, Type_bFiction, Owner_twRPersonaIx, Resource_qwResource, Resource_sName, Resource_sReference, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, Orbit_Spin_dtxPeriod, Orbit_Spin_dtxOrigin, Orbit_Spin_dA, Orbit_Spin_dB, Bound_dX, Bound_dY, Bound_dZ, Properties_fMass, Properties_fGravity, Properties_fColor, Properties_fBrightness, Properties_fReflectivity);
 
                     SET bError = IF (ROW_COUNT () = 1, 0, 1);
 
@@ -91,65 +92,7 @@ BEGIN
 
                                  '{ }',
 
-                                 CONCAT
-                                 (
-                                   '{ ',
-                                     '"pName": ',         Format_Name_C
-                                                          (
-                                                             Name_wsRMCObjectId
-                                                          ),
-                                   ', "pType": ',         Format_Type_C
-                                                          (
-                                                             Type_bType,
-                                                             Type_bSubtype,
-                                                             Type_bFiction
-                                                          ),
-                                   ', "pOwner": ',        Format_Owner
-                                                          (
-                                                             Owner_twRPersonaIx
-                                                          ),
-                                   ', "pResource": ',     Format_Resource
-                                                          (
-                                                             Resource_qwResource,
-                                                             Resource_sName,
-                                                             Resource_sReference
-                                                          ),
-                                   ', "pTransform": ',    Format_Transform
-                                                          (
-                                                             Transform_Position_dX,
-                                                             Transform_Position_dY,
-                                                             Transform_Position_dZ,
-                                                             Transform_Rotation_dX,
-                                                             Transform_Rotation_dY,
-                                                             Transform_Rotation_dZ,
-                                                             Transform_Rotation_dW,
-                                                             Transform_Scale_dX,
-                                                             Transform_Scale_dY,
-                                                             Transform_Scale_dZ
-                                                          ),
-                                   ', "pOrbit_Spin": ',   Format_Orbit_Spin
-                                                          (
-                                                             Orbit_Spin_tmPeriod,
-                                                             Orbit_Spin_tmOrigin,
-                                                             Orbit_Spin_dA,
-                                                             Orbit_Spin_dB
-                                                          ),
-                                   ', "pBound": ',        Format_Bound
-                                                          (
-                                                             Bound_dX,
-                                                             Bound_dY,
-                                                             Bound_dZ
-                                                          ),
-                                   ', "pProperties": ',   Format_Properties_C
-                                                          (
-                                                             Properties_fMass,
-                                                             Properties_fGravity,
-                                                             Properties_fColor,
-                                                             Properties_fBrightness,
-                                                             Properties_fReflectivity
-                                                          ),
-                                  ' }'
-                                 ),
+                                 Json_RMCObject (twRMCObjectIx, OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL),
 
                                  '{ }';
 

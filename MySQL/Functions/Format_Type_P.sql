@@ -32,7 +32,7 @@ CREATE FUNCTION Format_Type_P
 RETURNS VARCHAR (256)
 DETERMINISTIC
 BEGIN
-      RETURN CONCAT ('{ "bType": ', CAST(bType AS CHAR), ', "bSubtype": ', CAST(bSubtype AS CHAR), ', "bFiction": ', CAST(bFiction AS CHAR), ', "bMovable": ', CAST(bMovable AS CHAR), ' }');
+      RETURN CONCAT (', "bType": ', CAST(bType AS CHAR), ', "bSubtype": ', CAST(bSubtype AS CHAR), ', "bFiction": ', CAST(bFiction AS CHAR), ', "bMovable": ', CAST(bMovable AS CHAR));
 END$$
   
 DELIMITER ;

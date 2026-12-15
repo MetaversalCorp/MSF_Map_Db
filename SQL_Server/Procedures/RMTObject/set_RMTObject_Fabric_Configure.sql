@@ -31,6 +31,7 @@ CREATE PROCEDURE dbo.set_RMTObject_Fabric_Configure
    @Type_bType                   TINYINT,
 -- @Type_bSubtype                TINYINT,
 -- @Type_bFiction                TINYINT,
+-- @Type_bMovable                TINYINT,
    @Owner_twRPersonaIx           BIGINT,
    @Resource_qwResource          BIGINT,
    @Resource_sName               NVARCHAR (48),
@@ -95,7 +96,7 @@ BEGIN
             IF @nError = 0
          BEGIN
                    EXEC dbo.call_RMTObject_Validate_Name       @SBO_CLASS_RMTOBJECT, @ObjectHead_Parent_twObjectIx, 0, @Name_wsRMTObjectId, @nError OUTPUT
-                -- EXEC dbo.call_RMPObject_Validate_Type       @SBO_CLASS_RMPOBJECT, @ObjectHead_Self_twObjectIx,   0, @Type_bType, @Type_bSubtype, @Type_bFiction, @nError OUTPUT
+                -- EXEC dbo.call_RMPObject_Validate_Type       @SBO_CLASS_RMPOBJECT, @ObjectHead_Self_twObjectIx,   0, @Type_bType, @Type_bSubtype, @Type_bFiction, @Type_bMovable, @nError OUTPUT
                    EXEC dbo.call_RMPObject_Validate_Owner      @SBO_CLASS_RMPOBJECT, @ObjectHead_Self_twObjectIx,   0, @Owner_twRPersonaIx, @nError OUTPUT
                    EXEC dbo.call_RMPObject_Validate_Resource   @SBO_CLASS_RMPOBJECT, @ObjectHead_Self_twObjectIx,   0, @Resource_qwResource, @Resource_sName, @Resource_sReference, @nError OUTPUT
            END

@@ -1,29 +1,30 @@
 # RMCObject
 
-**RMCObject** (Class ID: 71) represents celestial objects in the MSF_Map_Db hierarchy. These are universe-scale entities like galaxies, stars, planets, and moons.
+**RMCObject** (Class ID: 71) represents celestial objects in the MSF_Map_Db hierarchy: everything from the universe down to the surface of a body.
 
 ## Overview
 
 Celestial objects form the first tier of the spatial hierarchy. They represent:
 
-- Galaxies containing star systems
-- Stars with orbiting planets
-- Planets with moons
-- Surfaces where terrestrial objects exist
+- Universes, clusters and galaxies holding star systems
+- Star, planet, moon, debris and satellite systems, each holding a body of its kind and whatever orbits it
+- Bodies holding their surfaces
+- Surfaces, where terrestrial objects exist
 
 ## Types
 
-| Type ID | Type | Description |
-|---------|------|-------------|
-| 0 | Void | Empty space region |
-| 1 | Galaxy | Collection of star systems |
-| 2 | Star | Luminous celestial body |
-| 3 | Planet | Body orbiting a star |
-| 4 | Moon | Body orbiting a planet |
-| 5 | Asteroid | Small rocky body |
-| 6 | Comet | Icy body with tail |
-| 7 | Station | Artificial structure in space |
-| 8 | Surface | Walkable surface of a celestial body |
+| Type ID | Type | Type ID | Type |
+|---------|------|---------|------|
+| 1 | Universe | 11 | Planet System |
+| 2 | Supercluster | 12 | Planet |
+| 3 | Galaxy Cluster | 13 | Moon System |
+| 4 | Galaxy | 14 | Moon |
+| 5 | Galaxy Sector | 15 | Debris System |
+| 6 | Nebula | 16 | Debris |
+| 7 | Star Cluster | 17 | Satellite System |
+| 8 | Black Hole | 18 | Satellite |
+| 9 | Star System | 19 | Transport |
+| 10 | Star | 20 | Surface |
 
 ## Properties
 
@@ -36,67 +37,70 @@ Celestial objects form the first tier of the spatial hierarchy. They represent:
 | `ObjectHead_twEventIz` | BIGINT | Last event sequence |
 | `ObjectHead_wFlags` | SMALLINT | Object flags |
 | `Name_wsRMCObjectId` | NVARCHAR(48) | Object name |
-| `Type_bType` | TINYINT | Celestial type (0-8) |
-| `Type_bSubtype` | TINYINT | Subtype |
+| `Type_bType` | TINYINT | Celestial type (0-20) |
+| `Type_bSubtype` | TINYINT | Subtype; 255 is an attachment point |
 | `Type_bFiction` | TINYINT | 0=real, 1=fictional |
 | `Owner_twRPersonaIx` | BIGINT | Owner persona index |
 | `Resource_qwResource` | BIGINT | Resource identifier |
 | `Resource_sName` | NVARCHAR(48) | Resource name |
 | `Resource_sReference` | NVARCHAR(128) | Resource path/URL |
-| `Transform_Position_dX/Y/Z` | FLOAT(53) | Position relative to parent |
+| `Transform_Position_dX/Y/Z` | FLOAT(53) | Position relative to parent, or precession rates |
 | `Transform_Rotation_dX/Y/Z/W` | FLOAT(53) | Rotation quaternion |
 | `Transform_Scale_dX/Y/Z` | FLOAT(53) | Scale factors |
-| `Orbit_Spin_tmPeriod` | BIGINT | Orbital/spin period (ms) |
-| `Orbit_Spin_tmStart` | BIGINT | Orbit/spin start time |
-| `Orbit_Spin_dA` | FLOAT(53) | Semi-major axis |
-| `Orbit_Spin_dB` | FLOAT(53) | Semi-minor axis |
-| `Bound_dX/Y/Z` | FLOAT(53) | Bounding box dimensions |
-| `Properties_fMass` | FLOAT(24) | Mass |
+| `Orbit_Spin_dtxPeriod` | BIGINT | Orbit or spin period in ticks (1/64 s); negative is retrograde |
+| `Orbit_Spin_dtxOrigin` | BIGINT | Orbit or spin phase offset in ticks (1/64 s) |
+| `Orbit_Spin_dA` | FLOAT(53) | Semi-major axis, or a ring's outer radius (m) |
+| `Orbit_Spin_dB` | FLOAT(53) | Semi-minor axis, or a ring's inner radius (m) |
+| `Bound_dX/Y/Z` | FLOAT(53) | Bound semi-axes about the origin (m) |
+| `Properties_fMass` | FLOAT(24) | Mass (kg) |
 | `Properties_fGravity` | FLOAT(24) | Surface gravity |
-| `Properties_fColor` | FLOAT(24) | Color temperature (K) |
-| `Properties_fBrightness` | FLOAT(24) | Luminosity |
-| `Properties_fReflectivity` | FLOAT(24) | Albedo |
+| `Properties_fColor` | FLOAT(24) | Colour as 0xRRGGBB; a star's temperature in kelvin |
+| `Properties_fBrightness` | FLOAT(24) | Brightness, or an orbit's node axis X |
+| `Properties_fReflectivity` | FLOAT(24) | Reflectivity, or an orbit's node axis Y |
+
+The period and axes decide whether an object has an orbit, a spin or a ring, and so how its Position and Properties columns are read; see [Database Schema](./Database-Schema#rmcobject).
 
 ## Parent-Child Relationships
 
 RMCObject can be a child of:
-- **RMRoot** (Class 70) — Top-level celestial objects
-- **RMCObject** (Class 71) — Nested celestial objects (e.g., planet under star)
+- **RMRoot** (Class 70) - Top-level celestial objects
+- **RMCObject** (Class 71) - Nested celestial objects (e.g., a planet system under a star system)
 
 RMCObject can contain:
-- **RMCObject** — Child celestial objects (e.g., moons under planet)
-- **RMTObject** — Terrestrial objects on surfaces
+- **RMCObject** - Child celestial objects (e.g., a moon system under a planet system)
+- **RMTObject** - Terrestrial objects, on a surface (type 20) only
 
 ## Procedures
 
 ### Get Procedures
 
-- [get_RMCObject_Update](./RMCObject/Get#get_rmcobject_update) — Get object with full child list
+- [get_RMCObject_Update](./RMCObject/Get#get_rmcobject_update) - Get object with full child list
+- [get_RMCObject](./RMCObject/Get#get_rmcobject) - Get object with full child list, without a session
 
 ### Search Procedures
 
-- [search_RMCObject](./RMCObject/Search#search_rmcobject) — Find celestial objects by name and proximity
+- [search_RMCObject](./RMCObject/Search#search_rmcobject) - Find celestial objects by name and proximity
 
 ### Set Procedures
 
-- [set_RMCObject_Name](./RMCObject/Set#set_rmcobject_name) — Update name
-- [set_RMCObject_Type](./RMCObject/Set#set_rmcobject_type) — Update type
-- [set_RMCObject_Owner](./RMCObject/Set#set_rmcobject_owner) — Transfer ownership
-- [set_RMCObject_Transform](./RMCObject/Set#set_rmcobject_transform) — Update position/rotation/scale
-- [set_RMCObject_Bound](./RMCObject/Set#set_rmcobject_bound) — Update bounding box
-- [set_RMCObject_Resource](./RMCObject/Set#set_rmcobject_resource) — Update resource reference
-- [set_RMCObject_Properties](./RMCObject/Set#set_rmcobject_properties) — Update physical properties
-- [set_RMCObject_Orbit_Spin](./RMCObject/Set#set_rmcobject_orbit_spin) — Update orbital parameters
-- [set_RMCObject_RMCObject_Open](./RMCObject/Set#set_rmcobject_rmcobject_open) — Create celestial child
-- [set_RMCObject_RMCObject_Close](./RMCObject/Set#set_rmcobject_rmcobject_close) — Delete celestial child
-- [set_RMCObject_RMTObject_Open](./RMCObject/Set#set_rmcobject_rmtobject_open) — Create terrestrial child
-- [set_RMCObject_RMTObject_Close](./RMCObject/Set#set_rmcobject_rmtobject_close) — Delete terrestrial child
+- [set_RMCObject_Name](./RMCObject/Set#set_rmcobject_name) - Update name
+- [set_RMCObject_Type](./RMCObject/Set#set_rmcobject_type) - Update type
+- [set_RMCObject_Owner](./RMCObject/Set#set_rmcobject_owner) - Transfer ownership
+- [set_RMCObject_Transform](./RMCObject/Set#set_rmcobject_transform) - Update position/rotation/scale
+- [set_RMCObject_Bound](./RMCObject/Set#set_rmcobject_bound) - Update bounding box
+- [set_RMCObject_Resource](./RMCObject/Set#set_rmcobject_resource) - Update resource reference
+- [set_RMCObject_Properties](./RMCObject/Set#set_rmcobject_properties) - Update physical properties
+- [set_RMCObject_Orbit_Spin](./RMCObject/Set#set_rmcobject_orbit_spin) - Update orbit, spin or ring
+- [set_RMCObject_RMCObject_Open](./RMCObject/Set#set_rmcobject_rmcobject_open) - Create celestial child
+- [set_RMCObject_RMCObject_Close](./RMCObject/Set#set_rmcobject_rmcobject_close) - Delete celestial child
+- [set_RMCObject_RMTObject_Open](./RMCObject/Set#set_rmcobject_rmtobject_open) - Create terrestrial child
+- [set_RMCObject_RMTObject_Close](./RMCObject/Set#set_rmcobject_rmtobject_close) - Delete terrestrial child
 
 ### Call Procedures
 
-- [Event Procedures](./RMCObject/Call#event-procedures) — Generate change events
-- [Validation Procedures](./RMCObject/Call#validation-procedures) — Validate input data
-- [Utility Procedures](./RMCObject/Call#utility-procedures) — Helper functions
+- [Event Procedures](./RMCObject/Call#event-procedures) - Generate change events
+- [Validation Procedures](./RMCObject/Call#validation-procedures) - Validate input data
+- [Utility Procedures](./RMCObject/Call#utility-procedures) - Helper functions
 
 ## Quick Example
 
@@ -105,21 +109,21 @@ RMCObject can contain:
 #### SQL Server
 
 ```sql
--- Create a solar system: Star with planet
-DECLARE @twStarIx BIGINT, @twPlanetIx BIGINT
+-- Create a star system with a planet system orbiting in it.
+-- Each open returns a result set holding the new object's twRMCObjectIx.
 
--- Create the star under root
+-- Create the star system under the root
 EXEC dbo.set_RMRoot_RMCObject_Open
     @sIPAddress = '127.0.0.1',
     @twRPersonaIx = 1,
     @twRMRootIx = 1,
-    @Name_wsRMCObjectId = 'Sol',
-    @Type_bType = 2,           -- Star
+    @Name_wsRMCObjectId = 'Solar System',
+    @Type_bType = 9,           -- Star System
     @Type_bSubtype = 0,
     @Type_bFiction = 0,
     @Owner_twRPersonaIx = 1,
     @Resource_qwResource = 0,
-    @Resource_sName = 'star_g',
+    @Resource_sName = '',
     @Resource_sReference = '',
     @Transform_Position_dX = 0,
     @Transform_Position_dY = 0,
@@ -131,95 +135,88 @@ EXEC dbo.set_RMRoot_RMCObject_Open
     @Transform_Scale_dX = 1,
     @Transform_Scale_dY = 1,
     @Transform_Scale_dZ = 1,
-    @Orbit_Spin_tmPeriod = 0,
-    @Orbit_Spin_tmStart = 0,
+    @Orbit_Spin_dtxPeriod = 0,
+    @Orbit_Spin_dtxOrigin = 0,
     @Orbit_Spin_dA = 0,
     @Orbit_Spin_dB = 0,
-    @Bound_dX = 696340,
-    @Bound_dY = 696340,
-    @Bound_dZ = 696340,
-    @Properties_fMass = 1.0,
-    @Properties_fGravity = 274,
-    @Properties_fColor = 5778,
-    @Properties_fBrightness = 1.0,
-    @Properties_fReflectivity = 0,
-    @twRMCObjectIx = @twStarIx OUTPUT
+    @Bound_dX = 1.5e13,
+    @Bound_dY = 1.5e13,
+    @Bound_dZ = 1.5e13,
+    @Properties_fMass = 1.9918e30,
+    @Properties_fGravity = 0,
+    @Properties_fColor = 0,
+    @Properties_fBrightness = 0,
+    @Properties_fReflectivity = 0
 
--- Create Earth orbiting the star
+-- Create the Earth System orbiting in it
 EXEC dbo.set_RMCObject_RMCObject_Open
     @sIPAddress = '127.0.0.1',
     @twRPersonaIx = 1,
-    @twRMCObjectIx = @twStarIx,
-    @Name_wsRMCObjectId = 'Earth',
-    @Type_bType = 3,           -- Planet
+    @twRMCObjectIx = 2,                    -- the Solar System, returned above
+    @Name_wsRMCObjectId = 'Earth System',
+    @Type_bType = 11,          -- Planet System
     @Type_bSubtype = 0,
     @Type_bFiction = 0,
     @Owner_twRPersonaIx = 1,
     @Resource_qwResource = 0,
-    @Resource_sName = 'planet_earth',
+    @Resource_sName = '',
     @Resource_sReference = '',
-    @Transform_Position_dX = 149597870.7,  -- 1 AU in km
+    @Transform_Position_dX = 0,            -- the orbit's precession rates
     @Transform_Position_dY = 0,
     @Transform_Position_dZ = 0,
     @Transform_Rotation_dX = 0,
     @Transform_Rotation_dY = 0,
-    @Transform_Rotation_dZ = 0.119,        -- 23.4° axial tilt
-    @Transform_Rotation_dW = 0.993,
+    @Transform_Rotation_dZ = 0,
+    @Transform_Rotation_dW = 1,
     @Transform_Scale_dX = 1,
     @Transform_Scale_dY = 1,
     @Transform_Scale_dZ = 1,
-    @Orbit_Spin_tmPeriod = 31557600000,    -- 1 year in ms
-    @Orbit_Spin_tmStart = 0,
-    @Orbit_Spin_dA = 149597870.7,          -- Semi-major axis
-    @Orbit_Spin_dB = 149577000,            -- Semi-minor axis
-    @Bound_dX = 6371,
-    @Bound_dY = 6371,
-    @Bound_dZ = 6371,
-    @Properties_fMass = 0.000003,          -- Relative to Sun
-    @Properties_fGravity = 9.8,
-    @Properties_fColor = 288,              -- Average temp K
-    @Properties_fBrightness = 0,
-    @Properties_fReflectivity = 0.3,
-    @twRMCObjectIx = @twPlanetIx OUTPUT
-
-SELECT @twStarIx AS StarId, @twPlanetIx AS PlanetId
+    @Orbit_Spin_dtxPeriod = 2019686400,    -- 365.25 days
+    @Orbit_Spin_dtxOrigin = 0,
+    @Orbit_Spin_dA = 149598023000,         -- Semi-major axis (m)
+    @Orbit_Spin_dB = 149577110000,         -- Semi-minor axis (m)
+    @Bound_dX = 1500000000,
+    @Bound_dY = 1500000000,
+    @Bound_dZ = 1500000000,
+    @Properties_fMass = 6.0457e24,
+    @Properties_fGravity = 0,
+    @Properties_fColor = 4491519,          -- 0x4488FF
+    @Properties_fBrightness = 0,           -- the orbit's node axis X
+    @Properties_fReflectivity = 0          -- the orbit's node axis Y
 ```
 
 #### MySQL
 
 ```sql
-SET @twStarIx = 0;
-SET @twPlanetIx = 0;
+-- Each open returns a result set holding the new object's twRMCObjectIx.
 
--- Create the star under root
+-- Create the star system under the root
 CALL set_RMRoot_RMCObject_Open(
     '127.0.0.1', 1, 1,
-    'Sol', 2, 0, 0, 1,
-    0, 'star_g', '',
+    'Solar System', 9, 0, 0, 1,
+    0, '', '',
     0, 0, 0,
     0, 0, 0, 1,
     1, 1, 1,
     0, 0, 0, 0,
-    696340, 696340, 696340,
-    1.0, 274, 5778, 1.0, 0,
-    @twStarIx
+    1.5e13, 1.5e13, 1.5e13,
+    1.9918e30, 0, 0, 0, 0,
+    @nResult
 );
 
--- Create Earth orbiting the star
+-- Create the Earth System orbiting in it
 CALL set_RMCObject_RMCObject_Open(
-    '127.0.0.1', 1, @twStarIx,
-    'Earth', 3, 0, 0, 1,
-    0, 'planet_earth', '',
-    149597870.7, 0, 0,
-    0, 0, 0.119, 0.993,
+    '127.0.0.1', 1, 2,            -- the Solar System, returned above
+    'Earth System', 11, 0, 0, 1,
+    0, '', '',
+    0, 0, 0,
+    0, 0, 0, 1,
     1, 1, 1,
-    31557600000, 0, 149597870.7, 149577000,
-    6371, 6371, 6371,
-    0.000003, 9.8, 288, 0, 0.3,
-    @twPlanetIx
+    2019686400, 0, 149598023000, 149577110000,
+    1500000000, 1500000000, 1500000000,
+    6.0457e24, 0, 4491519, 0, 0,
+    @nResult
 );
-
-SELECT @twStarIx AS StarId, @twPlanetIx AS PlanetId;
 ```
 
 ###

@@ -34,7 +34,25 @@ CREATE FUNCTION Format_ObjectHead
 RETURNS VARCHAR (256)
 DETERMINISTIC
 BEGIN
-      RETURN CONCAT ('{ "wClass_Parent": ', CAST(Parent_wClass AS CHAR), ', "twParentIx": ', CAST(Parent_twObjectIx AS CHAR), ', "wClass_Object": ', CAST(Self_wClass AS CHAR), ', "twObjectIx": ', CAST(Self_twObjectIx AS CHAR), ', "wFlags": ', CAST(wFlags AS CHAR), ', "twEventIz": ', CAST(twEventIz AS CHAR), ' }');
+      -- The object's first member, so unlike every other format it has no leading comma.
+      RETURN CONCAT
+             (
+                '"ObjectHead": ',
+                '{ ',
+                   '"Parent": ',
+                   '{ ',
+                      '"wClass": ',     CAST(Parent_wClass     AS CHAR),
+                    ', "twObjectIx": ', CAST(Parent_twObjectIx AS CHAR),
+                   ' }',
+                 ', "Self": ',
+                   '{ ',
+                      '"wClass": ',     CAST(Self_wClass       AS CHAR),
+                    ', "twObjectIx": ', CAST(Self_twObjectIx   AS CHAR),
+                   ' }',
+                 ', "twEventIz": ',     CAST(twEventIz         AS CHAR),
+                 ', "wFlags": ',        CAST(wFlags            AS CHAR),
+                ' }'
+             );
 END$$
   
 DELIMITER ;

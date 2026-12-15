@@ -36,6 +36,7 @@ BEGIN
                         ( ObjectHead_Parent_wClass, ObjectHead_Parent_twObjectIx, ObjectHead_Self_wClass, ObjectHead_twEventIz, ObjectHead_wFlags, Name_wsRMRootId, Owner_twRPersonaIx )
                  VALUES ( 52,                       1,                            70,                     0,                    32,                'Root',          1                  );
                  
+                     -- these rows are replaced at Version 3
                  INSERT INTO RMCType
                         (bType, sType)
                  VALUES ( 0, ''              ),
@@ -60,7 +61,7 @@ BEGIN
                  INSERT INTO RMTType
                         (bType, sType)
                  VALUES ( 0, ''         ),
-                        ( 1, 'Root'     ),
+                        ( 1, 'Root'     ),   -- this will get renamed to Mantle at Version 3
                         ( 2, 'Water'    ),
                         ( 3, 'Land'     ),
                         ( 4, 'Country'  ),

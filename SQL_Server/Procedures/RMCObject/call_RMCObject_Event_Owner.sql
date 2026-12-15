@@ -60,15 +60,7 @@ BEGIN
                              @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                              @twEventIz,
 
-                             CONCAT
-                             (
-                               '{ ',
-                                 '"pOwner": ',        dbo.Format_Owner
-                                                      (
-                                                         @Owner_twRPersonaIx
-                                                      ),
-                              ' }'
-                             ),
+                             dbo.Format_Change (dbo.Format_Owner (@Owner_twRPersonaIx)),
 
                              '{ }',
 

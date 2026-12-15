@@ -92,7 +92,7 @@ BEGIN
                    EXEC @bError = dbo.call_RMTObject_Event_Name @twRMTObjectIx_Configure, @Name_wsRMTObjectId
                      IF @bError = 0
                   BEGIN
-                            EXEC @bError = dbo.call_RMTObject_Event_Type @twRMTObjectIx_Configure, @Type_bType, 255, 0, 0
+                            EXEC @bError = dbo.call_RMTObject_Event_Type @twRMTObjectIx_Configure, @Type_bType, 255, 0
                               IF @bError = 0
                            BEGIN
                                      EXEC @bError = dbo.call_RMTObject_Event_Owner @twRMTObjectIx_Configure, @Owner_twRPersonaIx

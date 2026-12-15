@@ -20,19 +20,73 @@
 
 DROP FUNCTION IF EXISTS Format_Orbit_Spin;
 
+DROP FUNCTION IF EXISTS Format_Orbit;
+
 DELIMITER $$
 
-CREATE FUNCTION Format_Orbit_Spin
+CREATE FUNCTION Format_Orbit
 (
-   tmPeriod                 BIGINT,
-   tmOrigin                 BIGINT,
+   dtxPeriod                BIGINT,
+   dtxOrigin                BIGINT,
+   dA                       DOUBLE,
+   dB                       DOUBLE,
+   Precession_dX            DOUBLE,
+   Precession_dY            DOUBLE,
+   Precession_dZ            DOUBLE,
+   Axis_dX                  DOUBLE,
+   Axis_dY                  DOUBLE
+)
+RETURNS VARCHAR (512)
+DETERMINISTIC
+BEGIN
+      DECLARE Axis_dZ DOUBLE DEFAULT SQRT (GREATEST (1 - Axis_dX * Axis_dX - Axis_dY * Axis_dY, 0));
+
+      RETURN CONCAT
+             (
+                ', "Orbit": ',
+                '{ ',
+                   '"dtxPeriod": ',    CAST(dtxPeriod AS CHAR),
+                 ', "dtxOrigin": ',    CAST(dtxOrigin AS CHAR),
+                 ', "dA": ',           Format_Double  (dA),
+                 ', "dB": ',           Format_Double  (dB),
+                 ', "d3Precession": ', Format_Double3 (Precession_dX, Precession_dY, Precession_dZ),
+                 ', "dv3Axis": ',      Format_Double3 (Axis_dX,       Axis_dY,       Axis_dZ      ),
+                ' }'
+             );
+END$$
+  
+DELIMITER ;
+
+DROP FUNCTION IF EXISTS Format_Spin;
+
+DELIMITER $$
+
+CREATE FUNCTION Format_Spin
+(
+   dtxPeriod                BIGINT,
+   dtxOrigin                BIGINT
+)
+RETURNS VARCHAR (256)
+DETERMINISTIC
+BEGIN
+      RETURN CONCAT (', "Spin": { "dtxPeriod": ', CAST(dtxPeriod AS CHAR), ', "dtxOrigin": ', CAST(dtxOrigin AS CHAR), ' }');
+END$$
+  
+DELIMITER ;
+
+DROP FUNCTION IF EXISTS Format_Ring;
+
+DELIMITER $$
+
+CREATE FUNCTION Format_Ring
+(
    dA                       DOUBLE,
    dB                       DOUBLE
 )
 RETURNS VARCHAR (256)
 DETERMINISTIC
 BEGIN
-      RETURN CONCAT ('{ "tmPeriod": ', CAST(tmPeriod AS CHAR), ', "tmOrigin": ', CAST(tmOrigin AS CHAR), ', "dA": ', Format_Double(dA), ', "dB": ', Format_Double(dB), ' }');
+      RETURN CONCAT (', "Ring": { "dInner": ', Format_Double (dB), ', "dOuter": ', Format_Double (dA), ' }');
 END$$
   
 DELIMITER ;

@@ -30,11 +30,9 @@ CREATE FUNCTION dbo.Format_Type_T
 RETURNS NVARCHAR (256)
 AS
 BEGIN
-      RETURN '{ ' + 
-                '"bType": '    + CAST (@bType    AS NVARCHAR (4)) + ', ' +
-                '"bSubtype": ' + CAST (@bSubtype AS NVARCHAR (4)) + ', ' +
-                '"bFiction": ' + CAST (@bFiction AS NVARCHAR (4)) +
-             ' }'
+      RETURN ', "bType": '    + CAST (@bType    AS NVARCHAR (4)) +
+             ', "bSubtype": ' + CAST (@bSubtype AS NVARCHAR (4)) +
+             ', "bFiction": ' + CAST (@bFiction AS NVARCHAR (4))
   END
 GO
 

@@ -56,6 +56,7 @@ CREATE PROCEDURE call_RMTObject_Event_RMTObject_Open
 BEGIN
        DECLARE SBO_CLASS_RMTOBJECT                        INT DEFAULT 72;
        DECLARE SUBSCRIBE_REFRESH_EVENT_EX_FLAG_OPEN       INT DEFAULT 0x01;
+       DECLARE OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL          INT DEFAULT 0x10;
 
        DECLARE twEventIz BIGINT;
 
@@ -85,57 +86,7 @@ BEGIN
 
                                  '{ }',
 
-                                 CONCAT
-                                 (
-                                   '{ ',
-                                     '"pName": ',         Format_Name_T
-                                                          (
-                                                             Name_wsRMTObjectId
-                                                          ),
-                                   ', "pType": ',         Format_Type_T
-                                                          (
-                                                             Type_bType,
-                                                             Type_bSubtype,
-                                                             Type_bFiction
-                                                          ),
-                                   ', "pOwner": ',        Format_Owner
-                                                          (
-                                                             Owner_twRPersonaIx
-                                                          ),
-                                   ', "pResource": ',     Format_Resource
-                                                          (
-                                                             Resource_qwResource,
-                                                             Resource_sName,
-                                                             Resource_sReference
-                                                          ),
-                                   ', "pTransform": ',    Format_Transform
-                                                          (
-                                                             Transform_Position_dX,
-                                                             Transform_Position_dY,
-                                                             Transform_Position_dZ,
-                                                             Transform_Rotation_dX,
-                                                             Transform_Rotation_dY,
-                                                             Transform_Rotation_dZ,
-                                                             Transform_Rotation_dW,
-                                                             Transform_Scale_dX,
-                                                             Transform_Scale_dY,
-                                                             Transform_Scale_dZ
-                                                          ),
-                                   ', "pBound": ',        Format_Bound
-                                                          (
-                                                             Bound_dX,
-                                                             Bound_dY,
-                                                             Bound_dZ
-                                                          ),
-                                   ', "pProperties": ',   Format_Properties_T
-                                                          (
-                                                             Properties_bLockToGround,
-                                                             Properties_bYouth,
-                                                             Properties_bAdult,
-                                                             Properties_bAvatar
-                                                          ),
-                                  ' }'
-                                 ),
+                                 Json_RMTObject (twRMTObjectIx_Open, OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL),
 
                                  '{ }';
 

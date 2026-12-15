@@ -61,17 +61,7 @@ BEGIN
                                  SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                                  twEventIz,
 
-                                 CONCAT
-                                 (
-                                   '{ ',
-                                     '"pResource": ',     Format_Resource
-                                                          (
-                                                             Resource_qwResource,
-                                                             Resource_sName,
-                                                             Resource_sReference
-                                                          ),
-                                  ' }'
-                                 ),
+                                 Format_Change (Format_Resource (Resource_qwResource, Resource_sName, Resource_sReference)),
 
                                  '{ }',
 

@@ -25,8 +25,8 @@ RMRoot can contain:
 
 | Child Type | Description |
 |------------|-------------|
-| RMCObject | Celestial objects (galaxies, stars, planets) |
-| RMTObject | Terrestrial objects (continents, cities, parcels) |
+| RMCObject | Celestial objects (galaxies, star systems, planet systems) |
+| RMTObject | Terrestrial objects (countries, cities, parcels) |
 | RMPObject | Physical objects (buildings, items) |
 
 ## Procedures
@@ -35,28 +35,29 @@ RMRoot can contain:
 
 Retrieve root object data:
 
-- [get_RMRoot_Update](./RMRoot/Get#get_rmroot_update) — Get root with all child types
+- [get_RMRoot_Update](./RMRoot/Get#get_rmroot_update) - Get root with all child types
+- [get_RMRoot](./RMRoot/Get#get_rmroot) - Get root with its celestial children, without a session
 
 ### Set Procedures
 
 Modify root and create/delete children:
 
-- [set_RMRoot_Name](./RMRoot/Set#set_rmroot_name) — Update root name
-- [set_RMRoot_Owner](./RMRoot/Set#set_rmroot_owner) — Transfer ownership
-- [set_RMRoot_RMCObject_Open](./RMRoot/Set#set_rmroot_rmcobject_open) — Create celestial child
-- [set_RMRoot_RMCObject_Close](./RMRoot/Set#set_rmroot_rmcobject_close) — Delete celestial child
-- [set_RMRoot_RMTObject_Open](./RMRoot/Set#set_rmroot_rmtobject_open) — Create terrestrial child
-- [set_RMRoot_RMTObject_Close](./RMRoot/Set#set_rmroot_rmtobject_close) — Delete terrestrial child
-- [set_RMRoot_RMPObject_Open](./RMRoot/Set#set_rmroot_rmpobject_open) — Create physical child
-- [set_RMRoot_RMPObject_Close](./RMRoot/Set#set_rmroot_rmpobject_close) — Delete physical child
+- [set_RMRoot_Name](./RMRoot/Set#set_rmroot_name) - Update root name
+- [set_RMRoot_Owner](./RMRoot/Set#set_rmroot_owner) - Transfer ownership
+- [set_RMRoot_RMCObject_Open](./RMRoot/Set#set_rmroot_rmcobject_open) - Create celestial child
+- [set_RMRoot_RMCObject_Close](./RMRoot/Set#set_rmroot_rmcobject_close) - Delete celestial child
+- [set_RMRoot_RMTObject_Open](./RMRoot/Set#set_rmroot_rmtobject_open) - Create terrestrial child
+- [set_RMRoot_RMTObject_Close](./RMRoot/Set#set_rmroot_rmtobject_close) - Delete terrestrial child
+- [set_RMRoot_RMPObject_Open](./RMRoot/Set#set_rmroot_rmpobject_open) - Create physical child
+- [set_RMRoot_RMPObject_Close](./RMRoot/Set#set_rmroot_rmpobject_close) - Delete physical child
 
 ### Call Procedures
 
 Internal procedures for events and validation:
 
-- [Event Procedures](./RMRoot/Call#event-procedures) — Generate change events
-- [Validation Procedures](./RMRoot/Call#validation-procedures) — Validate input data
-- [Utility Procedures](./RMRoot/Call#utility-procedures) — Helper functions
+- [Event Procedures](./RMRoot/Call#event-procedures) - Generate change events
+- [Validation Procedures](./RMRoot/Call#validation-procedures) - Validate input data
+- [Utility Procedures](./RMRoot/Call#utility-procedures) - Helper functions
 
 ## Quick Example
 
@@ -70,15 +71,13 @@ EXEC dbo.get_RMRoot
     @sIPAddress = '127.0.0.1',
     @twRMRootIx = 1
 
--- Create a galaxy under the root
-DECLARE @twRMCObjectIx BIGINT
-
+-- Create a galaxy under the root; returns a result set holding its twRMCObjectIx
 EXEC dbo.set_RMRoot_RMCObject_Open
     @sIPAddress = '127.0.0.1',
     @twRPersonaIx = 1,
     @twRMRootIx = 1,
     @Name_wsRMCObjectId = 'Milky Way',
-    @Type_bType = 1,           -- Galaxy
+    @Type_bType = 4,           -- Galaxy
     @Type_bSubtype = 0,
     @Type_bFiction = 0,
     @Owner_twRPersonaIx = 1,
@@ -95,38 +94,33 @@ EXEC dbo.set_RMRoot_RMCObject_Open
     @Transform_Scale_dX = 1,
     @Transform_Scale_dY = 1,
     @Transform_Scale_dZ = 1,
-    @Orbit_Spin_tmPeriod = 0,
-    @Orbit_Spin_tmStart = 0,
+    @Orbit_Spin_dtxPeriod = 0,
+    @Orbit_Spin_dtxOrigin = 0,
     @Orbit_Spin_dA = 0,
     @Orbit_Spin_dB = 0,
-    @Bound_dX = 100000,
-    @Bound_dY = 100000,
-    @Bound_dZ = 100000,
-    @Properties_fMass = 1.0,
+    @Bound_dX = 5e20,
+    @Bound_dY = 5e20,
+    @Bound_dZ = 5e20,
+    @Properties_fMass = 3e42,
     @Properties_fGravity = 0,
-    @Properties_fColor = 1.0,
+    @Properties_fColor = 16777215,    -- 0xFFFFFF
     @Properties_fBrightness = 0.5,
-    @Properties_fReflectivity = 0,
-    @twRMCObjectIx = @twRMCObjectIx OUTPUT
-
-SELECT @twRMCObjectIx AS NewGalaxyId
+    @Properties_fReflectivity = 0
 ```
 
 #### MySQL
 
 ```sql
 -- Get the root object
-CALL get_RMRoot('127.0.0.1', 1);
+CALL get_RMRoot('127.0.0.1', 1, @nResult);
 
--- Create a galaxy under the root
-SET @twRMCObjectIx = 0;
-
+-- Create a galaxy under the root; returns a result set holding its twRMCObjectIx
 CALL set_RMRoot_RMCObject_Open(
     '127.0.0.1',
     1,                         -- twRPersonaIx
     1,                         -- twRMRootIx
     'Milky Way',               -- Name
-    1,                         -- Type (Galaxy)
+    4,                         -- Type (Galaxy)
     0,                         -- Subtype
     0,                         -- Fiction
     1,                         -- Owner
@@ -137,12 +131,10 @@ CALL set_RMRoot_RMCObject_Open(
     0, 0, 0, 1,                -- Rotation (quaternion)
     1, 1, 1,                   -- Scale
     0, 0, 0, 0,                -- Orbit/Spin
-    100000, 100000, 100000,    -- Bound
-    1.0, 0, 1.0, 0.5, 0,       -- Properties
-    @twRMCObjectIx
+    5e20, 5e20, 5e20,          -- Bound
+    3e42, 0, 16777215, 0.5, 0, -- Properties
+    @nResult
 );
-
-SELECT @twRMCObjectIx AS NewGalaxyId;
 ```
 
 ###

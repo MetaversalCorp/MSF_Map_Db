@@ -24,12 +24,12 @@ DELIMITER $$
 
 CREATE FUNCTION Format_Owner
 (
-   twRPersonaIx                BIGINT
+   twRPersonaIx            BIGINT
 )
 RETURNS VARCHAR (256)
 DETERMINISTIC
 BEGIN
-      RETURN CONCAT ('{ "twRPersonaIx": ', CAST(twRPersonaIx AS CHAR), ' }');
+      RETURN CONCAT (', "twRPersonaIx": ', CAST(twRPersonaIx AS CHAR));
 END$$
   
 DELIMITER ;

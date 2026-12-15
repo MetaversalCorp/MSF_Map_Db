@@ -57,15 +57,7 @@ BEGIN
                                  SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                                  twEventIz,
 
-                                 CONCAT
-                                 (
-                                   '{ ',
-                                     '"pOwner": ',        Format_Owner
-                                                          (
-                                                             Owner_twRPersonaIx
-                                                          ),
-                                  ' }'
-                                 ),
+                                 Format_Change (Format_Owner (Owner_twRPersonaIx)),
 
                                  '{ }',
 

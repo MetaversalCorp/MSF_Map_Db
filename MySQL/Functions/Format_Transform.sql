@@ -20,25 +20,75 @@
 
 DROP FUNCTION IF EXISTS Format_Transform;
 
+DROP FUNCTION IF EXISTS Format_Precession;
+
 DELIMITER $$
 
-CREATE FUNCTION Format_Transform
+CREATE FUNCTION Format_Precession
 (
-   Position_dX               DOUBLE,
-   Position_dY               DOUBLE,
-   Position_dZ               DOUBLE,
-   Rotation_dX               DOUBLE,
-   Rotation_dY               DOUBLE,
-   Rotation_dZ               DOUBLE,
-   Rotation_dW               DOUBLE,
-   Scale_dX                  DOUBLE,
-   Scale_dY                  DOUBLE,
-   Scale_dZ                  DOUBLE
+   dX                       DOUBLE,
+   dY                       DOUBLE,
+   dZ                       DOUBLE
 )
-RETURNS VARCHAR (512)
+RETURNS VARCHAR (256)
 DETERMINISTIC
 BEGIN
-      RETURN CONCAT ('{ "Position": ', Format_Double3 (Position_dX, Position_dY, Position_dZ), ', "Rotation": ', Format_Double4(Rotation_dX, Rotation_dY, Rotation_dZ, Rotation_dW), ', "Scale": ', Format_Double3 (Scale_dX, Scale_dY, Scale_dZ), ' }');
+      RETURN CONCAT (', "dv3Precession": ', Format_Double3 (dX, dY, dZ));
+END$$
+  
+DELIMITER ;
+
+DROP FUNCTION IF EXISTS Format_Position;
+
+DELIMITER $$
+
+CREATE FUNCTION Format_Position
+(
+   dX                       DOUBLE,
+   dY                       DOUBLE,
+   dZ                       DOUBLE
+)
+RETURNS VARCHAR (256)
+DETERMINISTIC
+BEGIN
+      RETURN CONCAT (', "dp3Position": ', Format_Double3 (dX, dY, dZ));
+END$$
+  
+DELIMITER ;
+
+DROP FUNCTION IF EXISTS Format_Rotation;
+
+DELIMITER $$
+
+CREATE FUNCTION Format_Rotation
+(
+   dX                       DOUBLE,
+   dY                       DOUBLE,
+   dZ                       DOUBLE,
+   dW                       DOUBLE
+)
+RETURNS VARCHAR (256)
+DETERMINISTIC
+BEGIN
+      RETURN CONCAT (', "dq4Rotation": ', Format_Double4 (dX, dY, dZ, dW));
+END$$
+  
+DELIMITER ;
+
+DROP FUNCTION IF EXISTS Format_Scale;
+
+DELIMITER $$
+
+CREATE FUNCTION Format_Scale
+(
+   dX                       DOUBLE,
+   dY                       DOUBLE,
+   dZ                       DOUBLE
+)
+RETURNS VARCHAR (256)
+DETERMINISTIC
+BEGIN
+      RETURN CONCAT (', "dd3Scale": ', Format_Double3 (dX, dY, dZ));
 END$$
   
 DELIMITER ;

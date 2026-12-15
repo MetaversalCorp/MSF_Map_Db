@@ -24,14 +24,14 @@ DELIMITER $$
 
 CREATE FUNCTION Format_Bound
 (
-   dX                      DOUBLE,
-   dY                      DOUBLE,
-   dZ                      DOUBLE
+   dX                       DOUBLE,
+   dY                       DOUBLE,
+   dZ                       DOUBLE
 )
 RETURNS VARCHAR (256)
 DETERMINISTIC
 BEGIN
-      RETURN CONCAT ('{ "Max": ', Format_Double3 (dX, dY, dZ), ' }');
+      RETURN CONCAT (', "dd3Bound": ', Format_Double3 (dX, dY, dZ));
 END$$
   
 DELIMITER ;

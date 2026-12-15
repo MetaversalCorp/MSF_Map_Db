@@ -38,6 +38,8 @@ BEGIN
        DECLARE @SBO_CLASS_RMROOT                          INT = 70
        DECLARE @SBO_CLASS_RMCOBJECT                       INT = 71
 
+       DECLARE @MVO_RMCOBJECT_TYPE_SURFACE                INT = 20
+
        DECLARE @Parent_bType    TINYINT,
                @Parent_bSubtype TINYINT,
                @Self_bType      TINYINT,
@@ -74,7 +76,9 @@ BEGIN
        ELSE IF @Type_bFiction NOT BETWEEN 0 AND 1
                EXEC dbo.call_Error 21, 'Type_bFiction is invalid', @nError OUTPUT
 
-            IF @ObjectHead_Parent_wClass = @SBO_CLASS_RMCOBJECT  AND  @Type_bType < @Parent_bType
+            IF @ObjectHead_Parent_wClass = @SBO_CLASS_RMCOBJECT  AND  @Parent_bType = @MVO_RMCOBJECT_TYPE_SURFACE
+               EXEC dbo.call_Error 21, 'A surface can''t have celestial children', @nError OUTPUT
+       ELSE IF @ObjectHead_Parent_wClass = @SBO_CLASS_RMCOBJECT  AND  @Type_bType < @Parent_bType
                EXEC dbo.call_Error 21, 'Type_bType must be greater than or equal to its parent''s Type_bType', @nError OUTPUT
        ELSE IF @ObjectHead_Parent_wClass = @SBO_CLASS_RMCOBJECT  AND  @Type_bType = @Parent_bType  AND  @Type_bSubtype <= @Parent_bSubtype
                EXEC dbo.call_Error 21, 'Type_bSubtype must be greater than its parent''s Type_bType', @nError OUTPUT

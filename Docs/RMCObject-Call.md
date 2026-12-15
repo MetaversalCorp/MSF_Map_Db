@@ -36,11 +36,7 @@ CALL call_RMCObject_Event_Name(4, 'Terra');
 #### Generated Event
 
 ```json
-{
-  "pName": {
-    "wsRMCObjectId": "Terra"
-  }
-}
+{ "wsName": "Terra" }
 ```
 
 ---
@@ -54,7 +50,7 @@ Generates an event when the celestial object's type classification changes. Upda
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `@twRMCObjectIx` | BIGINT | Object index |
-| `@Type_bType` | TINYINT | Celestial type (0-8) |
+| `@Type_bType` | TINYINT | Celestial type (0-20) |
 | `@Type_bSubtype` | TINYINT | Subtype |
 | `@Type_bFiction` | TINYINT | 0=real, 1=fictional |
 
@@ -65,30 +61,22 @@ Generates an event when the celestial object's type classification changes. Upda
 ```sql
 EXEC dbo.call_RMCObject_Event_Type
     @twRMCObjectIx = 4,
-    @Type_bType = 3,           -- Planet
-    @Type_bSubtype = 1,        -- Terrestrial
+    @Type_bType = 12,          -- Planet
+    @Type_bSubtype = 0,
     @Type_bFiction = 0
 ```
 
 ##### MySQL
 
 ```sql
-CALL call_RMCObject_Event_Type(4, 3, 1, 0);
+CALL call_RMCObject_Event_Type(4, 12, 0, 0);
 ```
 
 ####
 
 #### Generated Event
 
-```json
-{
-  "pType": {
-    "bType": 3,
-    "bSubtype": 1,
-    "bFiction": 0
-  }
-}
-```
+The event's `sJSON_Object` is the whole object ([object JSON](../Core-Concepts#object-json)), because the type decides how the object's other columns are read.
 
 ---
 
@@ -124,11 +112,7 @@ CALL call_RMCObject_Event_Owner(4, 2);
 #### Generated Event
 
 ```json
-{
-  "pOwner": {
-    "twRPersonaIx": 2
-  }
-}
+{ "twRPersonaIx": 2 }
 ```
 
 ---
@@ -180,15 +164,7 @@ CALL call_RMCObject_Event_Transform(
 
 #### Generated Event
 
-```json
-{
-  "pTransform": {
-    "Position": [149597870.7, 0, 0],
-    "Rotation": [0, 0, 0.119, 0.993],
-    "Scale": [1, 1, 1]
-  }
-}
-```
+The event's `sJSON_Object` is the whole object ([object JSON](../Core-Concepts#object-json)), because the Position columns hold either a position or precession rates, depending on the object's form.
 
 ---
 
@@ -212,15 +188,15 @@ Generates an event when the celestial object's bounding box dimensions change. U
 ```sql
 EXEC dbo.call_RMCObject_Event_Bound
     @twRMCObjectIx = 4,
-    @Bound_dX = 6371,          -- Earth radius in km
-    @Bound_dY = 6371,
-    @Bound_dZ = 6371
+    @Bound_dX = 6371000,       -- Earth radius in metres
+    @Bound_dY = 6371000,
+    @Bound_dZ = 6371000
 ```
 
 ##### MySQL
 
 ```sql
-CALL call_RMCObject_Event_Bound(4, 6371, 6371, 6371);
+CALL call_RMCObject_Event_Bound(4, 6371000, 6371000, 6371000);
 ```
 
 ####
@@ -228,11 +204,7 @@ CALL call_RMCObject_Event_Bound(4, 6371, 6371, 6371);
 #### Generated Event
 
 ```json
-{
-  "pBound": {
-    "Max": [6371, 6371, 6371]
-  }
-}
+{ "dd3Bound": [6371000, 6371000, 6371000] }
 ```
 
 ---
@@ -277,15 +249,7 @@ CALL call_RMCObject_Event_Resource(
 
 #### Generated Event
 
-```json
-{
-  "pResource": {
-    "qwResource": 1001,
-    "sName": "earth_hd",
-    "sReference": "models/planets/earth_8k.glb"
-  }
-}
-```
+The event's `sJSON_Object` is the whole object ([object JSON](../Core-Concepts#object-json)), because an attachment point (subtype 255) writes `sAttachment` instead of `Resource`.
 
 ---
 
@@ -300,9 +264,9 @@ Generates an event when physical properties change. Updates the database and ins
 | `@twRMCObjectIx` | BIGINT | Object index |
 | `@Properties_fMass` | FLOAT(24) | Mass |
 | `@Properties_fGravity` | FLOAT(24) | Surface gravity |
-| `@Properties_fColor` | FLOAT(24) | Color temperature |
-| `@Properties_fBrightness` | FLOAT(24) | Brightness |
-| `@Properties_fReflectivity` | FLOAT(24) | Reflectivity (0-1) |
+| `@Properties_fColor` | FLOAT(24) | Colour as 0xRRGGBB; a star's temperature in kelvin |
+| `@Properties_fBrightness` | FLOAT(24) | Brightness, or an orbit's node axis X |
+| `@Properties_fReflectivity` | FLOAT(24) | Reflectivity, or an orbit's node axis Y |
 
 #### Tabs {.tabset}
 
@@ -313,7 +277,7 @@ EXEC dbo.call_RMCObject_Event_Properties
     @twRMCObjectIx = 4,
     @Properties_fMass = 0.000003,
     @Properties_fGravity = 9.8,
-    @Properties_fColor = 288,
+    @Properties_fColor = 4491519,     -- 0x4488FF
     @Properties_fBrightness = 0,
     @Properties_fReflectivity = 0.3
 ```
@@ -321,24 +285,14 @@ EXEC dbo.call_RMCObject_Event_Properties
 ##### MySQL
 
 ```sql
-CALL call_RMCObject_Event_Properties(4, 0.000003, 9.8, 288, 0, 0.3);
+CALL call_RMCObject_Event_Properties(4, 0.000003, 9.8, 4491519, 0, 0.3);
 ```
 
 ####
 
 #### Generated Event
 
-```json
-{
-  "pProperties": {
-    "fMass": 0.000003,
-    "fGravity": 9.8,
-    "fColor": 288,
-    "fBrightness": 0,
-    "fReflectivity": 0.3
-  }
-}
-```
+The event's `sJSON_Object` is the whole object ([object JSON](../Core-Concepts#object-json)), because an orbit keeps its node axis in `fBrightness` and `fReflectivity`, and a star's `fColor` is a temperature.
 
 ---
 
@@ -351,10 +305,10 @@ Generates an event when orbital parameters change. Updates the database and inse
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `@twRMCObjectIx` | BIGINT | Object index |
-| `@Orbit_Spin_tmPeriod` | FLOAT(53) | Orbital period (milliseconds) |
-| `@Orbit_Spin_tmStart` | FLOAT(53) | Orbit start time |
-| `@Orbit_Spin_dA` | FLOAT(53) | Semi-major axis |
-| `@Orbit_Spin_dB` | FLOAT(53) | Semi-minor axis |
+| `@Orbit_Spin_dtxPeriod` | BIGINT | Period in ticks (1/64 s); negative is retrograde |
+| `@Orbit_Spin_dtxOrigin` | BIGINT | Phase offset in ticks (1/64 s) |
+| `@Orbit_Spin_dA` | FLOAT(53) | Semi-major axis, or ring outer radius (m) |
+| `@Orbit_Spin_dB` | FLOAT(53) | Semi-minor axis, or ring inner radius (m) |
 
 #### Tabs {.tabset}
 
@@ -363,32 +317,23 @@ Generates an event when orbital parameters change. Updates the database and inse
 ```sql
 EXEC dbo.call_RMCObject_Event_Orbit_Spin
     @twRMCObjectIx = 4,
-    @Orbit_Spin_tmPeriod = 31557600000,
-    @Orbit_Spin_tmStart = 0,
-    @Orbit_Spin_dA = 149597870.7,
-    @Orbit_Spin_dB = 149577000
+    @Orbit_Spin_dtxPeriod = 2019686400,   -- 365.25 days
+    @Orbit_Spin_dtxOrigin = 0,
+    @Orbit_Spin_dA = 149598023000,
+    @Orbit_Spin_dB = 149577110000
 ```
 
 ##### MySQL
 
 ```sql
-CALL call_RMCObject_Event_Orbit_Spin(4, 31557600000, 0, 149597870.7, 149577000);
+CALL call_RMCObject_Event_Orbit_Spin(4, 2019686400, 0, 149598023000, 149577110000);
 ```
 
 ####
 
 #### Generated Event
 
-```json
-{
-  "pOrbit_Spin": {
-    "tmPeriod": 31557600000,
-    "tmStart": 0,
-    "dA": 149597870.7,
-    "dB": 149577000
-  }
-}
-```
+The event's `sJSON_Object` is the whole object ([object JSON](../Core-Concepts#object-json)), because the period and axes decide whether the object is written with an `Orbit`, a `Spin` or a `Ring`, and an orbit's Position columns become `d3Precession`.
 
 ---
 
@@ -402,7 +347,7 @@ Generates an event when a new celestial child object is created (e.g., a moon un
 |-----------|------|-------------|
 | `@twRMCObjectIx` | BIGINT | Parent celestial object index |
 | `@Name_wsRMCObjectId` | NVARCHAR(48) | Child object name |
-| `@Type_bType` | TINYINT | Celestial type (0-8) |
+| `@Type_bType` | TINYINT | Celestial type (0-20) |
 | `@Type_bSubtype` | TINYINT | Subtype |
 | `@Type_bFiction` | TINYINT | 0=real, 1=fictional |
 | `@Owner_twRPersonaIx` | BIGINT | Owner persona index |
@@ -412,16 +357,16 @@ Generates an event when a new celestial child object is created (e.g., a moon un
 | `@Transform_Position_dX/Y/Z` | FLOAT(53) | Position coordinates |
 | `@Transform_Rotation_dX/Y/Z/W` | FLOAT(53) | Rotation quaternion |
 | `@Transform_Scale_dX/Y/Z` | FLOAT(53) | Scale factors |
-| `@Orbit_Spin_tmPeriod` | BIGINT | Orbital period (milliseconds) |
-| `@Orbit_Spin_tmStart` | BIGINT | Orbit start time |
-| `@Orbit_Spin_dA` | FLOAT(53) | Semi-major axis |
-| `@Orbit_Spin_dB` | FLOAT(53) | Semi-minor axis |
+| `@Orbit_Spin_dtxPeriod` | BIGINT | Period in ticks (1/64 s); negative is retrograde |
+| `@Orbit_Spin_dtxOrigin` | BIGINT | Phase offset in ticks (1/64 s) |
+| `@Orbit_Spin_dA` | FLOAT(53) | Semi-major axis, or ring outer radius (m) |
+| `@Orbit_Spin_dB` | FLOAT(53) | Semi-minor axis, or ring inner radius (m) |
 | `@Bound_dX/Y/Z` | FLOAT(53) | Bounding box dimensions |
 | `@Properties_fMass` | FLOAT(24) | Mass |
 | `@Properties_fGravity` | FLOAT(24) | Surface gravity |
-| `@Properties_fColor` | FLOAT(24) | Color temperature |
-| `@Properties_fBrightness` | FLOAT(24) | Brightness |
-| `@Properties_fReflectivity` | FLOAT(24) | Reflectivity (0-1) |
+| `@Properties_fColor` | FLOAT(24) | Colour as 0xRRGGBB; a star's temperature in kelvin |
+| `@Properties_fBrightness` | FLOAT(24) | Brightness, or an orbit's node axis X |
+| `@Properties_fReflectivity` | FLOAT(24) | Reflectivity, or an orbit's node axis Y |
 | `@twRMCObjectIx_Open` | BIGINT OUTPUT | Created child object index |
 
 #### Tabs {.tabset}
@@ -433,15 +378,15 @@ DECLARE @twMoonIx BIGINT
 
 EXEC dbo.call_RMCObject_Event_RMCObject_Open
     @twRMCObjectIx = 4,        -- Earth
-    @Name_wsRMCObjectId = 'Luna',
-    @Type_bType = 4,           -- Moon
+    @Name_wsRMCObjectId = 'Moon System',
+    @Type_bType = 13,          -- Moon System
     @Type_bSubtype = 0,
     @Type_bFiction = 0,
     @Owner_twRPersonaIx = 1,
     @Resource_qwResource = 0,
     @Resource_sName = 'moon',
     @Resource_sReference = 'models/moons/luna.glb',
-    @Transform_Position_dX = 384400,
+    @Transform_Position_dX = 0,       -- an orbit's precession rates
     @Transform_Position_dY = 0,
     @Transform_Position_dZ = 0,
     @Transform_Rotation_dX = 0,
@@ -451,18 +396,18 @@ EXEC dbo.call_RMCObject_Event_RMCObject_Open
     @Transform_Scale_dX = 1,
     @Transform_Scale_dY = 1,
     @Transform_Scale_dZ = 1,
-    @Orbit_Spin_tmPeriod = 2360592000,
-    @Orbit_Spin_tmStart = 0,
-    @Orbit_Spin_dA = 384400,
-    @Orbit_Spin_dB = 383000,
-    @Bound_dX = 1737,
-    @Bound_dY = 1737,
-    @Bound_dZ = 1737,
+    @Orbit_Spin_dtxPeriod = 151077888,    -- 27.32 days
+    @Orbit_Spin_dtxOrigin = 0,
+    @Orbit_Spin_dA = 384400000,
+    @Orbit_Spin_dB = 383800000,
+    @Bound_dX = 60000000,
+    @Bound_dY = 60000000,
+    @Bound_dZ = 60000000,
     @Properties_fMass = 0.0123,
     @Properties_fGravity = 1.62,
-    @Properties_fColor = 250,
-    @Properties_fBrightness = 0,
-    @Properties_fReflectivity = 0.12,
+    @Properties_fColor = 11184810,    -- 0xAAAAAA
+    @Properties_fBrightness = 0,      -- an orbit's node axis X
+    @Properties_fReflectivity = 0,    -- an orbit's node axis Y
     @twRMCObjectIx_Open = @twMoonIx OUTPUT
 ```
 
@@ -472,14 +417,14 @@ EXEC dbo.call_RMCObject_Event_RMCObject_Open
 SET @twMoonIx = 0;
 
 CALL call_RMCObject_Event_RMCObject_Open(
-    4, 'Luna', 4, 0, 0, 1,
+    4, 'Moon System', 13, 0, 0, 1,
     0, 'moon', 'models/moons/luna.glb',
-    384400, 0, 0,
+    0, 0, 0,
     0, 0, 0, 1,
     1, 1, 1,
-    2360592000, 0, 384400, 383000,
-    1737, 1737, 1737,
-    0.0123, 1.62, 250, 0, 0.12,
+    151077888, 0, 384400000, 383800000,
+    60000000, 60000000, 60000000,
+    0.0123, 1.62, 11184810, 0, 0,
     @twMoonIx
 );
 ```
@@ -538,7 +483,7 @@ Generates an event when a new terrestrial child object is created on a celestial
 |-----------|------|-------------|
 | `@twRMCObjectIx` | BIGINT | Parent celestial object index |
 | `@Name_wsRMTObjectId` | NVARCHAR(48) | Child object name |
-| `@Type_bType` | TINYINT | Terrestrial type (0-10) |
+| `@Type_bType` | TINYINT | Terrestrial type (0-11) |
 | `@Type_bSubtype` | TINYINT | Subtype |
 | `@Type_bFiction` | TINYINT | 0=real, 1=fictional |
 | `@Owner_twRPersonaIx` | BIGINT | Owner persona index |
@@ -565,7 +510,7 @@ DECLARE @twContinentIx BIGINT
 EXEC dbo.call_RMCObject_Event_RMTObject_Open
     @twRMCObjectIx = 10,       -- Earth Surface
     @Name_wsRMTObjectId = 'North America',
-    @Type_bType = 1,           -- Continent
+    @Type_bType = 3,           -- Land
     @Type_bSubtype = 0,
     @Type_bFiction = 0,
     @Owner_twRPersonaIx = 1,
@@ -583,8 +528,8 @@ EXEC dbo.call_RMCObject_Event_RMTObject_Open
     @Transform_Scale_dY = 1,
     @Transform_Scale_dZ = 1,
     @Bound_dX = 5000000,
-    @Bound_dY = 1000,
-    @Bound_dZ = 5000000,
+    @Bound_dY = 5000000,
+    @Bound_dZ = 1000,
     @Properties_bLockToGround = 1,
     @Properties_bYouth = 1,
     @Properties_bAdult = 0,
@@ -598,12 +543,12 @@ EXEC dbo.call_RMCObject_Event_RMTObject_Open
 SET @twContinentIx = 0;
 
 CALL call_RMCObject_Event_RMTObject_Open(
-    10, 'North America', 1, 0, 0, 1,
+    10, 'North America', 3, 0, 0, 1,
     0, '', '',
     0, 0, 0,
     0, 0, 0, 1,
     1, 1, 1,
-    5000000, 1000, 5000000,
+    5000000, 5000000, 1000,
     1, 1, 0, 1,
     @twContinentIx
 );
@@ -753,7 +698,7 @@ Validates type classification.
 | `@ObjectHead_Parent_wClass` | SMALLINT | Parent class ID |
 | `@ObjectHead_Parent_twObjectIx` | BIGINT | Parent object index |
 | `@twRMCObjectIx` | BIGINT | Object index (0 for new objects) |
-| `@Type_bType` | TINYINT | Celestial type (0-8) |
+| `@Type_bType` | TINYINT | Celestial type (0-20) |
 | `@Type_bSubtype` | TINYINT | Subtype |
 | `@Type_bFiction` | TINYINT | 0=real, 1=fictional |
 | `@nError` | INT OUTPUT | Error count (default 0) |
@@ -764,7 +709,8 @@ Validates type classification.
 - Subtype must not be NULL
 - Fiction flag must not be NULL
 - Fiction flag must be 0 or 1
-- If parent is RMCObject: child type must be greater than parent type
+- If parent is a surface (type 20): a surface can't have celestial children
+- If parent is RMCObject: child type must be greater than or equal to parent type
 - If parent is RMCObject and same type: child subtype must be greater than parent subtype
 
 #### Tabs {.tabset}
@@ -778,8 +724,8 @@ EXEC dbo.call_RMCObject_Validate_Type
     @ObjectHead_Parent_wClass = 70,
     @ObjectHead_Parent_twObjectIx = 1,
     @twRMCObjectIx = 0,
-    @Type_bType = 3,
-    @Type_bSubtype = 1,
+    @Type_bType = 12,
+    @Type_bSubtype = 0,
     @Type_bFiction = 0,
     @nError = @nError OUTPUT
 ```
@@ -789,7 +735,7 @@ EXEC dbo.call_RMCObject_Validate_Type
 ```sql
 SET @nError = 0;
 
-CALL call_RMCObject_Validate_Type(70, 1, 0, 3, 1, 0, @nError);
+CALL call_RMCObject_Validate_Type(70, 1, 0, 12, 0, 0, @nError);
 ```
 
 ####
@@ -936,9 +882,9 @@ EXEC dbo.call_RMCObject_Validate_Bound
     @ObjectHead_Parent_wClass = 70,
     @ObjectHead_Parent_twObjectIx = 1,
     @twRMCObjectIx = 0,
-    @Bound_dX = 6371,
-    @Bound_dY = 6371,
-    @Bound_dZ = 6371,
+    @Bound_dX = 6371000,
+    @Bound_dY = 6371000,
+    @Bound_dZ = 6371000,
     @nError = @nError OUTPUT
 ```
 
@@ -947,7 +893,7 @@ EXEC dbo.call_RMCObject_Validate_Bound
 ```sql
 SET @nError = 0;
 
-CALL call_RMCObject_Validate_Bound(70, 1, 0, 6371, 6371, 6371, @nError);
+CALL call_RMCObject_Validate_Bound(70, 1, 0, 6371000, 6371000, 6371000, @nError);
 ```
 
 ####
@@ -1029,19 +975,18 @@ Validates physical properties.
 | `@twRMCObjectIx` | BIGINT | Object index (0 for new objects) |
 | `@Properties_fMass` | FLOAT(24) | Mass |
 | `@Properties_fGravity` | FLOAT(24) | Surface gravity |
-| `@Properties_fColor` | FLOAT(24) | Color temperature |
-| `@Properties_fBrightness` | FLOAT(24) | Brightness |
-| `@Properties_fReflectivity` | FLOAT(24) | Reflectivity (0-1) |
+| `@Properties_fColor` | FLOAT(24) | Colour as 0xRRGGBB; a star's temperature in kelvin |
+| `@Properties_fBrightness` | FLOAT(24) | Brightness, or an orbit's node axis X |
+| `@Properties_fReflectivity` | FLOAT(24) | Reflectivity, or an orbit's node axis Y |
 | `@nError` | INT OUTPUT | Error count (default 0) |
 
 #### Validation Rules
 
-- All properties must not be NULL
+- All properties must not be NULL or NaN
 - Mass must be >= 0
 - Gravity must be >= 0
-- Color (temperature) must be >= 0
-- Brightness must be >= 0
-- Reflectivity must be >= 0
+- Color must be >= 0
+- Brightness and reflectivity may have any sign, because an orbit keeps its node axis X and Y in them
 
 #### Tabs {.tabset}
 
@@ -1056,7 +1001,7 @@ EXEC dbo.call_RMCObject_Validate_Properties
     @twRMCObjectIx = 0,
     @Properties_fMass = 0.000003,
     @Properties_fGravity = 9.8,
-    @Properties_fColor = 288,
+    @Properties_fColor = 4491519,     -- 0x4488FF
     @Properties_fBrightness = 0,
     @Properties_fReflectivity = 0.3,
     @nError = @nError OUTPUT
@@ -1067,7 +1012,7 @@ EXEC dbo.call_RMCObject_Validate_Properties
 ```sql
 SET @nError = 0;
 
-CALL call_RMCObject_Validate_Properties(70, 1, 0, 0.000003, 9.8, 288, 0, 0.3, @nError);
+CALL call_RMCObject_Validate_Properties(70, 1, 0, 0.000003, 9.8, 4491519, 0, 0.3, @nError);
 ```
 
 ####
@@ -1085,16 +1030,16 @@ Validates orbital parameters.
 | `@ObjectHead_Parent_wClass` | SMALLINT | Parent class ID |
 | `@ObjectHead_Parent_twObjectIx` | BIGINT | Parent object index |
 | `@twRMCObjectIx` | BIGINT | Object index (0 for new objects) |
-| `@Orbit_Spin_tmPeriod` | FLOAT(53) | Orbital period (milliseconds) |
-| `@Orbit_Spin_tmStart` | FLOAT(53) | Orbit start time |
-| `@Orbit_Spin_dA` | FLOAT(53) | Semi-major axis |
-| `@Orbit_Spin_dB` | FLOAT(53) | Semi-minor axis |
+| `@Orbit_Spin_dtxPeriod` | BIGINT | Period in ticks (1/64 s); negative is retrograde |
+| `@Orbit_Spin_dtxOrigin` | BIGINT | Phase offset in ticks (1/64 s) |
+| `@Orbit_Spin_dA` | FLOAT(53) | Semi-major axis, or ring outer radius (m) |
+| `@Orbit_Spin_dB` | FLOAT(53) | Semi-minor axis, or ring inner radius (m) |
 | `@nError` | INT OUTPUT | Error count (default 0) |
 
 #### Validation Rules
 
-- Period must be >= 0
-- Start time must be between 0 and period
+- Period must not be NULL; a negative period turns the other way (retrograde)
+- Origin must be between 0 and the magnitude of the period
 - Semi-major axis (dA) must be >= 0
 - Semi-minor axis (dB) must be >= 0
 
@@ -1109,10 +1054,10 @@ EXEC dbo.call_RMCObject_Validate_Orbit_Spin
     @ObjectHead_Parent_wClass = 70,
     @ObjectHead_Parent_twObjectIx = 1,
     @twRMCObjectIx = 0,
-    @Orbit_Spin_tmPeriod = 31557600000,
-    @Orbit_Spin_tmStart = 0,
-    @Orbit_Spin_dA = 149597870.7,
-    @Orbit_Spin_dB = 149577000,
+    @Orbit_Spin_dtxPeriod = 2019686400,   -- 365.25 days
+    @Orbit_Spin_dtxOrigin = 0,
+    @Orbit_Spin_dA = 149598023000,
+    @Orbit_Spin_dB = 149577110000,
     @nError = @nError OUTPUT
 ```
 
@@ -1121,7 +1066,7 @@ EXEC dbo.call_RMCObject_Validate_Orbit_Spin
 ```sql
 SET @nError = 0;
 
-CALL call_RMCObject_Validate_Orbit_Spin(70, 1, 0, 31557600000, 0, 149597870.7, 149577000, @nError);
+CALL call_RMCObject_Validate_Orbit_Spin(70, 1, 0, 2019686400, 0, 149598023000, 149577110000, @nError);
 ```
 
 ####
@@ -1165,7 +1110,7 @@ CALL call_RMCObject_Event(4, @twEventIz);
 
 ### call_RMCObject_Select
 
-Outputs celestial object data from the temporary results table.
+Returns the rows of the temporary Results table that belong to result set `@nResultSet`, one [object JSON](../Core-Concepts#object-json) string per row in an `Object` column. Result set 0 is written with `ObjectHead.wFlags` = `0x20`, the others with `0x10`.
 
 #### Parameters
 
@@ -1210,7 +1155,7 @@ Logs an operation on the celestial object for auditing purposes.
 
 ```sql
 EXEC dbo.call_RMCObject_Log
-    @bOp = 1,                  -- Read operation
+    @bOp = 1,                  -- RMCObject_Open
     @sIPAddress = '127.0.0.1',
     @twRPersonaIx = 1,
     @twRMCObjectIx = 4
@@ -1264,8 +1209,8 @@ CALL call_RMCObject_Delete_Descendants(4);
 #### Dependencies
 
 This procedure expects the following temporary tables to exist:
-- `#CObject` — Stores object indices to delete
-- `#Roots` — (Optional) Contains root objects when `@twRMCObjectIx` is NULL
+- `#CObject` - Stores object indices to delete
+- `#Roots` - (Optional) Contains root objects when `@twRMCObjectIx` is NULL
 
 ---
 

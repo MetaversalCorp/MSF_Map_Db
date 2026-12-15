@@ -99,13 +99,13 @@ BEGIN
                    EXEC dbo.call_RMTObject_Validate_Bound      @SBO_CLASS_RMCOBJECT, @twRMCObjectIx, 0, @Bound_dX, @Bound_dY, @Bound_dZ, @nError OUTPUT
                    EXEC dbo.call_RMTObject_Validate_Properties @SBO_CLASS_RMCOBJECT, @twRMCObjectIx, 0, @Properties_bLockToGround, @Properties_bYouth, @Properties_bAdult, @Properties_bAvatar, @nError OUTPUT
 
-                     IF @bCoord = 3 -- @RMTMATRIX_COORD_NUL
+                     IF @bCoord = @RMTMATRIX_COORD_NUL
                         EXEC dbo.call_RMTObject_Validate_Coord_Nul @SBO_CLASS_RMCOBJECT, @twRMCObjectIx, 0, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ, @nError OUTPUT
-                ELSE IF @bCoord = 2 -- @RMTMATRIX_COORD_CAR
+                ELSE IF @bCoord = @RMTMATRIX_COORD_CAR
                         EXEC dbo.call_RMTObject_Validate_Coord_Car @SBO_CLASS_RMCOBJECT, @twRMCObjectIx, 0, @dA, @dB, @dC, @nError OUTPUT
-                ELSE IF @bCoord = 1 -- @RMTMATRIX_COORD_CYL
+                ELSE IF @bCoord = @RMTMATRIX_COORD_CYL
                         EXEC dbo.call_RMTObject_Validate_Coord_Cyl @SBO_CLASS_RMCOBJECT, @twRMCObjectIx, 0, @dA, @dB, @dC, @nError OUTPUT
-                ELSE IF @bCoord = 0 -- @RMTMATRIX_COORD_GEO
+                ELSE IF @bCoord = @RMTMATRIX_COORD_GEO
                         EXEC dbo.call_RMTObject_Validate_Coord_Geo @SBO_CLASS_RMCOBJECT, @twRMCObjectIx, 0, @dA, @dB, @dC, @nError OUTPUT
                    ELSE EXEC dbo.call_Error 99, 'bCoord is invalid', @nError OUTPUT
            END
@@ -115,13 +115,13 @@ BEGIN
                    EXEC @bError = dbo.call_RMCObject_Event_RMTObject_Open @twRMCObjectIx, @Name_wsRMTObjectId, @Type_bType, @Type_bSubtype, @Type_bFiction, @Owner_twRPersonaIx, @Resource_qwResource, @Resource_sName, @Resource_sReference, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ, @Bound_dX, @Bound_dY, @Bound_dZ, @Properties_bLockToGround, @Properties_bYouth, @Properties_bAdult, @Properties_bAvatar, @twRMTObjectIx_Open OUTPUT
                      IF @bError = 0
                   BEGIN
-                              IF @bCoord = 3 -- @RMTMATRIX_COORD_NUL
+                              IF @bCoord = @RMTMATRIX_COORD_NUL
                                  EXEC dbo.call_RMTMatrix_Nul @SBO_CLASS_RMCOBJECT, @twRMCObjectIx, @twRMTObjectIx_Open, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ
-                         ELSE IF @bCoord = 2 -- @RMTMATRIX_COORD_CAR
+                         ELSE IF @bCoord = @RMTMATRIX_COORD_CAR
                                  EXEC dbo.call_RMTMatrix_Car                                       @twRMTObjectIx_Open, @dA, @dB, @dC
-                         ELSE IF @bCoord = 1 -- @RMTMATRIX_COORD_CYL
+                         ELSE IF @bCoord = @RMTMATRIX_COORD_CYL
                                  EXEC dbo.call_RMTMatrix_Cyl                                       @twRMTObjectIx_Open, @dA, @dB, @dC
-                         ELSE IF @bCoord = 0 -- @RMTMATRIX_COORD_GEO
+                         ELSE IF @bCoord = @RMTMATRIX_COORD_GEO
                                  EXEC dbo.call_RMTMatrix_Geo                                       @twRMTObjectIx_Open, @dA, @dB, @dC
 
                             EXEC dbo.call_RMTMatrix_Relative @SBO_CLASS_RMCOBJECT, @twRMCObjectIx, @twRMTObjectIx_Open

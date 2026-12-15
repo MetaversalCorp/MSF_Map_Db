@@ -42,6 +42,7 @@ BEGIN
        DECLARE @SBO_CLASS_NULL                            INT = 0
        DECLARE @SBO_CLASS_RMCOBJECT                       INT = 71
        DECLARE @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL   INT = 0x10
+       DECLARE @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL         INT = 0x10
 
        DECLARE @bError    INT,
                @twEventIz BIGINT
@@ -78,24 +79,7 @@ BEGIN
                              @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                              @twEventIz,
 
-                             CONCAT
-                             (
-                               '{ ',
-                                 '"pTransform": ',    dbo.Format_Transform
-                                                      (
-                                                         @Transform_Position_dX,
-                                                         @Transform_Position_dY,
-                                                         @Transform_Position_dZ,
-                                                         @Transform_Rotation_dX,
-                                                         @Transform_Rotation_dY,
-                                                         @Transform_Rotation_dZ,
-                                                         @Transform_Rotation_dW,
-                                                         @Transform_Scale_dX,
-                                                         @Transform_Scale_dY,
-                                                         @Transform_Scale_dZ
-                                                      ),
-                              ' }'
-                             ),
+                             dbo.Json_RMCObject (@twRMCObjectIx, @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL),
 
                              '{ }',
 

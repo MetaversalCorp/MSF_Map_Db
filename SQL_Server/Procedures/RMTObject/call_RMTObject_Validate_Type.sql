@@ -37,7 +37,7 @@ BEGIN
 
        DECLARE @SBO_CLASS_RMCOBJECT                       INT = 71
        DECLARE @SBO_CLASS_RMTOBJECT                       INT = 72
-       DECLARE @MVO_RMCOBJECT_TYPE_SURFACE                INT = 17
+       DECLARE @MVO_RMCOBJECT_TYPE_SURFACE                INT = 20
 
        DECLARE @Parent_bType    TINYINT,
                @Parent_bSubtype TINYINT,

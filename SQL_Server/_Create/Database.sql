@@ -39,9 +39,8 @@
 
 -- REQUIRED BEFORE RUNNING THIS SCRIPT --
 
--- 1. Rename [{Pathname}]   to the full pathname (without the trailing backslash) of your new database's data and log files.
--- 2. Rename [{MSF_Map}]    to your new database name.
--- 3. Rename [{Login_Name}] to your server's login (see above) that will be granted execute access to this database.
+-- 1. Rename [{MSF_Map}]    to your new database name.
+-- 2. Rename [{Login_Name}] to your server's login (see above) that will be granted execute access to this database.
 
 /******************************************************************************************************************************/
 

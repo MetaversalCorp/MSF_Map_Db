@@ -24,8 +24,8 @@ GO
 CREATE PROCEDURE dbo.call_RMCObject_Event_Orbit_Spin
 (
    @twRMCObjectIx                BIGINT,
-   @Orbit_Spin_tmPeriod          FLOAT (53),
-   @Orbit_Spin_tmOrigin          FLOAT (53),
+   @Orbit_Spin_dtxPeriod         BIGINT,
+   @Orbit_Spin_dtxOrigin         BIGINT,
    @Orbit_Spin_dA                FLOAT (53),
    @Orbit_Spin_dB                FLOAT (53)
 )
@@ -36,6 +36,7 @@ BEGIN
        DECLARE @SBO_CLASS_NULL                            INT = 0
        DECLARE @SBO_CLASS_RMCOBJECT                       INT = 71
        DECLARE @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL   INT = 0x10
+       DECLARE @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL         INT = 0x10
 
        DECLARE @bError    INT,
                @twEventIz BIGINT
@@ -45,8 +46,8 @@ BEGIN
             IF @bError = 0
          BEGIN
                UPDATE dbo.RMCObject
-                  SET Orbit_Spin_tmPeriod = @Orbit_Spin_tmPeriod,
-                      Orbit_Spin_tmOrigin = @Orbit_Spin_tmOrigin,
+                  SET Orbit_Spin_dtxPeriod = @Orbit_Spin_dtxPeriod,
+                      Orbit_Spin_dtxOrigin = @Orbit_Spin_dtxOrigin,
                       Orbit_Spin_dA       = @Orbit_Spin_dA,
                       Orbit_Spin_dB       = @Orbit_Spin_dB
                 WHERE ObjectHead_Self_twObjectIx = @twRMCObjectIx
@@ -66,18 +67,7 @@ BEGIN
                              @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                              @twEventIz,
 
-                             CONCAT
-                             (
-                               '{ ',
-                                 '"pOrbit_Spin": ',   dbo.Format_Orbit_Spin
-                                                      (
-                                                         @Orbit_Spin_tmPeriod,
-                                                         @Orbit_Spin_tmOrigin,
-                                                         @Orbit_Spin_dA,
-                                                         @Orbit_Spin_dB
-                                                      ),
-                              ' }'
-                             ),
+                             dbo.Json_RMCObject (@twRMCObjectIx, @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL),
 
                              '{ }',
 

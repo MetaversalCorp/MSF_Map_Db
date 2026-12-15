@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS RMTSubsurface
                                                                  --                        Nul      Car      Cyl      Geo
    tnGeometry                          TINYINT UNSIGNED  NOT NULL, --                        0        1        2        3
    dA                                  DOUBLE            NOT NULL,      -- original coordinates   -        x        angle    latitude
-   dB                                  DOUBLE            NOT NULL,      -- original coordinates   -        y        y        longitude
+   dB                                  DOUBLE            NOT NULL,      -- original coordinates   -        y        height   longitude
    dC                                  DOUBLE            NOT NULL,      -- original coordinates   -        z        radius   radius
 
 -- bnMatrix =  twRMTObjectIx is the         transform for this subsurface

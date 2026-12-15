@@ -32,34 +32,9 @@ BEGIN
        DECLARE @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL         INT = 0x10
        DECLARE @OBJECTHEAD_FLAG_SUBSCRIBE_FULL            INT = 0x20
 
-        SELECT CONCAT
-               (
-                 '{ ',
-                    '"pObjectHead": ',   dbo.Format_ObjectHead
-                                         (
-                                            r.ObjectHead_Parent_wClass,
-                                            r.ObjectHead_Parent_twObjectIx,
-                                            r.ObjectHead_Self_wClass,
-                                            r.ObjectHead_Self_twObjectIx,
-                                            IIF (@nResultSet = 0, @OBJECTHEAD_FLAG_SUBSCRIBE_FULL, @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL),
-                                            r.ObjectHead_twEventIz
-                                         ),
- 
-                  ', "twRMRootIx": ',    r.ObjectHead_Self_twObjectIx,      -- is this necessary
- 
-                  ', "pName": ',         dbo.Format_Name_R
-                                         (
-                                            r.Name_wsRMRootId
-                                         ),
-                  ', "pOwner": ',        dbo.Format_Owner
-                                         (
-                                            r.Owner_twRPersonaIx
-                                         ),
-                 ' }'               
-               ) AS [Object]
-          FROM #Results   AS x
-          JOIN dbo.RMRoot AS r on r.ObjectHead_Self_twObjectIx = x.ObjectHead_Self_twObjectIx
-         WHERE nResultSet = @nResultSet
+        SELECT dbo.Json_RMRoot (x.ObjectHead_Self_twObjectIx, IIF (@nResultSet = 0, @OBJECTHEAD_FLAG_SUBSCRIBE_FULL, @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL)) AS [Object]
+          FROM #Results AS x
+         WHERE x.nResultSet = @nResultSet
   END
 GO
 

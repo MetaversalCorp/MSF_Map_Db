@@ -35,6 +35,8 @@ CREATE PROCEDURE call_RMCObject_Validate_Type
 BEGIN
        DECLARE SBO_CLASS_RMCOBJECT                        INT DEFAULT 71;
 
+       DECLARE MVO_RMCOBJECT_TYPE_SURFACE                 INT DEFAULT 20;
+
        DECLARE Parent_bType    TINYINT UNSIGNED;
        DECLARE Parent_bSubtype TINYINT UNSIGNED;
        DECLARE Self_bType      TINYINT UNSIGNED;
@@ -78,7 +80,10 @@ BEGIN
                    CALL call_Error (21, 'Type_bFiction is invalid', nError);
         END IF ;
 
-            IF ObjectHead_Parent_wClass = SBO_CLASS_RMCOBJECT AND Type_bType < Parent_bType
+            IF ObjectHead_Parent_wClass = SBO_CLASS_RMCOBJECT AND Parent_bType = MVO_RMCOBJECT_TYPE_SURFACE
+          THEN
+                   CALL call_Error (21, 'A surface can\'t have celestial children', nError);
+        ELSEIF ObjectHead_Parent_wClass = SBO_CLASS_RMCOBJECT AND Type_bType < Parent_bType
           THEN
                    CALL call_Error (21, 'Type_bType must be greater than or equal to its parent\'s Type_bType', nError);
         ELSEIF ObjectHead_Parent_wClass = SBO_CLASS_RMCOBJECT AND Type_bType = Parent_bType AND Type_bSubtype <= Parent_bSubtype

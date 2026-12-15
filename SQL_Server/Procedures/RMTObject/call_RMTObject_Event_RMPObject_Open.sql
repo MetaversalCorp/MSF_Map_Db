@@ -56,6 +56,7 @@ BEGIN
        DECLARE @SBO_CLASS_RMTOBJECT                       INT = 72
        DECLARE @SBO_CLASS_RMPOBJECT                       INT = 73
        DECLARE @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_OPEN      INT = 0x01
+       DECLARE @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL         INT = 0x10
 
        DECLARE @bError    INT,
                @twEventIz BIGINT
@@ -90,51 +91,7 @@ BEGIN
   
                                '{ }',
   
-                               CONCAT
-                               (
-                                 '{ ',
-                                   '"pName": ',         dbo.Format_Name_P
-                                                        (
-                                                           @Name_wsRMPObjectId
-                                                        ),
-                                 ', "pType": ',         dbo.Format_Type_P
-                                                        (
-                                                           @Type_bType,
-                                                           @Type_bSubtype,
-                                                           @Type_bFiction,
-                                                           @Type_bMovable
-                                                        ),
-                                 ', "pOwner": ',        dbo.Format_Owner
-                                                        (
-                                                           @Owner_twRPersonaIx
-                                                        ),
-                                 ', "pResource": ',     dbo.Format_Resource
-                                                        (
-                                                           @Resource_qwResource,
-                                                           @Resource_sName,
-                                                           @Resource_sReference
-                                                        ),
-                                 ', "pTransform": ',    dbo.Format_Transform
-                                                        (
-                                                           @Transform_Position_dX,
-                                                           @Transform_Position_dY,
-                                                           @Transform_Position_dZ,
-                                                           @Transform_Rotation_dX,
-                                                           @Transform_Rotation_dY,
-                                                           @Transform_Rotation_dZ,
-                                                           @Transform_Rotation_dW,
-                                                           @Transform_Scale_dX,
-                                                           @Transform_Scale_dY,
-                                                           @Transform_Scale_dZ
-                                                        ),
-                                 ', "pBound": ',        dbo.Format_Bound
-                                                        (
-                                                           @Bound_dX,
-                                                           @Bound_dY,
-                                                           @Bound_dZ
-                                                        ),
-                                ' }'
-                               ),
+                               dbo.Json_RMPObject (@twRMPObjectIx_Open, @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL),
   
                                '{ }'
   

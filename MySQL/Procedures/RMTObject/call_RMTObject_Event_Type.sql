@@ -61,17 +61,7 @@ BEGIN
                                  SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                                  twEventIz,
 
-                                 CONCAT
-                                 (
-                                   '{ ',
-                                     '"pType": ',         Format_Type_T
-                                                          (
-                                                             Type_bType,
-                                                             Type_bSubtype,
-                                                             Type_bFiction
-                                                          ),
-                                  ' }'
-                                 ),
+                                 Format_Change (Format_Type_T (Type_bType, Type_bSubtype, Type_bFiction)),
 
                                  '{ }',
 

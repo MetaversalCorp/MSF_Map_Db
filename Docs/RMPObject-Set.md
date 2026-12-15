@@ -50,7 +50,7 @@ Updates the physical object's type classification.
 | `@sIPAddress` | NVARCHAR(16) | Client IP address |
 | `@twRPersonaIx` | BIGINT | Session persona index |
 | `@twRMPObjectIx` | BIGINT | Object index |
-| `@Type_bType` | TINYINT | Physical type |
+| `@Type_bType` | TINYINT | Physical type (1=Transport, 2=Other) |
 | `@Type_bSubtype` | TINYINT | Subtype |
 | `@Type_bFiction` | TINYINT | 0=real, 1=fictional |
 | `@Type_bMovable` | TINYINT | 0=static, 1=movable |
@@ -64,8 +64,8 @@ EXEC dbo.set_RMPObject_Type
     @sIPAddress = '127.0.0.1',
     @twRPersonaIx = 1,
     @twRMPObjectIx = 1000,
-    @Type_bType = 0,
-    @Type_bSubtype = 1,
+    @Type_bType = 2,           -- Other
+    @Type_bSubtype = 0,
     @Type_bFiction = 0,
     @Type_bMovable = 1
 ```
@@ -73,7 +73,7 @@ EXEC dbo.set_RMPObject_Type
 ##### MySQL
 
 ```sql
-CALL set_RMPObject_Type('127.0.0.1', 1, 1000, 0, 1, 0, 1, @nResult);
+CALL set_RMPObject_Type('127.0.0.1', 1, 1000, 2, 0, 0, 1, @nResult);
 ```
 
 ####
@@ -140,11 +140,11 @@ EXEC dbo.set_RMPObject_Transform
     @twRPersonaIx = 1,
     @twRMPObjectIx = 1000,
     @Transform_Position_dX = 100,
-    @Transform_Position_dY = 0,
-    @Transform_Position_dZ = 50,
-    @Transform_Rotation_dX = 0,
-    @Transform_Rotation_dY = 0.707,
-    @Transform_Rotation_dZ = 0,
+    @Transform_Position_dY = -50,
+    @Transform_Position_dZ = 0,
+    @Transform_Rotation_dX = 0,      -- 90 degrees about +Z (up)
+    @Transform_Rotation_dY = 0,
+    @Transform_Rotation_dZ = 0.707,
     @Transform_Rotation_dW = 0.707,
     @Transform_Scale_dX = 1,
     @Transform_Scale_dY = 1,
@@ -156,8 +156,8 @@ EXEC dbo.set_RMPObject_Transform
 ```sql
 CALL set_RMPObject_Transform(
     '127.0.0.1', 1, 1000,
-    100, 0, 50,
-    0, 0.707, 0, 0.707,
+    100, -50, 0,
+    0, 0, 0.707, 0.707,
     1, 1, 1,
     @nResult
 );
@@ -178,9 +178,9 @@ Updates the bounding box dimensions.
 | `@sIPAddress` | NVARCHAR(16) | Client IP address |
 | `@twRPersonaIx` | BIGINT | Session persona index |
 | `@twRMPObjectIx` | BIGINT | Object index |
-| `@Bound_dX` | FLOAT(53) | Bounding box X dimension |
-| `@Bound_dY` | FLOAT(53) | Bounding box Y dimension |
-| `@Bound_dZ` | FLOAT(53) | Bounding box Z dimension |
+| `@Bound_dX` | FLOAT(53) | Bounding box width (X dimension) |
+| `@Bound_dY` | FLOAT(53) | Bounding box depth (Y dimension) |
+| `@Bound_dZ` | FLOAT(53) | Bounding box height (Z dimension) |
 
 #### Tabs {.tabset}
 
@@ -192,14 +192,14 @@ EXEC dbo.set_RMPObject_Bound
     @twRPersonaIx = 1,
     @twRMPObjectIx = 1000,
     @Bound_dX = 50,
-    @Bound_dY = 120,
-    @Bound_dZ = 40
+    @Bound_dY = 40,
+    @Bound_dZ = 120
 ```
 
 ##### MySQL
 
 ```sql
-CALL set_RMPObject_Bound('127.0.0.1', 1, 1000, 50, 120, 40, @nResult);
+CALL set_RMPObject_Bound('127.0.0.1', 1, 1000, 50, 40, 120, @nResult);
 ```
 
 ####
@@ -317,7 +317,7 @@ Creates a new physical object as a child.
 | `@twRPersonaIx` | BIGINT | Session persona index |
 | `@twRMPObjectIx` | BIGINT | Parent object index |
 | `@Name_wsRMPObjectId` | NVARCHAR(48) | Child name |
-| `@Type_bType` | TINYINT | Physical type |
+| `@Type_bType` | TINYINT | Physical type (1=Transport, 2=Other) |
 | `@Type_bSubtype` | TINYINT | Subtype |
 | `@Type_bFiction` | TINYINT | 0=real, 1=fictional |
 | `@Type_bMovable` | TINYINT | 0=static, 1=movable |
@@ -336,8 +336,8 @@ EXEC dbo.set_RMPObject_RMPObject_Open
     @twRPersonaIx = 1,
     @twRMPObjectIx = 1000,     -- Parent building
     @Name_wsRMPObjectId = 'Office Chair',
-    @Type_bType = 1,           -- Furniture
-    @Type_bSubtype = 0,
+    @Type_bType = 2,           -- Other
+    @Type_bSubtype = 1,        -- Greater than the building's
     @Type_bFiction = 0,
     @Type_bMovable = 1,        -- Movable
     @Owner_twRPersonaIx = 1,
@@ -345,8 +345,8 @@ EXEC dbo.set_RMPObject_RMPObject_Open
     @Resource_sName = 'chair_office',
     @Resource_sReference = 'models/furniture/chair_office.glb',
     @Transform_Position_dX = 6,
-    @Transform_Position_dY = 0,
-    @Transform_Position_dZ = 3,
+    @Transform_Position_dY = -3,
+    @Transform_Position_dZ = 0,
     @Transform_Rotation_dX = 0,
     @Transform_Rotation_dY = 0,
     @Transform_Rotation_dZ = 0,
@@ -355,8 +355,8 @@ EXEC dbo.set_RMPObject_RMPObject_Open
     @Transform_Scale_dY = 1,
     @Transform_Scale_dZ = 1,
     @Bound_dX = 0.6,
-    @Bound_dY = 1.2,
-    @Bound_dZ = 0.6
+    @Bound_dY = 0.6,
+    @Bound_dZ = 1.2
 ```
 
 ##### MySQL
@@ -364,13 +364,13 @@ EXEC dbo.set_RMPObject_RMPObject_Open
 ```sql
 CALL set_RMPObject_RMPObject_Open(
     '127.0.0.1', 1, 1000,
-    'Office Chair', 1, 0, 0, 1,
+    'Office Chair', 2, 1, 0, 1,
     1,
     0, 'chair_office', 'models/furniture/chair_office.glb',
-    6, 0, 3,
+    6, -3, 0,
     0, 0, 0, 1,
     1, 1, 1,
-    0.6, 1.2, 0.6,
+    0.6, 0.6, 1.2,
     @nResult
 );
 ```
@@ -379,7 +379,7 @@ CALL set_RMPObject_RMPObject_Open(
 
 #### Returns
 
-Returns a single result set with column `twRMPObjectIx` (BIGINT) — the index of the newly created object.
+Returns a single result set with column `twRMPObjectIx` (BIGINT) - the index of the newly created object.
 
 ---
 

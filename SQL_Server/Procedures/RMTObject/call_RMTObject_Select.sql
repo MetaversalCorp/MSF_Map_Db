@@ -32,78 +32,9 @@ BEGIN
        DECLARE @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL         INT = 0x10
        DECLARE @OBJECTHEAD_FLAG_SUBSCRIBE_FULL            INT = 0x20
 
-       DECLARE @SBO_CLASS_RMTOBJECT                       INT = 72
-
-        SELECT CONCAT
-               (
-                 '{ ',
-                    '"pObjectHead": ',   dbo.Format_ObjectHead
-                                         (
-                                            t.ObjectHead_Parent_wClass,
-                                            t.ObjectHead_Parent_twObjectIx,
-                                            t.ObjectHead_Self_wClass,
-                                            t.ObjectHead_Self_twObjectIx,
-                                            IIF (@nResultSet = 0, @OBJECTHEAD_FLAG_SUBSCRIBE_FULL, @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL),
-                                            t.ObjectHead_twEventIz
-                                         ),
-
-                  ', "twRMTObjectIx": ', t.ObjectHead_Self_twObjectIx,      -- is this necessary
-
-                  ', "pName": ',         dbo.Format_Name_T
-                                         (
-                                            t.Name_wsRMTObjectId
-                                         ),
-                  ', "pType": ',         dbo.Format_Type_T
-                                         (
-                                            t.Type_bType,
-                                            t.Type_bSubtype,
-                                            t.Type_bFiction
-                                         ),
-                  ', "pOwner": ',        dbo.Format_Owner
-                                         (
-                                            t.Owner_twRPersonaIx
-                                         ),
-                  ', "pResource": ',     dbo.Format_Resource
-                                         (
-                                            t.Resource_qwResource,
-                                            t.Resource_sName,
-                                            t.Resource_sReference
-                                         ),
-                  ', "pTransform": ',    dbo.Format_Transform
-                                         (
-                                            t.Transform_Position_dX,
-                                            t.Transform_Position_dY,
-                                            t.Transform_Position_dZ,
-                                            t.Transform_Rotation_dX,
-                                            t.Transform_Rotation_dY,
-                                            t.Transform_Rotation_dZ,
-                                            t.Transform_Rotation_dW,
-                                            t.Transform_Scale_dX,
-                                            t.Transform_Scale_dY,
-                                            t.Transform_Scale_dZ
-                                         ),
-                  ', "pBound": ',        dbo.Format_Bound
-                                         (
-                                            t.Bound_dX,
-                                            t.Bound_dY,
-                                            t.Bound_dZ
-                                         ),
-                  ', "pProperties": ',   dbo.Format_Properties_T
-                                         (
-                                            t.Properties_bLockToGround,
-                                            t.Properties_bYouth,
-                                            t.Properties_bAdult,
-                                            t.Properties_bAvatar
-                                         ),
-
-                  ', "nChildren":  ',    cat.nCount + cap.nCount,
-                 ' }'               
-               ) AS [Object]
-          FROM #Results      AS x
-          JOIN dbo.RMTObject AS t on t.ObjectHead_Self_twObjectIx = x.ObjectHead_Self_twObjectIx
-         CROSS APPLY (SELECT COUNT (*) AS nCount FROM dbo.RMTObject WHERE ObjectHead_Parent_twObjectIx = t.ObjectHead_Self_twObjectIx AND ObjectHead_Parent_wClass = @SBO_CLASS_RMTOBJECT) AS cat
-         CROSS APPLY (SELECT COUNT (*) AS nCount FROM dbo.RMPObject WHERE ObjectHead_Parent_twObjectIx = t.ObjectHead_Self_twObjectIx AND ObjectHead_Parent_wClass = @SBO_CLASS_RMTOBJECT) AS cap
-         WHERE nResultSet = @nResultSet
+        SELECT dbo.Json_RMTObject (x.ObjectHead_Self_twObjectIx, IIF (@nResultSet = 0, @OBJECTHEAD_FLAG_SUBSCRIBE_FULL, @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL)) AS [Object]
+          FROM #Results AS x
+         WHERE x.nResultSet = @nResultSet
   END
 GO
 

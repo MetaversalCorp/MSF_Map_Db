@@ -25,7 +25,7 @@ CREATE PROCEDURE dbo.call_RMTMatrix_Cyl
 (
    @twRMTObjectIx                BIGINT,
    @dTheta                       FLOAT (53),
-   @dY                           FLOAT (53),
+   @dHeight                      FLOAT (53),
    @dRadius                      FLOAT (53)
 )
 AS
@@ -36,13 +36,13 @@ BEGIN
 
        DECLARE @nResult INT = 0
 
-            -- right handed (counter-clockwise rotation), Y up, negative Z forward
-            -- theta == 0 degrees aligns with the +z axis
+            -- right handed (counter-clockwise rotation), Z up
+            -- cylinder: the axis is +Z, theta == 0 degrees lies on +X, theta == 90 degrees lies on +Y
+            -- local:    +X along theta, +Y along the axis, +Z away from the axis
          
             -- this is a special case of the geographic coordiate system with latitude = 0
 
        DECLARE @dThe    FLOAT (53) = RADIANS (@dTheta),
-            -- @dY      FLOAT (53) =          @dY,
                @dRad    FLOAT (53) =          @dRadius,
                @dOI     FLOAT (53) = 1
 
@@ -56,21 +56,21 @@ BEGIN
            END
 
             -- MXform_Identity     (MXform);
-            -- MXform_Translate    (MXform, dRad * dCLat * dSThe, dRad * dSLat, dRad * dCLat * dCThe);
-            -- MXform_Rotate_Y     (MXform, dThe);                                                              -- +z axis aligns with theta
-            -- MXform_Rotate_X     (MXform, 90);                                                                -- +y axis aligns with latitude = 0
-            -- MXform_Rotate_Z     (MXform, 90 +/- 90);                                                         -- +y axis aligns with latitude = 0 (direction depends on dOI)
+            -- MXform_Translate    (MXform, dRad * dCThe, dRad * dSThe, dHeight);
+            -- MXform_Rotate_Z     (MXform, dThe);                                                              -- +x axis aligns with theta
+            -- MXform_Axes         (MXform);                                                                    -- local x, y, z (along theta, along the axis, outward) align with +y, +z, +x
+            -- MXform_Rotate_Y     (MXform, 90 -/+ 90);                                                         -- inside or outside (direction depends on dOI)
          
             -- Matrix multiplication progresses left to right
          
-            -- [ 1   0   0   0 ]     [ 1   0   0   X ]     [  dCThe   0   dSThe   0 ]     [ 1   0    0   0 ]     [ dOI   0     0   0 ]
-            -- [ 0   1   0   0 ]  X  [ 0   1   0   Y ]  X  [  0       1   0       0 ]  X  [ 0   0   -1   0 ]  X  [ 0     dOI   0   0 ]
-            -- [ 0   0   1   0 ]     [ 0   0   1   Z ]     [ -dSThe   0   dCThe   0 ]     [ 0   1    0   0 ]     [ 0     0     1   0 ]
-            -- [ 0   0   0   1 ]     [ 0   0   0   1 ]     [  0       0   0       1 ]     [ 0   0    0   1 ]     [ 0     0     0   1 ]
-
+            -- [ 1   0   0   X ]     [ dCThe  -dSThe   0   0 ]     [ 0   0   1   0 ]     [ dOI   0   0     0 ]
+            -- [ 0   1   0   Y ]  X  [ dSThe   dCThe   0   0 ]  X  [ 1   0   0   0 ]  X  [ 0     1   0     0 ]
+            -- [ 0   0   1   Z ]     [ 0       0       1   0 ]     [ 0   1   0   0 ]     [ 0     0   dOI   0 ]
+            -- [ 0   0   0   1 ]     [ 0       0       0   1 ]     [ 0   0   0   1 ]     [ 0     0   0     1 ]
+         
         INSERT dbo.RMTSubsurface
-               (  twRMTObjectIx, tnGeometry,            dA,      dB,  dC      )
-        VALUES ( @twRMTObjectIx, @RMTMATRIX_COORD_CYL, @dTheta, @dY, @dRadius )
+               (  twRMTObjectIx, tnGeometry,            dA,      dB,       dC      )
+        VALUES ( @twRMTObjectIx, @RMTMATRIX_COORD_CYL, @dTheta, @dHeight, @dRadius )
 
         INSERT dbo.RMTMatrix
                ( bnMatrix,
@@ -82,10 +82,10 @@ BEGIN
                )
         VALUES ( @twRMTObjectIx,
 
-                 @dOI *  @dCThe ,     @dOI * @dSThe ,      0 ,     @dRad * @dSThe ,
-                         0      ,            0      ,     -1 ,     @dY            ,
-                 @dOI * -@dSThe ,     @dOI * @dCThe ,      0 ,     @dRad * @dCThe ,
-                         0      ,            0      ,      0 ,     1             
+                 @dOI * -@dSThe ,     0 ,     @dOI * @dCThe ,     @dRad * @dCThe ,
+                 @dOI *  @dCThe ,     0 ,     @dOI * @dSThe ,     @dRad * @dSThe ,
+                         0      ,     1 ,            0      ,     @dHeight       ,
+                         0      ,     0 ,            0      ,     1             
                )
 
         INSERT dbo.RMTMatrix

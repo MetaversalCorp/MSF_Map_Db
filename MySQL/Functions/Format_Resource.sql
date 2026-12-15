@@ -18,6 +18,22 @@
 
 /* ************************************************************************************************************************** */
 
+DROP FUNCTION IF EXISTS Format_Attachment;
+
+DELIMITER $$
+
+CREATE FUNCTION Format_Attachment
+(
+   sReference               VARCHAR (128)
+)
+RETURNS VARCHAR (256)
+DETERMINISTIC
+BEGIN
+      RETURN CONCAT (', "sAttachment": "', sReference, '"');
+END$$
+  
+DELIMITER ;
+
 DROP FUNCTION IF EXISTS Format_Resource;
 
 DELIMITER $$
@@ -28,7 +44,7 @@ CREATE FUNCTION Format_Resource
    sName                    VARCHAR (48),
    sReference               VARCHAR (128)
 )
-RETURNS VARCHAR (256)
+RETURNS VARCHAR (512)
 DETERMINISTIC
 BEGIN
        DECLARE n        INT;
@@ -47,11 +63,12 @@ BEGIN
 
         RETURN CONCAT
                (
-                  '{ ', 
-                    '"qwResource": ',   CAST(qwResource AS CHAR), 
-                  ', "sName": "',       sName_, 
-                 '", "sReference": "',  sReference, 
-                 '" }'
+                  ', "Resource": ',
+                  '{ ',
+                     '"qwResource": ',  CAST(qwResource AS CHAR),
+                   ', "sName": "',      sName_,
+                  '", "sReference": "', sReference,
+                  '" }'
                );
 END$$
   

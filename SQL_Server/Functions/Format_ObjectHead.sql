@@ -33,14 +33,22 @@ CREATE FUNCTION dbo.Format_ObjectHead
 RETURNS NVARCHAR (256)
 AS
 BEGIN
-      RETURN '{ ' + 
-                '"wClass_Parent": ' + CAST (@Parent_wClass     AS NVARCHAR (16)) + ', ' +
-                '"twParentIx": '    + CAST (@Parent_twObjectIx AS NVARCHAR (16)) + ', ' +
-                '"wClass_Object": ' + CAST (@Self_wClass       AS NVARCHAR (16)) + ', ' +
-                '"twObjectIx": '    + CAST (@Self_twObjectIx   AS NVARCHAR (16)) + ', ' +
-                '"wFlags": '        + CAST (@wFlags            AS NVARCHAR (16)) + ', ' +
-                '"twEventIz": '     + CAST (@twEventIz         AS NVARCHAR (16)) +
-             ' }'
+      -- The object's first member, so unlike every other format it has no leading comma.
+      RETURN '"ObjectHead": ' +
+                '{ ' +
+                   '"Parent": ' +
+                   '{ ' +
+                      '"wClass": '     + CAST (@Parent_wClass     AS NVARCHAR (16)) +
+                    ', "twObjectIx": ' + CAST (@Parent_twObjectIx AS NVARCHAR (16)) +
+                   ' }' +
+                 ', "Self": ' +
+                   '{ ' +
+                      '"wClass": '     + CAST (@Self_wClass       AS NVARCHAR (16)) +
+                    ', "twObjectIx": ' + CAST (@Self_twObjectIx   AS NVARCHAR (16)) +
+                   ' }' +
+                 ', "twEventIz": '     + CAST (@twEventIz         AS NVARCHAR (16)) +
+                 ', "wFlags": '        + CAST (@wFlags            AS NVARCHAR (16)) +
+               ' }'
   END
 GO
 

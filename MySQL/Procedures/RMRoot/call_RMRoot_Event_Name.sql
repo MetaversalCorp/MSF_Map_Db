@@ -57,15 +57,7 @@ BEGIN
                                  SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                                  twEventIz,
 
-                                 CONCAT
-                                 (
-                                   '{ ',
-                                     '"pName": ',         Format_Name_R
-                                                          (
-                                                             Name_wsRMRootId
-                                                          ),
-                                  ' }'
-                                 ),
+                                 Format_Change (Format_Name (Name_wsRMRootId)),
 
                                  '{ }',
 

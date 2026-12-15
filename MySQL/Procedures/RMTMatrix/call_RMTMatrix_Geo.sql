@@ -33,19 +33,15 @@ CREATE PROCEDURE call_RMTMatrix_Geo
 BEGIN
        DECLARE RMTMATRIX_COORD_GEO                       INT DEFAULT 3;
 
-       DECLARE nResult INT DEFAULT 0;
+            -- right handed (counter-clockwise rotation), Z up
+            -- planet: +Z is the north pole, latitude 0 / longitude 0 lies on +X, latitude 0 / longitude 90 E lies on +Y
+            -- local:  +X east, +Y north, +Z up (away from the planet's center)
 
-            -- right handed (counter-clockwise rotation), Y up, negative Z forward
-            -- longitude == 0 degrees (the prime meridian) aligns with the +z axis
-
-       DECLARE dLatX   DOUBLE DEFAULT RADIANS (90.0 - dLatitude);
        DECLARE dLat    DOUBLE DEFAULT RADIANS (dLatitude);
        DECLARE dLon    DOUBLE DEFAULT RADIANS (dLongitude);
        DECLARE dRad    DOUBLE DEFAULT dRadius;
        DECLARE dOI     DOUBLE DEFAULT 1;
 
-       DECLARE dCLatX  DOUBLE DEFAULT COS (dLatX);
-       DECLARE dSLatX  DOUBLE DEFAULT SIN (dLatX);
        DECLARE dCLat   DOUBLE DEFAULT COS (dLat);
        DECLARE dSLat   DOUBLE DEFAULT SIN (dLat);
        DECLARE dCLon   DOUBLE DEFAULT COS (dLon);
@@ -58,17 +54,20 @@ BEGIN
         END IF ; 
 
             -- MXform_Identity     (MXform);
-            -- MXform_Translate    (MXform, dRad * dCLat * dSLon, dRad * dSLat, dRad * dCLat * dCLon);
-            -- MXform_Rotate_Y     (MXform, dLon);                                                              -- +z axis aligns with longitude
-            -- MXform_Rotate_X     (MXform, dLatX);                                                             -- +y axis aligns with latitude
-            -- MXform_Rotate_Z     (MXform, 90 +/- 90);                                                         -- +y axis aligns with latitude (direction depends on dOI)
+            -- MXform_Translate    (MXform, dRad * dCLat * dCLon, dRad * dCLat * dSLon, dRad * dSLat);
+            -- MXform_Rotate_Z     (MXform, dLon);                                                              -- +x axis aligns with longitude
+            -- MXform_Rotate_Y     (MXform, -dLat);                                                             -- +x axis aligns with latitude
+            -- MXform_Axes         (MXform);                                                                    -- local x, y, z (east, north, up) align with +y, +z, +x
+            -- MXform_Rotate_Y     (MXform, 90 -/+ 90);                                                         -- inside or outside (direction depends on dOI)
 
             -- Matrix multiplication progresses left to right
 
-            -- [ 1   0   0   0 ]     [ 1   0   0   X ]     [  dCLon   0   dSLon   0 ]     [ 1   0         0        0 ]     [ dOI   0     0   0 ]
-            -- [ 0   1   0   0 ]  X  [ 0   1   0   Y ]  X  [  0       1   0       0 ]  X  [ 0   dCLatX   -dSLatX   0 ]  X  [ 0     dOI   0   0 ]
-            -- [ 0   0   1   0 ]     [ 0   0   1   Z ]     [ -dSLon   0   dCLon   0 ]     [ 0   dSLatX    dCLatX   0 ]     [ 0     0     1   0 ]
-            -- [ 0   0   0   1 ]     [ 0   0   0   1 ]     [  0       0   0       1 ]     [ 0   0         0        1 ]     [ 0     0     0   1 ]
+            -- [ 1   0   0   X ]     [ dCLon  -dSLon   0   0 ]     [  dCLat   0   -dSLat   0 ]     [ 0   0   1   0 ]     [ dOI   0   0     0 ]
+            -- [ 0   1   0   Y ]  X  [ dSLon   dCLon   0   0 ]  X  [  0       1    0       0 ]  X  [ 1   0   0   0 ]  X  [ 0     1   0     0 ]
+            -- [ 0   0   1   Z ]     [ 0       0       1   0 ]     [  dSLat   0    dCLat   0 ]     [ 0   1   0   0 ]     [ 0     0   dOI   0 ]
+            -- [ 0   0   0   1 ]     [ 0       0       0   1 ]     [  0       0    0       1 ]     [ 0   0   0   1 ]     [ 0     0   0     1 ]
+
+           SET nResult = 0;
 
         INSERT INTO RMTSubsurface
                ( twRMTObjectIx, tnGeometry,          dA,        dB,         dC      )
@@ -84,10 +83,10 @@ BEGIN
                )
         VALUES ( twRMTObjectIx,
 
-                 dOI *  dCLon ,     dOI * dSLon * dSLatX ,      dSLon * dCLatX ,     dRad * dCLat * dSLon ,
-                        0     ,     dOI * dCLatX         ,     -dSLatX         ,     dRad * dSLat         ,
-                 dOI * -dSLon ,     dOI * dCLon * dSLatX ,      dCLon * dCLatX ,     dRad * dCLat * dCLon ,
-                        0     ,           0              ,      0              ,     1
+                 dOI * -dSLon ,     -dSLat * dCLon ,     dOI * dCLat * dCLon ,     dRad * dCLat * dCLon ,
+                 dOI *  dCLon ,     -dSLat * dSLon ,     dOI * dCLat * dSLon ,     dRad * dCLat * dSLon ,
+                        0     ,      dCLat         ,     dOI * dSLat         ,     dRad * dSLat         ,
+                        0     ,       0            ,            0            ,     1
                );
 
         INSERT INTO RMTMatrix

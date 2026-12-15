@@ -30,33 +30,8 @@ BEGIN
        DECLARE OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL          INT DEFAULT 0x10;
        DECLARE OBJECTHEAD_FLAG_SUBSCRIBE_FULL             INT DEFAULT 0x20;
 
-        SELECT CONCAT
-               (
-                 '{ ',
-                    '"pObjectHead": ',   Format_ObjectHead
-                                         (
-                                            r.ObjectHead_Parent_wClass,
-                                            r.ObjectHead_Parent_twObjectIx,
-                                            r.ObjectHead_Self_wClass,
-                                            r.ObjectHead_Self_twObjectIx,
-                                            IF (nResultSet = 0, OBJECTHEAD_FLAG_SUBSCRIBE_FULL, OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL),
-                                            r.ObjectHead_twEventIz
-                                         ),
- 
-                  ', "twRMRootIx": ',    r.ObjectHead_Self_twObjectIx,      -- is this necessary
- 
-                  ', "pName": ',         Format_Name_R
-                                         (
-                                            r.Name_wsRMRootId
-                                         ),
-                  ', "pOwner": ',        Format_Owner
-                                         (
-                                            r.Owner_twRPersonaIx
-                                         ),
-                 ' }'               
-               ) AS `Object`
-          FROM Results  AS x
-          JOIN RMRoot   AS r on r.ObjectHead_Self_twObjectIx = x.ObjectHead_Self_twObjectIx
+        SELECT Json_RMRoot (x.ObjectHead_Self_twObjectIx, IF (nResultSet = 0, OBJECTHEAD_FLAG_SUBSCRIBE_FULL, OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL)) AS `Object`
+          FROM Results AS x
          WHERE x.nResultSet = nResultSet;
 END$$
   

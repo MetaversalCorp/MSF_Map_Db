@@ -23,6 +23,7 @@ GO
 
 CREATE FUNCTION dbo.Format_Properties_C
 (
+   @bType                    TINYINT,
    @fMass                    FLOAT (24),
    @fGravity                 FLOAT (24),
    @fColor                   FLOAT (24),
@@ -32,13 +33,21 @@ CREATE FUNCTION dbo.Format_Properties_C
 RETURNS NVARCHAR (256)
 AS
 BEGIN
-      RETURN '{ ' + 
-                '"fMass": '         + dbo.Format_Float (@fMass)         + ', ' +
-                '"fGravity": '      + dbo.Format_Float (@fGravity)      + ', ' +
-                '"fColor": '        + dbo.Format_Float (@fColor)        + ', ' +
-                '"fBrightness": '   + dbo.Format_Float (@fBrightness)   + ', ' +
-                '"fReflectivity": ' + dbo.Format_Float (@fReflectivity) +
-             ' }'
+      DECLARE @MVO_RMCOBJECT_TYPE_STAR                   INT = 10
+
+      -- A star's fColor holds its temperature in kelvin; everything else holds 0xRRGGBB.
+      DECLARE @nColor       INT          = CAST (ROUND (@fColor, 0) AS INT)
+      DECLARE @sTemperature VARCHAR (12) =                     CONVERT (VARCHAR (12),       @nColor)
+      DECLARE @sColor       VARCHAR (8)  = CONCAT ('"', RIGHT (CONVERT (VARCHAR ( 8), CAST (@nColor AS BINARY (4)), 2), 6), '"')
+
+      RETURN                       ', "fMass": '         + dbo.Format_Float (@fMass)              +
+                                   ', "fGravity": '      + dbo.Format_Float (@fGravity)           +
+         CASE WHEN @bType = @MVO_RMCOBJECT_TYPE_STAR
+              THEN                 ', "fTemperature": '  +                   @sTemperature
+              ELSE                 ', "rgbColor": '      +                   @sColor
+          END                                                                                     +
+         IIF (@fBrightness   >= 0, ', "fBrightness": '   + dbo.Format_Float (@fBrightness),   '') +
+         IIF (@fReflectivity >= 0, ', "fReflectivity": ' + dbo.Format_Float (@fReflectivity), '')
   END
 GO
 

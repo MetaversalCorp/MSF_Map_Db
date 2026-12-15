@@ -45,7 +45,7 @@ CALL call_RMRoot_Event_Name(1, 'New Universe Name');
 | Child_wClass | 0 |
 | Child_twObjectIx | 0 |
 | wFlags | 0x10 (PARTIAL) |
-| sJSON_Object | `{ "pName": { "wsRMRootId": "New Universe Name" } }` |
+| sJSON_Object | `{ "wsName": "New Universe Name" }` |
 
 ---
 
@@ -88,7 +88,7 @@ CALL call_RMRoot_Event_Owner(1, 2);
 | Child_wClass | 0 |
 | Child_twObjectIx | 0 |
 | wFlags | 0x10 (PARTIAL) |
-| sJSON_Object | `{ "pOwner": { "twRPersonaIx": 2 } }` |
+| sJSON_Object | `{ "twRPersonaIx": 2 }` |
 
 ---
 
@@ -120,8 +120,8 @@ DECLARE @twRMCObjectIx BIGINT
 
 EXEC dbo.call_RMRoot_Event_RMCObject_Open
     @twRMRootIx = 1,
-    @Name_wsRMCObjectId = 'Sol',
-    @Type_bType = 2,
+    @Name_wsRMCObjectId = 'Solar System',
+    @Type_bType = 9,           -- Star System
     @Type_bSubtype = 0,
     @Type_bFiction = 0,
     @Owner_twRPersonaIx = 1,
@@ -135,7 +135,7 @@ EXEC dbo.call_RMRoot_Event_RMCObject_Open
 SET @twRMCObjectIx = 0;
 
 CALL call_RMRoot_Event_RMCObject_Open(
-    1, 'Sol', 2, 0, 0, 1,
+    1, 'Solar System', 9, 0, 0, 1,
     -- ... additional parameters ...
     @twRMCObjectIx
 );
@@ -153,7 +153,7 @@ CALL call_RMRoot_Event_RMCObject_Open(
 | Child_wClass | 71 (RMCObject) |
 | Child_twObjectIx | (new object index) |
 | wFlags | 0x01 (OPEN) |
-| sJSON_Child | Complete object data as JSON |
+| sJSON_Child | The new child's [object JSON](../Core-Concepts#object-json) |
 
 ---
 
@@ -207,7 +207,7 @@ Generates an event when a terrestrial object is created directly under the root.
 |-----------|------|-------------|
 | `@twRMRootIx` | BIGINT | Parent root index |
 | `@Name_wsRMTObjectId` | NVARCHAR(48) | Child object name |
-| `@Type_bType` | TINYINT | Terrestrial type (0-10) |
+| `@Type_bType` | TINYINT | Terrestrial type (0-11) |
 | `@Type_bSubtype` | TINYINT | Subtype |
 | `@Type_bFiction` | TINYINT | 0=real, 1=fictional |
 | `@Owner_twRPersonaIx` | BIGINT | Owner persona index |
@@ -234,7 +234,7 @@ DECLARE @twRMTObjectIx BIGINT
 EXEC dbo.call_RMRoot_Event_RMTObject_Open
     @twRMRootIx = 1,
     @Name_wsRMTObjectId = 'Test Region',
-    @Type_bType = 8,
+    @Type_bType = 8,           -- City
     @Type_bSubtype = 0,
     @Type_bFiction = 0,
     @Owner_twRPersonaIx = 1,
@@ -264,7 +264,7 @@ CALL call_RMRoot_Event_RMTObject_Open(
 | Self_wClass | 70 (RMRoot) |
 | Child_wClass | 72 (RMTObject) |
 | wFlags | 0x01 (OPEN) |
-| sJSON_Child | Complete object data as JSON |
+| sJSON_Child | The new child's [object JSON](../Core-Concepts#object-json) |
 
 ---
 
@@ -342,7 +342,7 @@ DECLARE @twRMPObjectIx BIGINT
 EXEC dbo.call_RMRoot_Event_RMPObject_Open
     @twRMRootIx = 1,
     @Name_wsRMPObjectId = 'Test Object',
-    @Type_bType = 0,
+    @Type_bType = 2,           -- Other
     @Type_bSubtype = 0,
     @Type_bFiction = 0,
     @Type_bMovable = 0,
@@ -358,7 +358,7 @@ EXEC dbo.call_RMRoot_Event_RMPObject_Open
 SET @twRMPObjectIx = 0;
 
 CALL call_RMRoot_Event_RMPObject_Open(
-    1, 'Test Object', 0, 0, 0, 0, 1,
+    1, 'Test Object', 2, 0, 0, 0, 1,
     -- ... additional parameters ...
     @twRMPObjectIx,
     0
@@ -375,7 +375,7 @@ CALL call_RMRoot_Event_RMPObject_Open(
 | Self_wClass | 70 (RMRoot) |
 | Child_wClass | 73 (RMPObject) |
 | wFlags | 0x01 (OPEN) |
-| sJSON_Child | Complete object data as JSON |
+| sJSON_Child | The new child's [object JSON](../Core-Concepts#object-json) |
 
 ---
 

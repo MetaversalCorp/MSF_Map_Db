@@ -30,7 +30,7 @@ CREATE PROCEDURE get_RMCObject_Update
    OUT   nResult                       BIGINT
 )
 BEGIN
-       DECLARE MVO_RMCOBJECT_TYPE_SURFACE                 INT DEFAULT 17;
+       DECLARE MVO_RMCOBJECT_TYPE_SURFACE                 INT DEFAULT 20;
 
        DECLARE bCommit INT DEFAULT 0;
        DECLARE nError  INT DEFAULT 0;

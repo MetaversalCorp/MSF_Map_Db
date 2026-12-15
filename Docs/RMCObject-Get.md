@@ -1,26 +1,23 @@
 # RMCObject Get Procedures
 
-Get procedures retrieve RMCObject data without modification.
+Get procedures read a celestial object and its children without changing anything. Each result set has one `Object` column holding one [object JSON](../Core-Concepts#object-json) string per row.
 
 ## get_RMCObject_Update
 
-Retrieves a celestial object with all child types for synchronization.
+Reads a celestial object and its children, for a session.
 
 ### Parameters
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `@sIPAddress` | NVARCHAR(16) | Client IP address |
-| `@twRPersonaIx` | BIGINT | Session persona index |
-| `@twRMCObjectIx` | BIGINT | Celestial object index |
+| `@twRPersonaIx` | BIGINT | Session persona |
+| `@twRMCObjectIx` | BIGINT | The celestial object |
 
 ### Returns
 
-Three result sets, each containing a single `[Object]` column with a JSON string per row:
-
-1. **Result Set 0**: The celestial object — JSON keys: `pObjectHead`, `twRMCObjectIx`, `pName`, `pType`, `pOwner`, `pResource`, `pTransform`, `pOrbit_Spin`, `pBound`, `pProperties`, `nChildren`
-2. **Result Set 1**: RMCObject children (celestial) — same JSON structure as Result Set 0
-3. **Result Set 2**: RMTObject children (terrestrial) — JSON keys: `pObjectHead`, `twRMTObjectIx`, `pName`, `pType`, `pOwner`, `pResource`, `pTransform`, `pBound`, `pProperties`, `nChildren`
+1. **Result set 0**: the object (`ObjectHead.wFlags` = `0x20`)
+2. **Result set 1**: its children (`ObjectHead.wFlags` = `0x10`): terrestrial objects if it is a surface (type 20), celestial objects otherwise
 
 ### Tabs {.tabset}
 
@@ -36,7 +33,7 @@ EXEC dbo.get_RMCObject_Update
 #### MySQL
 
 ```sql
-CALL get_RMCObject_Update('127.0.0.1', 1, 1, @nResult);
+CALL get_RMCObject_Update ('127.0.0.1', 1, 1, @nResult);
 ```
 
 ###
@@ -45,7 +42,7 @@ CALL get_RMCObject_Update('127.0.0.1', 1, 1, @nResult);
 
 - `@twRPersonaIx` must be >= 0
 - `@twRMCObjectIx` must be > 0
-- Object must exist
+- The object must exist
 
 ### Error Codes
 
@@ -54,6 +51,37 @@ CALL get_RMCObject_Update('127.0.0.1', 1, 1, @nResult);
 | 1 | Session is invalid |
 | 2 | CObject is invalid |
 | 3 | CObject does not exist |
+
+## get_RMCObject
+
+The same read without a session.
+
+### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `@sIPAddress` | NVARCHAR(16) | Client IP address |
+| `@twRMCObjectIx` | BIGINT | The celestial object |
+
+### Returns
+
+The same two result sets as `get_RMCObject_Update`.
+
+### Tabs {.tabset}
+
+#### SQL Server
+
+```sql
+EXEC dbo.get_RMCObject @sIPAddress = '127.0.0.1', @twRMCObjectIx = 1
+```
+
+#### MySQL
+
+```sql
+CALL get_RMCObject ('127.0.0.1', 1, @nResult);
+```
+
+###
 
 ---
 

@@ -66,18 +66,7 @@ BEGIN
                              @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                              @twEventIz,
 
-                             CONCAT
-                             (
-                               '{ ',
-                                 '"pProperties": ',   dbo.Format_Properties_T
-                                                      (
-                                                         @Properties_bLockToGround,
-                                                         @Properties_bYouth,
-                                                         @Properties_bAdult,
-                                                         @Properties_bAvatar
-                                                      ),
-                              ' }'
-                             ),
+                             dbo.Format_Change (dbo.Format_Properties_T (@Properties_bLockToGround, @Properties_bYouth, @Properties_bAdult, @Properties_bAvatar)),
 
                              '{ }',
 

@@ -75,13 +75,13 @@ BEGIN
          BEGIN
                 -- EXEC dbo.call_RMTObject_Validate_Transform @ObjectHead_Parent_wClass, @ObjectHead_Parent_twObjectIx, @twRMTObjectIx, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ, @nError OUTPUT
 
-                     IF @bCoord = 3 -- @RMTMATRIX_COORD_NUL
+                     IF @bCoord = @RMTMATRIX_COORD_NUL
                         EXEC dbo.call_RMTObject_Validate_Coord_Nul @ObjectHead_Parent_wClass, @ObjectHead_Parent_twObjectIx, @twRMTObjectIx, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ, @nError OUTPUT
-                ELSE IF @bCoord = 2 -- @RMTMATRIX_COORD_CAR
+                ELSE IF @bCoord = @RMTMATRIX_COORD_CAR
                         EXEC dbo.call_RMTObject_Validate_Coord_Car @ObjectHead_Parent_wClass, @ObjectHead_Parent_twObjectIx, @twRMTObjectIx, @dA, @dB, @dC, @nError OUTPUT
-                ELSE IF @bCoord = 1 -- @RMTMATRIX_COORD_CYL
+                ELSE IF @bCoord = @RMTMATRIX_COORD_CYL
                         EXEC dbo.call_RMTObject_Validate_Coord_Cyl @ObjectHead_Parent_wClass, @ObjectHead_Parent_twObjectIx, @twRMTObjectIx, @dA, @dB, @dC, @nError OUTPUT
-                ELSE IF @bCoord = 0 -- @RMTMATRIX_COORD_GEO
+                ELSE IF @bCoord = @RMTMATRIX_COORD_GEO
                         EXEC dbo.call_RMTObject_Validate_Coord_Geo @ObjectHead_Parent_wClass, @ObjectHead_Parent_twObjectIx, @twRMTObjectIx, @dA, @dB, @dC, @nError OUTPUT
                    ELSE EXEC dbo.call_Error 99, 'bCoord is invalid', @nError OUTPUT
            END
@@ -104,13 +104,13 @@ BEGIN
 
                           -- assume these succeeded for now
 
-                              IF @bCoord = 3 -- @RMTMATRIX_COORD_NUL
+                              IF @bCoord = @RMTMATRIX_COORD_NUL
                                  EXEC dbo.call_RMTMatrix_Nul @ObjectHead_Parent_wClass, @ObjectHead_Parent_twObjectIx, @twRMTObjectIx, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ
-                         ELSE IF @bCoord = 2 -- @RMTMATRIX_COORD_CAR
+                         ELSE IF @bCoord = @RMTMATRIX_COORD_CAR
                                  EXEC dbo.call_RMTMatrix_Car                                                           @twRMTObjectIx, @dA, @dB, @dC
-                         ELSE IF @bCoord = 1 -- @RMTMATRIX_COORD_CYL
+                         ELSE IF @bCoord = @RMTMATRIX_COORD_CYL
                                  EXEC dbo.call_RMTMatrix_Cyl                                                           @twRMTObjectIx, @dA, @dB, @dC
-                         ELSE IF @bCoord = 0 -- @RMTMATRIX_COORD_GEO
+                         ELSE IF @bCoord = @RMTMATRIX_COORD_GEO
                                  EXEC dbo.call_RMTMatrix_Geo                                                           @twRMTObjectIx, @dA, @dB, @dC
 
                             EXEC dbo.call_RMTMatrix_Relative @ObjectHead_Parent_wClass, @ObjectHead_Parent_twObjectIx, @twRMTObjectIx

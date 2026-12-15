@@ -55,6 +55,7 @@ BEGIN
 
        DECLARE SBO_CLASS_RMPOBJECT                        INT DEFAULT 73;
        DECLARE SUBSCRIBE_REFRESH_EVENT_EX_FLAG_OPEN       INT DEFAULT 0x01;
+       DECLARE OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL          INT DEFAULT 0x10;
 
        DECLARE twEventIz BIGINT;
 
@@ -87,51 +88,7 @@ BEGIN
 
                                  '{ }',
 
-                                 CONCAT
-                                 (
-                                   '{ ',
-                                     '"pName": ',         Format_Name_P
-                                                          (
-                                                             Name_wsRMPObjectId
-                                                          ),
-                                   ', "pType": ',         Format_Type_P
-                                                          (
-                                                             Type_bType,
-                                                             Type_bSubtype,
-                                                             Type_bFiction,
-                                                             Type_bMovable
-                                                          ),
-                                   ', "pOwner": ',        Format_Owner
-                                                          (
-                                                             Owner_twRPersonaIx
-                                                          ),
-                                   ', "pResource": ',     Format_Resource
-                                                          (
-                                                             Resource_qwResource,
-                                                             Resource_sName,
-                                                             Resource_sReference
-                                                          ),
-                                   ', "pTransform": ',    Format_Transform
-                                                          (
-                                                             Transform_Position_dX,
-                                                             Transform_Position_dY,
-                                                             Transform_Position_dZ,
-                                                             Transform_Rotation_dX,
-                                                             Transform_Rotation_dY,
-                                                             Transform_Rotation_dZ,
-                                                             Transform_Rotation_dW,
-                                                             Transform_Scale_dX,
-                                                             Transform_Scale_dY,
-                                                             Transform_Scale_dZ
-                                                          ),
-                                   ', "pBound": ',        Format_Bound
-                                                          (
-                                                             Bound_dX,
-                                                             Bound_dY,
-                                                             Bound_dZ
-                                                          ),
-                                  ' }'
-                                 ),
+                                 Json_RMPObject (twRMPObjectIx_Open, OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL),
 
                                  '{ }';
 

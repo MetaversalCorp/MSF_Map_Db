@@ -88,7 +88,7 @@ Creates a new celestial object as a child of the root.
 | `@twRPersonaIx` | BIGINT | Session persona index |
 | `@twRMRootIx` | BIGINT | Parent root index |
 | `@Name_wsRMCObjectId` | NVARCHAR(48) | Object name |
-| `@Type_bType` | TINYINT | Celestial type (0-8) |
+| `@Type_bType` | TINYINT | Celestial type (0-20) |
 | `@Type_bSubtype` | TINYINT | Subtype |
 | `@Type_bFiction` | TINYINT | Fiction flag (0=real, 1=fictional) |
 | `@Owner_twRPersonaIx` | BIGINT | Owner persona index |
@@ -98,21 +98,21 @@ Creates a new celestial object as a child of the root.
 | `@Transform_Position_dX/Y/Z` | FLOAT(53) | Position coordinates |
 | `@Transform_Rotation_dX/Y/Z/W` | FLOAT(53) | Rotation quaternion |
 | `@Transform_Scale_dX/Y/Z` | FLOAT(53) | Scale factors |
-| `@Orbit_Spin_tmPeriod` | BIGINT | Orbit/spin period (ms) |
-| `@Orbit_Spin_tmStart` | BIGINT | Orbit/spin start time |
-| `@Orbit_Spin_dA` | FLOAT(53) | Orbit semi-major axis |
-| `@Orbit_Spin_dB` | FLOAT(53) | Orbit semi-minor axis |
+| `@Orbit_Spin_dtxPeriod` | BIGINT | Orbit/spin period in ticks (1/64 s); negative is retrograde |
+| `@Orbit_Spin_dtxOrigin` | BIGINT | Orbit/spin phase offset in ticks (1/64 s) |
+| `@Orbit_Spin_dA` | FLOAT(53) | Orbit semi-major axis in metres |
+| `@Orbit_Spin_dB` | FLOAT(53) | Orbit semi-minor axis in metres |
 | `@Bound_dX/Y/Z` | FLOAT(53) | Bounding box dimensions |
 | `@Properties_fMass` | FLOAT(24) | Mass |
 | `@Properties_fGravity` | FLOAT(24) | Gravity |
-| `@Properties_fColor` | FLOAT(24) | Color temperature |
+| `@Properties_fColor` | FLOAT(24) | Colour as 0xRRGGBB; a star's temperature in kelvin |
 | `@Properties_fBrightness` | FLOAT(24) | Brightness |
 | `@Properties_fReflectivity` | FLOAT(24) | Reflectivity |
 | `@twRMCObjectIx` | BIGINT | Created object index (returned via SELECT result set) |
 
 #### Returns
 
-Returns a single result set with column `twRMCObjectIx` (BIGINT) — the index of the newly created object.
+Returns a single result set with column `twRMCObjectIx` (BIGINT) - the index of the newly created object.
 
 #### Tabs {.tabset}
 
@@ -124,8 +124,8 @@ EXEC dbo.set_RMRoot_RMCObject_Open
     @twRPersonaIx = 1,
     @twRMRootIx = 1,
     @Name_wsRMCObjectId = 'Sol',
-    @Type_bType = 2,           -- Star
-    @Type_bSubtype = 0,        -- G-type main sequence
+    @Type_bType = 10,          -- Star
+    @Type_bSubtype = 0,
     @Type_bFiction = 0,        -- Real
     @Owner_twRPersonaIx = 1,
     @Resource_qwResource = 0,
@@ -141,16 +141,16 @@ EXEC dbo.set_RMRoot_RMCObject_Open
     @Transform_Scale_dX = 1,
     @Transform_Scale_dY = 1,
     @Transform_Scale_dZ = 1,
-    @Orbit_Spin_tmPeriod = 2160000000,  -- 25 days in ms
-    @Orbit_Spin_tmStart = 0,
+    @Orbit_Spin_dtxPeriod = 0,
+    @Orbit_Spin_dtxOrigin = 0,
     @Orbit_Spin_dA = 0,
     @Orbit_Spin_dB = 0,
-    @Bound_dX = 696340,        -- Solar radius in km
-    @Bound_dY = 696340,
-    @Bound_dZ = 696340,
-    @Properties_fMass = 1.0,
+    @Bound_dX = 696340000,     -- Solar radius in metres
+    @Bound_dY = 696340000,
+    @Bound_dZ = 696340000,
+    @Properties_fMass = 1.989e30,
     @Properties_fGravity = 274,
-    @Properties_fColor = 5778,  -- Kelvin
+    @Properties_fColor = 5900,  -- Kelvin
     @Properties_fBrightness = 1.0,
     @Properties_fReflectivity = 0
 -- Returns result set: twRMCObjectIx
@@ -165,15 +165,15 @@ CALL set_RMRoot_RMCObject_Open(
     '127.0.0.1',
     1, 1,                      -- Persona, Root
     'Sol',                     -- Name
-    2, 0, 0,                   -- Type, Subtype, Fiction
+    10, 0, 0,                  -- Type, Subtype, Fiction
     1,                         -- Owner
     0, 'star_yellow', 'models/stars/g-type.glb',  -- Resource
     0, 0, 0,                   -- Position
     0, 0, 0, 1,                -- Rotation
     1, 1, 1,                   -- Scale
-    2160000000, 0, 0, 0,       -- Orbit/Spin
-    696340, 696340, 696340,    -- Bound
-    1.0, 274, 5778, 1.0, 0,    -- Properties
+    0, 0, 0, 0,                -- Orbit/Spin
+    696340000, 696340000, 696340000,  -- Bound
+    1.989e30, 274, 5900, 1.0, 0,      -- Properties
     @twRMCObjectIx
 );
 
@@ -196,7 +196,7 @@ Creates a new terrestrial object as a child of the root.
 | `@twRPersonaIx` | BIGINT | Session persona index |
 | `@twRMRootIx` | BIGINT | Parent root index |
 | `@Name_wsRMTObjectId` | NVARCHAR(48) | Object name |
-| `@Type_bType` | TINYINT | Terrestrial type (0-10) |
+| `@Type_bType` | TINYINT | Terrestrial type (0-11) |
 | `@Type_bSubtype` | TINYINT | Subtype |
 | `@Type_bFiction` | TINYINT | 0=real, 1=fictional |
 | `@Owner_twRPersonaIx` | BIGINT | Owner persona index |
@@ -204,7 +204,7 @@ Creates a new terrestrial object as a child of the root.
 | `@Transform_*` | Various | Position, rotation, scale |
 | `@Bound_*` | Various | Bounding box |
 | `@Properties_*` | Various | Terrain properties |
-| `@bCoord` | TINYINT | Coordinate system (0=Geo, 1=Cyl, 2=Car, 3=Nul) |
+| `@bCoord` | TINYINT | Coordinate system (0=Nul, 1=Car, 2=Cyl, 3=Geo) |
 | `@dA` | FLOAT(53) | Coordinate A value |
 | `@dB` | FLOAT(53) | Coordinate B value |
 | `@dC` | FLOAT(53) | Coordinate C value |
@@ -212,7 +212,7 @@ Creates a new terrestrial object as a child of the root.
 
 #### Returns
 
-Returns a single result set with column `twRMTObjectIx` (BIGINT) — the index of the newly created object.
+Returns a single result set with column `twRMTObjectIx` (BIGINT) - the index of the newly created object.
 
 #### Tabs {.tabset}
 
@@ -224,12 +224,12 @@ EXEC dbo.set_RMRoot_RMTObject_Open
     @twRPersonaIx = 1,
     @twRMRootIx = 1,
     @Name_wsRMTObjectId = 'Test Region',
-    @Type_bType = 8,           -- Parcel
+    @Type_bType = 8,           -- City
     @Type_bSubtype = 0,
     @Type_bFiction = 0,
     @Owner_twRPersonaIx = 1,
     -- ... additional parameters ...
-    @bCoord = 0,               -- Geo
+    @bCoord = 0,               -- Nul
     @dA = 0, @dB = 0, @dC = 0
 -- Returns result set: twRMTObjectIx
 ```
@@ -278,7 +278,7 @@ Creates a new physical object as a child of the root.
 
 #### Returns
 
-Returns a single result set with column `twRMPObjectIx` (BIGINT) — the index of the newly created object.
+Returns a single result set with column `twRMPObjectIx` (BIGINT) - the index of the newly created object.
 
 #### Tabs {.tabset}
 
@@ -290,7 +290,7 @@ EXEC dbo.set_RMRoot_RMPObject_Open
     @twRPersonaIx = 1,
     @twRMRootIx = 1,
     @Name_wsRMPObjectId = 'Test Object',
-    @Type_bType = 0,
+    @Type_bType = 2,           -- Other
     @Type_bSubtype = 0,
     @Type_bFiction = 0,
     @Type_bMovable = 0,
@@ -308,7 +308,7 @@ CALL set_RMRoot_RMPObject_Open(
     '127.0.0.1',
     1, 1,
     'Test Object',
-    0, 0,
+    2, 0,
     1,
     -- ... additional parameters ...
     @twRMPObjectIx

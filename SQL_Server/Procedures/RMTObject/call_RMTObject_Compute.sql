@@ -96,9 +96,9 @@ BEGIN
                 ( dLatitude, dLongitude, dX, dY, dZ )
          SELECT dLatitude, 
                 dLongitude,
+                @dRad * COS (RADIANS (dLatitude)) * COS (RADIANS (dLongitude)),
                 @dRad * COS (RADIANS (dLatitude)) * SIN (RADIANS (dLongitude)),
-                @dRad * SIN (RADIANS (dLatitude)),
-                @dRad * COS (RADIANS (dLatitude)) * COS (RADIANS (dLongitude))
+                @dRad * SIN (RADIANS (dLatitude))
            FROM #Node
 
              -- Choose an origin based on the middle of the latitude and longitude (will need to be corrected in a second round)
@@ -158,34 +158,33 @@ BEGIN
                   SELECT @dX_Min = MIN (dX_), 
                          @dX_Max = MAX (dX_),
                          @dY_Min = MIN (dY_), 
-                         @dY_Max = MAX (dY_),   -- should be 0
+                         @dY_Max = MAX (dY_),
                          @dZ_Min = MIN (dZ_), 
-                         @dZ_Max = MAX (dZ_)
+                         @dZ_Max = MAX (dZ_)    -- should be 0
                     FROM @Node
                   
                   SELECT @dX_Mid = (@dX_Min + @dX_Max) / 2,
-                      -- @dY_Mid = (@dY_Min + @dX_Max) / 2,
-                         @dZ_Mid = (@dZ_Min + @dZ_Max) / 2
+                         @dY_Mid = (@dY_Min + @dY_Max) / 2
 
--- SELECT 1, @bIter, @dX_Mid AS dX_Mid, @dZ_Mid AS dZ_Mid
+-- SELECT 1, @bIter, @dX_Mid AS dX_Mid, @dY_Mid AS dY_Mid
                   
-                      IF @dY_Min < 0 - @dRad
+                      IF @dZ_Min < 0 - @dRad
                    BEGIN
-                           SELECT @dY_Min = @dY_Min
+                           SELECT @dZ_Min = @dZ_Min
                      END
 
                       -- Check to see if the origin is close to the middle of the bounding box
 
-                      IF ABS (@dX_Mid) > 0.000001  OR ABS (@dZ_Mid) > 0.000001
+                      IF ABS (@dX_Mid) > 0.000001  OR ABS (@dY_Mid) > 0.000001
                    BEGIN
                           -- Convert the midpoint back to a surface relative coordinate
 
                            SELECT @dX_Mid *= 0.97,
-                                  @dZ_Mid *= 0.97
+                                  @dY_Mid *= 0.97
 
-                           SELECT @dY_Mid = 0
+                           SELECT @dZ_Mid = 0
 
--- SELECT 2, @dX_Mid AS dX_Mid, @dZ_Mid AS dZ_Mid, @dY_Mid AS dY_Mid
+-- SELECT 2, @dX_Mid AS dX_Mid, @dY_Mid AS dY_Mid, @dZ_Mid AS dZ_Mid
                   
                            SELECT @dX = (m.d00 * @dX_Mid) + (m.d01 * @dY_Mid) + (m.d02 * @dZ_Mid) + (m.d03 * 1),
                                   @dY = (m.d10 * @dX_Mid) + (m.d11 * @dY_Mid) + (m.d12 * @dZ_Mid) + (m.d13 * 1),
@@ -193,16 +192,16 @@ BEGIN
                              FROM dbo.RMTMatrix AS m
                             WHERE m.bnMatrix = @twRMTObjectIx
 
--- SELECT 3, @dX AS dX, @dZ AS dZ, @dY AS dY
+-- SELECT 3, @dX AS dX, @dY AS dY, @dZ AS dZ
 
-                           SELECT @dY = SQRT ((@dRad * @dRad) - (@dX * @dX) - (@dZ * @dZ)) * (CASE WHEN @dY < 0 THEN -1 ELSE 1 END)
+                           SELECT @dZ = SQRT ((@dRad * @dRad) - (@dX * @dX) - (@dY * @dY)) * (CASE WHEN @dZ < 0 THEN -1 ELSE 1 END)
                   
--- SELECT 4, @dX AS dX, @dZ AS dZ, @dY AS dY
+-- SELECT 4, @dX AS dX, @dY AS dY, @dZ AS dZ
 
                                -- Convert the midpoint back to latitude and longitude
 
-                           SELECT @dLat_Mid = DEGREES (ASIN (@dY / @dRad)),
-                                  @dLon_Mid = DEGREES (ATN2 (@dX, @dZ))
+                           SELECT @dLat_Mid = DEGREES (ASIN (@dZ / @dRad)),
+                                  @dLon_Mid = DEGREES (ATN2 (@dY, @dX))
 
 -- SELECT 5, @dLat_Mid AS dLat_Mid, @dLon_Mid AS dLon_Mid
 
@@ -214,18 +213,18 @@ BEGIN
              -- Calculate the bounding box dimensions
 
          SELECT @dX = (@dX_Max - @dX_Min) / 2,
-                @dZ = (@dZ_Max - @dZ_Min) / 2
+                @dY = (@dY_Max - @dY_Min) / 2
 
          SELECT @dX_Bound = @dX * (@dRad + @dHeight) / @dRad,
-                @dZ_Bound = @dZ * (@dRad + @dHeight) / @dRad
+                @dY_Bound = @dY * (@dRad + @dHeight) / @dRad
 
-         SELECT @dY = IIF (@dX > @dZ, @dX, @dZ)
+         SELECT @dZ = IIF (@dX > @dY, @dX, @dY)
 
-         SELECT @dY = @dY * (@dRad - @dDepth) / @dRad
+         SELECT @dZ = @dZ * (@dRad - @dDepth) / @dRad
 
-         SELECT @dY = SQRT (((@dRad - @dDepth) * (@dRad - @dDepth)) - (@dY * @dY))
+         SELECT @dZ = SQRT (((@dRad - @dDepth) * (@dRad - @dDepth)) - (@dZ * @dZ))
 
-         SELECT @dY_Bound = @dRad + @dHeight - @dY
+         SELECT @dZ_Bound = @dRad + @dHeight - @dZ
 
 --  SELECT 6, @dX AS dX, @dY AS dY, @dZ AS dZ, @dX_Bound AS dX_Bound, @dY_Bound AS dY_Bound, @dZ_Bound AS dZ_Bound
 
@@ -234,8 +233,8 @@ BEGIN
          DELETE dbo.RMTMatrix     WHERE bnMatrix      IN (@twRMTObjectIx, @twRMTObjectIx_)
          DELETE dbo.RMTSubsurface WHERE twRMTObjectIx IN (@twRMTObjectIx)
          
-             -- Note that dY sits at the bottom of the bounding box and acts as the effective radius
-             -- All nodes should be above dY (positive) after this call
+             -- Note that dZ sits at the bottom of the bounding box and acts as the effective radius
+             -- All nodes should be above dZ (positive) after this call
 
 /*
          INSERT dbo.RMTObject
@@ -265,22 +264,22 @@ BEGIN
                 0, 0, 0, 1, 
                 1, 1, 1, 
                 0, 0, 0, 
-                @dX_Bound * 2, @dY_Bound, @dZ_Bound * 2, 
+                @dX_Bound * 2, @dY_Bound * 2, @dZ_Bound, 
                 0, 0, 0, 0
               )
 
             SET @twRMTObjectIx = SCOPE_IDENTITY ()
 
-           EXEC dbo.call_RMTMatrix_Geo @twRMTObjectIx, @dLat_Mid, @dLon_Mid, @dY
+           EXEC dbo.call_RMTMatrix_Geo @twRMTObjectIx, @dLat_Mid, @dLon_Mid, @dZ
 
            EXEC dbo.call_RMTMatrix_Relative @SBO_CLASS_RMTOBJECT, @twRMTParentIx, @twRMTObjectIx
 */
          SELECT @dLatitude  = @dLat_Mid,
                 @dLongitude = @dLon_Mid,
-                @dRadius    = @dY,
+                @dRadius    = @dZ,
                 @Bound_dX   = @dX_Bound * 2,
-                @Bound_dY   = @dY_Bound,
-                @Bound_dZ   = @dZ_Bound * 2
+                @Bound_dY   = @dY_Bound * 2,
+                @Bound_dZ   = @dZ_Bound
   END
 GO
 

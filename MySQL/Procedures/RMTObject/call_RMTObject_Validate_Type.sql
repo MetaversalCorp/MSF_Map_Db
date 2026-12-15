@@ -35,7 +35,7 @@ CREATE PROCEDURE call_RMTObject_Validate_Type
 BEGIN
        DECLARE SBO_CLASS_RMCOBJECT                        INT DEFAULT 71;
        DECLARE SBO_CLASS_RMTOBJECT                        INT DEFAULT 72;
-       DECLARE MVO_RMCOBJECT_TYPE_SURFACE                 INT DEFAULT 17;
+       DECLARE MVO_RMCOBJECT_TYPE_SURFACE                 INT DEFAULT 20;
 
        DECLARE Parent_bType    TINYINT UNSIGNED;
        DECLARE Parent_bSubtype TINYINT UNSIGNED;

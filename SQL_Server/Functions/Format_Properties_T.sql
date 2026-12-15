@@ -31,12 +31,10 @@ CREATE FUNCTION dbo.Format_Properties_T
 RETURNS NVARCHAR (256)
 AS
 BEGIN
-      RETURN '{ ' + 
-                '"bLockToGround": ' + CAST (@bLockToGround AS NVARCHAR (4)) + ', ' +
-                '"bYouth": '        + CAST (@bYouth        AS NVARCHAR (4)) + ', ' +
-                '"bAdult": '        + CAST (@bAdult        AS NVARCHAR (4)) + ', ' +
-                '"bAvatar": '       + CAST (@bAvatar       AS NVARCHAR (4)) +
-             ' }'
+      RETURN ', "bLockToGround": ' + CAST (@bLockToGround AS NVARCHAR (4)) +
+             ', "bYouth": '        + CAST (@bYouth        AS NVARCHAR (4)) +
+             ', "bAdult": '        + CAST (@bAdult        AS NVARCHAR (4)) +
+             ', "bAvatar": '       + CAST (@bAvatar       AS NVARCHAR (4))
   END
 GO
 

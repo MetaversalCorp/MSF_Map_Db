@@ -62,17 +62,11 @@ BEGIN
             IF Properties_fBrightness IS NULL OR Properties_fBrightness <> Properties_fBrightness
           THEN
                    CALL call_Error (21, 'Properties_fBrightness is NULL or NaN',  nError);
-        ELSEIF Properties_fBrightness < 0
-          THEN
-                   CALL call_Error (21, 'Properties_fBrightness is invalid',      nError);
         END IF ;
 
             IF Properties_fReflectivity IS NULL OR Properties_fReflectivity <> Properties_fReflectivity
           THEN
                   CALL call_Error (21, 'Properties_fReflectivity is NULL or NaN', nError);
-        ELSEIF Properties_fReflectivity < 0
-          THEN
-                   CALL call_Error (21, 'Properties_fReflectivity is invalid',    nError);
         END IF ;
 END$$
   

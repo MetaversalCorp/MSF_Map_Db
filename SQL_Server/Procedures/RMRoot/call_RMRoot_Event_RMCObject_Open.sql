@@ -42,8 +42,8 @@ CREATE PROCEDURE dbo.call_RMRoot_Event_RMCObject_Open
    @Transform_Scale_dX           FLOAT (53),
    @Transform_Scale_dY           FLOAT (53),
    @Transform_Scale_dZ           FLOAT (53),
-   @Orbit_Spin_tmPeriod          BIGINT,
-   @Orbit_Spin_tmOrigin          BIGINT,
+   @Orbit_Spin_dtxPeriod         BIGINT,
+   @Orbit_Spin_dtxOrigin         BIGINT,
    @Orbit_Spin_dA                FLOAT (53),
    @Orbit_Spin_dB                FLOAT (53),
    @Bound_dX                     FLOAT (53),
@@ -63,6 +63,7 @@ BEGIN
        DECLARE @SBO_CLASS_RMROOT                          INT = 70
        DECLARE @SBO_CLASS_RMCOBJECT                       INT = 71
        DECLARE @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_OPEN      INT = 0x01
+       DECLARE @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL         INT = 0x10
 
        DECLARE @bError    INT,
                @twEventIz BIGINT
@@ -72,8 +73,8 @@ BEGIN
             IF @bError = 0
          BEGIN
                INSERT dbo.RMCObject
-                      ( ObjectHead_Parent_wClass,  ObjectHead_Parent_twObjectIx,  ObjectHead_Self_wClass,  ObjectHead_twEventIz,  ObjectHead_wFlags,  Name_wsRMCObjectId,  Type_bType,  Type_bSubtype,  Type_bFiction,  Owner_twRPersonaIx,  Resource_qwResource,  Resource_sName,  Resource_sReference,  Transform_Position_dX,  Transform_Position_dY,  Transform_Position_dZ,  Transform_Rotation_dX,  Transform_Rotation_dY,  Transform_Rotation_dZ,  Transform_Rotation_dW,  Transform_Scale_dX,  Transform_Scale_dY,  Transform_Scale_dZ,  Orbit_Spin_tmPeriod,  Orbit_Spin_tmOrigin,  Orbit_Spin_dA,  Orbit_Spin_dB,  Bound_dX,  Bound_dY,  Bound_dZ,  Properties_fMass,  Properties_fGravity,  Properties_fColor,  Properties_fBrightness,  Properties_fReflectivity)
-               VALUES (@SBO_CLASS_RMROOT,         @twRMCObjectIx,                @SBO_CLASS_RMCOBJECT,     0,                     32,                @Name_wsRMCObjectId, @Type_bType, @Type_bSubtype, @Type_bFiction, @Owner_twRPersonaIx, @Resource_qwResource, @Resource_sName, @Resource_sReference, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ, @Orbit_Spin_tmPeriod, @Orbit_Spin_tmOrigin, @Orbit_Spin_dA, @Orbit_Spin_dB, @Bound_dX, @Bound_dY, @Bound_dZ, @Properties_fMass, @Properties_fGravity, @Properties_fColor, @Properties_fBrightness, @Properties_fReflectivity)
+                      ( ObjectHead_Parent_wClass,  ObjectHead_Parent_twObjectIx,  ObjectHead_Self_wClass,  ObjectHead_twEventIz,  ObjectHead_wFlags,  Name_wsRMCObjectId,  Type_bType,  Type_bSubtype,  Type_bFiction,  Owner_twRPersonaIx,  Resource_qwResource,  Resource_sName,  Resource_sReference,  Transform_Position_dX,  Transform_Position_dY,  Transform_Position_dZ,  Transform_Rotation_dX,  Transform_Rotation_dY,  Transform_Rotation_dZ,  Transform_Rotation_dW,  Transform_Scale_dX,  Transform_Scale_dY,  Transform_Scale_dZ,  Orbit_Spin_dtxPeriod,  Orbit_Spin_dtxOrigin,  Orbit_Spin_dA,  Orbit_Spin_dB,  Bound_dX,  Bound_dY,  Bound_dZ,  Properties_fMass,  Properties_fGravity,  Properties_fColor,  Properties_fBrightness,  Properties_fReflectivity)
+               VALUES (@SBO_CLASS_RMROOT,         @twRMCObjectIx,                @SBO_CLASS_RMCOBJECT,     0,                     32,                @Name_wsRMCObjectId, @Type_bType, @Type_bSubtype, @Type_bFiction, @Owner_twRPersonaIx, @Resource_qwResource, @Resource_sName, @Resource_sReference, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ, @Orbit_Spin_dtxPeriod, @Orbit_Spin_dtxOrigin, @Orbit_Spin_dA, @Orbit_Spin_dB, @Bound_dX, @Bound_dY, @Bound_dZ, @Properties_fMass, @Properties_fGravity, @Properties_fColor, @Properties_fBrightness, @Properties_fReflectivity)
 
                   SET @bError = IIF (@@ROWCOUNT = 1, @@ERROR, 1)
 
@@ -94,65 +95,7 @@ BEGIN
 
                              '{ }',
 
-                             CONCAT
-                             (
-                               '{ ',
-                                 '"pName": ',         dbo.Format_Name_C
-                                                      (
-                                                         @Name_wsRMCObjectId
-                                                      ),
-                               ', "pType": ',         dbo.Format_Type_C
-                                                      (
-                                                         @Type_bType,
-                                                         @Type_bSubtype,
-                                                         @Type_bFiction
-                                                      ),
-                               ', "pOwner": ',        dbo.Format_Owner
-                                                      (
-                                                         @Owner_twRPersonaIx
-                                                      ),
-                               ', "pResource": ',     dbo.Format_Resource
-                                                      (
-                                                         @Resource_qwResource,
-                                                         @Resource_sName,
-                                                         @Resource_sReference
-                                                      ),
-                               ', "pTransform": ',    dbo.Format_Transform
-                                                      (
-                                                         @Transform_Position_dX,
-                                                         @Transform_Position_dY,
-                                                         @Transform_Position_dZ,
-                                                         @Transform_Rotation_dX,
-                                                         @Transform_Rotation_dY,
-                                                         @Transform_Rotation_dZ,
-                                                         @Transform_Rotation_dW,
-                                                         @Transform_Scale_dX,
-                                                         @Transform_Scale_dY,
-                                                         @Transform_Scale_dZ
-                                                      ),
-                               ', "pOrbit_Spin": ',   dbo.Format_Orbit_Spin
-                                                      (
-                                                         @Orbit_Spin_tmPeriod,
-                                                         @Orbit_Spin_tmOrigin,
-                                                         @Orbit_Spin_dA,
-                                                         @Orbit_Spin_dB
-                                                      ),
-                               ', "pBound": ',        dbo.Format_Bound
-                                                      (
-                                                         @Bound_dX,
-                                                         @Bound_dY,
-                                                         @Bound_dZ
-                                                      ),
-                               ', "pProperties": ',   dbo.Format_Properties_C
-                                                      (
-                                                         @Properties_fMass,
-                                                         @Properties_fGravity,
-                                                         @Properties_fColor,
-                                                         @Properties_fBrightness,
-                                                         @Properties_fReflectivity
-                                                      ),
-                              ' }'
-                             ),
+                             dbo.Json_RMCObject (@twRMCObjectIx, @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL),
 
                              '{ }'
 

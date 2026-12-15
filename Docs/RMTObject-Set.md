@@ -50,7 +50,7 @@ Updates the terrestrial object's type classification.
 | `@sIPAddress` | NVARCHAR(16) | Client IP address |
 | `@twRPersonaIx` | BIGINT | Session persona index |
 | `@twRMTObjectIx` | BIGINT | Object index |
-| `@Type_bType` | TINYINT | Terrestrial type (0-10) |
+| `@Type_bType` | TINYINT | Terrestrial type (0-11) |
 | `@Type_bSubtype` | TINYINT | Subtype |
 | `@Type_bFiction` | TINYINT | 0=real, 1=fictional |
 
@@ -63,7 +63,7 @@ EXEC dbo.set_RMTObject_Type
     @sIPAddress = '127.0.0.1',
     @twRPersonaIx = 1,
     @twRMTObjectIx = 100,
-    @Type_bType = 6,           -- City
+    @Type_bType = 8,           -- City
     @Type_bSubtype = 0,
     @Type_bFiction = 0
 ```
@@ -71,7 +71,7 @@ EXEC dbo.set_RMTObject_Type
 ##### MySQL
 
 ```sql
-CALL set_RMTObject_Type('127.0.0.1', 1, 100, 6, 0, 0, @nResult);
+CALL set_RMTObject_Type('127.0.0.1', 1, 100, 8, 0, 0, @nResult);
 ```
 
 ####
@@ -136,7 +136,7 @@ Updates position, rotation, and scale. This also updates the transformation matr
 | `@Transform_Position_dX/Y/Z` | FLOAT(53) | New position |
 | `@Transform_Rotation_dX/Y/Z/W` | FLOAT(53) | New rotation (quaternion) |
 | `@Transform_Scale_dX/Y/Z` | FLOAT(53) | New scale |
-| `@bCoord` | TINYINT | Coordinate system (0=Geo, 1=Cyl, 2=Car, 3=Nul). Note: the SQL declares constants with the inverse mapping, but the IF-chain uses this order |
+| `@bCoord` | TINYINT | Coordinate system (0=Nul, 1=Car, 2=Cyl, 3=Geo) |
 | `@dA` | FLOAT(53) | First coordinate (x, angle, or latitude) |
 | `@dB` | FLOAT(53) | Second coordinate (y, height, or longitude) |
 | `@dC` | FLOAT(53) | Third coordinate (z, radius, or radius) |
@@ -164,7 +164,7 @@ EXEC dbo.set_RMTObject_Transform
     @bCoord = 3,               -- Geographic
     @dA = 40.7128,             -- Latitude
     @dB = -74.0060,            -- Longitude
-    @dC = 6371                 -- Radius
+    @dC = 6371000              -- Radius in metres
 ```
 
 ##### MySQL
@@ -176,7 +176,7 @@ CALL set_RMTObject_Transform(
     0, 0, 0, 1,
     1, 1, 1,
     3,                         -- Geographic
-    40.7128, -74.0060, 6371,
+    40.7128, -74.0060, 6371000,
     @nResult
 );
 ```
@@ -196,9 +196,9 @@ Updates the bounding box dimensions for a terrestrial object. The bounding box d
 | `@sIPAddress` | NVARCHAR(16) | Client IP address for audit logging |
 | `@twRPersonaIx` | BIGINT | Session persona index (must have permission) |
 | `@twRMTObjectIx` | BIGINT | Terrestrial object index |
-| `@Bound_dX` | FLOAT(53) | Bounding box width (X dimension) |
-| `@Bound_dY` | FLOAT(53) | Bounding box height (Y dimension) |
-| `@Bound_dZ` | FLOAT(53) | Bounding box depth (Z dimension) |
+| `@Bound_dX` | FLOAT(53) | Bounding box east-west (X dimension) |
+| `@Bound_dY` | FLOAT(53) | Bounding box north-south (Y dimension) |
+| `@Bound_dZ` | FLOAT(53) | Bounding box height (Z dimension) |
 
 #### Tabs {.tabset}
 
@@ -210,14 +210,14 @@ EXEC dbo.set_RMTObject_Bound
     @twRPersonaIx = 1,
     @twRMTObjectIx = 100,
     @Bound_dX = 1000.0,
-    @Bound_dY = 500.0,
-    @Bound_dZ = 1000.0
+    @Bound_dY = 1000.0,
+    @Bound_dZ = 500.0
 ```
 
 ##### MySQL
 
 ```sql
-CALL set_RMTObject_Bound('127.0.0.1', 1, 100, 1000.0, 500.0, 1000.0, @nResult);
+CALL set_RMTObject_Bound('127.0.0.1', 1, 100, 1000.0, 1000.0, 500.0, @nResult);
 SELECT @nResult;
 ```
 
@@ -347,22 +347,24 @@ Creates a new terrestrial object as a child.
 | `@Properties_bYouth` | TINYINT | Youth content |
 | `@Properties_bAdult` | TINYINT | Adult content |
 | `@Properties_bAvatar` | TINYINT | Avatar access |
-| `@bCoord` | TINYINT | Coordinate system (0=Geo, 1=Cyl, 2=Car, 3=Nul). Note: the SQL declares constants with the inverse mapping, but the IF-chain uses this order |
+| `@bCoord` | TINYINT | Coordinate system (0=Nul, 1=Car, 2=Cyl, 3=Geo) |
 | `@dA`, `@dB`, `@dC` | FLOAT(53) | Coordinates |
+
+#### Returns
+
+Returns a single result set with column `twRMTObjectIx` (BIGINT) - the index of the newly created object.
 
 #### Tabs {.tabset}
 
 ##### SQL Server
 
 ```sql
-DECLARE @twDistrictIx BIGINT
-
 EXEC dbo.set_RMTObject_RMTObject_Open
     @sIPAddress = '127.0.0.1',
     @twRPersonaIx = 1,
     @twRMTObjectIx = 100,      -- Parent (city)
     @Name_wsRMTObjectId = 'Manhattan',
-    @Type_bType = 7,           -- District
+    @Type_bType = 7,           -- County
     @Type_bSubtype = 0,
     @Type_bFiction = 0,
     @Owner_twRPersonaIx = 1,
@@ -380,8 +382,8 @@ EXEC dbo.set_RMTObject_RMTObject_Open
     @Transform_Scale_dY = 1,
     @Transform_Scale_dZ = 1,
     @Bound_dX = 21600,         -- ~21.6km long
-    @Bound_dY = 100,
-    @Bound_dZ = 3700,          -- ~3.7km wide
+    @Bound_dY = 3700,          -- ~3.7km wide
+    @Bound_dZ = 100,
     @Properties_bLockToGround = 1,
     @Properties_bYouth = 1,
     @Properties_bAdult = 0,
@@ -389,14 +391,12 @@ EXEC dbo.set_RMTObject_RMTObject_Open
     @bCoord = 3,               -- Geographic
     @dA = 40.7831,             -- Latitude
     @dB = -73.9712,            -- Longitude
-    @dC = 6371                 -- Radius
+    @dC = 6371000              -- Radius in metres
 ```
 
 ##### MySQL
 
 ```sql
-SET @twDistrictIx = 0;
-
 CALL set_RMTObject_RMTObject_Open(
     '127.0.0.1', 1, 100,
     'Manhattan', 7, 0, 0, 1,
@@ -404,10 +404,10 @@ CALL set_RMTObject_RMTObject_Open(
     0, 0, 0,
     0, 0, 0, 1,
     1, 1, 1,
-    21600, 100, 3700,
+    21600, 3700, 100,
     1, 1, 0, 1,
-    3, 40.7831, -73.9712, 6371,
-    @twDistrictIx
+    3, 40.7831, -73.9712, 6371000,
+    @nResult
 );
 ```
 
@@ -438,29 +438,29 @@ Creates a new physical object as a child.
 
 #### Returns
 
-Returns a single result set with column `twRMPObjectIx` (BIGINT) — the index of the newly created object.
+Returns a single result set with column `twRMPObjectIx` (BIGINT) - the index of the newly created object.
 
 #### Tabs {.tabset}
 
 ##### SQL Server
 
 ```sql
-DECLARE @twBuildingIx BIGINT
-
 EXEC dbo.set_RMTObject_RMPObject_Open
     @sIPAddress = '127.0.0.1',
     @twRPersonaIx = 1,
     @twRMTObjectIx = 101,      -- Parent (Manhattan)
     @Name_wsRMPObjectId = 'Empire State Building',
-    @Type_bType = 0,           -- Building
-    @Type_bSubtype = 1,        -- Skyscraper
+    @Type_bType = 2,           -- Other
+    @Type_bSubtype = 0,
+    @Type_bFiction = 0,
+    @Type_bMovable = 0,
     @Owner_twRPersonaIx = 1,
     @Resource_qwResource = 0,
     @Resource_sName = 'esb',
     @Resource_sReference = 'models/buildings/esb.glb',
     @Transform_Position_dX = 500,
-    @Transform_Position_dY = 0,
-    @Transform_Position_dZ = 200,
+    @Transform_Position_dY = -200,
+    @Transform_Position_dZ = 0,
     @Transform_Rotation_dX = 0,
     @Transform_Rotation_dY = 0,
     @Transform_Rotation_dZ = 0,
@@ -468,26 +468,23 @@ EXEC dbo.set_RMTObject_RMPObject_Open
     @Transform_Scale_dX = 1,
     @Transform_Scale_dY = 1,
     @Transform_Scale_dZ = 1,
-    @Bound_dX = 57,            -- 57m x 443m x 129m
-    @Bound_dY = 443,
-    @Bound_dZ = 129,
-    @twRMPObjectIx = @twBuildingIx OUTPUT
+    @Bound_dX = 57,            -- 57m x 129m x 443m
+    @Bound_dY = 129,
+    @Bound_dZ = 443
 ```
 
 ##### MySQL
 
 ```sql
-SET @twBuildingIx = 0;
-
 CALL set_RMTObject_RMPObject_Open(
     '127.0.0.1', 1, 101,
-    'Empire State Building', 0, 1, 1,
+    'Empire State Building', 2, 0, 0, 0, 1,
     0, 'esb', 'models/buildings/esb.glb',
-    500, 0, 200,
+    500, -200, 0,
     0, 0, 0, 1,
     1, 1, 1,
-    57, 443, 129,
-    @twBuildingIx
+    57, 129, 443,
+    @nResult
 );
 ```
 
@@ -591,9 +588,9 @@ CALL set_RMTObject_RMPObject_Close('127.0.0.1', 1, 100, 1001, 1, @nResult);
 
 Fabric procedures manage the spatial fabric configuration for terrestrial objects. These create pre-configured terrestrial hierarchies.
 
-### set_RMTObject_Fabric_Open_Earth / set_RMTObject_Fabric_Open_Misc
+### set_RMTObject_Fabric_Open
 
-Creates a new fabric (terrestrial object hierarchy) with specified coordinate system. There is no single `set_RMTObject_Fabric_Open` procedure — there are two variant procedures: `set_RMTObject_Fabric_Open_Earth` for Earth-like geographic coordinates and `set_RMTObject_Fabric_Open_Misc` for custom configurations.
+Creates a new fabric (terrestrial object hierarchy) with specified coordinate system. Two source files define a procedure of this name: `set_RMTObject_Fabric_Open_Earth.sql` for Earth, and `set_RMTObject_Fabric_Open_Misc.sql` for the fictional worlds Karona and Simetra. Each file drops the procedure again at its end, so an installed database does not contain it; to use one, run that file's `CREATE PROCEDURE` on its own.
 
 #### Parameters
 
@@ -609,7 +606,7 @@ Creates a new fabric (terrestrial object hierarchy) with specified coordinate sy
 | `@Transform_*` | Various | Position/rotation/scale |
 | `@Bound_*` | Various | Bounding box |
 | `@Transform_Rotate` | FLOAT(53) | Rotation offset |
-| `@bCoord` | TINYINT | Coordinate system |
+| `@bCoord` | TINYINT | Coordinate system; must be 3 (Geo) |
 | `@dA`, `@dB`, `@dC` | FLOAT(53) | Coordinates |
 
 #### Tabs {.tabset}
@@ -622,7 +619,7 @@ EXEC dbo.set_RMTObject_Fabric_Open
     @twRPersonaIx = 1,
     @twRMTObjectIx_Root = 100,
     @Name_wsRMTObjectId = 'New York Region',
-    @Type_bType = 5,           -- Region
+    @Type_bType = 5,           -- Territory
     @Owner_twRPersonaIx = 1,
     @Resource_qwResource = 0,
     @Resource_sName = '',
@@ -638,13 +635,13 @@ EXEC dbo.set_RMTObject_Fabric_Open
     @Transform_Scale_dY = 1,
     @Transform_Scale_dZ = 1,
     @Bound_dX = 100000,
-    @Bound_dY = 1000,
-    @Bound_dZ = 100000,
+    @Bound_dY = 100000,
+    @Bound_dZ = 1000,
     @Transform_Rotate = 0,
     @bCoord = 3,               -- Geographic
     @dA = 40.7128,             -- Latitude
     @dB = -74.0060,            -- Longitude
-    @dC = 6371                 -- Radius
+    @dC = 6371000              -- Radius in metres
 ```
 
 ##### MySQL
@@ -657,9 +654,10 @@ CALL set_RMTObject_Fabric_Open(
     0, 0, 0,
     0, 0, 0, 1,
     1, 1, 1,
-    100000, 1000, 100000,
-    0,
-    3, 40.7128, -74.0060, 6371
+    100000, 100000, 1000,
+    0, 3,
+    40.7128, -74.0060, 6371000,
+    @nResult
 );
 ```
 
@@ -693,7 +691,7 @@ EXEC dbo.set_RMTObject_Fabric_Configure
     @twRPersonaIx = 1,
     @twRMPObjectIx_Configure = 1000,
     @Name_wsRMTObjectId = 'Building Interior',
-    @Type_bType = 10,          -- Parcel
+    @Type_bType = 11,          -- Parcel
     @Owner_twRPersonaIx = 1,
     @Resource_qwResource = 0,
     @Resource_sName = '',
@@ -703,11 +701,7 @@ EXEC dbo.set_RMTObject_Fabric_Configure
 ##### MySQL
 
 ```sql
-CALL set_RMTObject_Fabric_Configure(
-    '127.0.0.1', 1, 1000,
-    'Building Interior', 10, 1,
-    0, '', ''
-);
+CALL set_RMTObject_Fabric_Configure('127.0.0.1', 1, 1000, 'Building Interior', 11, 1, 0, '', '', @nResult);
 ```
 
 ####
@@ -740,7 +734,7 @@ EXEC dbo.set_RMTObject_Fabric_Close
 ##### MySQL
 
 ```sql
-CALL set_RMTObject_Fabric_Close('127.0.0.1', 1, 1000);
+CALL set_RMTObject_Fabric_Close('127.0.0.1', 1, 1000, @nResult);
 ```
 
 ####

@@ -75,23 +75,14 @@ BEGIN
                                  SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                                  twEventIz,
 
-                                 CONCAT
+                                 Format_Change
                                  (
-                                   '{ ',
-                                     '"pTransform": ',    Format_Transform
-                                                          (
-                                                             Transform_Position_dX,
-                                                             Transform_Position_dY,
-                                                             Transform_Position_dZ,
-                                                             Transform_Rotation_dX,
-                                                             Transform_Rotation_dY,
-                                                             Transform_Rotation_dZ,
-                                                             Transform_Rotation_dW,
-                                                             Transform_Scale_dX,
-                                                             Transform_Scale_dY,
-                                                             Transform_Scale_dZ
-                                                          ),
-                                  ' }'
+                                    CONCAT
+                                    (
+                                       Format_Position (Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ),
+                                       Format_Rotation (Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW),
+                                       Format_Scale    (Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ)
+                                    )
                                  ),
 
                                  '{ }',

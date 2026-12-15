@@ -28,8 +28,8 @@ This page defines terminology and abbreviations used throughout the MSF_Map_Db d
 |--------------|-----------|-------------|
 | **Nul** | Null | No specific coordinates |
 | **Car** | Cartesian | X, Y, Z coordinates |
-| **Cyl** | Cylindrical | Angle, Height, Radius |
-| **Geo** | Geographic | Latitude, Longitude, Radius |
+| **Cyl** | Cylindrical | Angle, Height, Radius around the parent's +Z axis |
+| **Geo** | Geographic | Latitude, Longitude, Radius on a sphere whose +Z is the north pole |
 
 ### Procedure Prefixes
 
@@ -54,6 +54,7 @@ This page defines terminology and abbreviations used throughout the MSF_Map_Db d
 | **s** | String | VARCHAR/NVARCHAR |
 | **ws** | Wide String | NVARCHAR (Unicode) |
 | **tm** | Time | BIGINT (milliseconds) |
+| **dtx** | Tick Offset | BIGINT (1/64 s ticks; an orbit or spin period or origin) |
 | **dt** | DateTime | DATETIME2 |
 | **tn** | Tiny Number | TINYINT |
 
@@ -72,7 +73,7 @@ This page defines terminology and abbreviations used throughout the MSF_Map_Db d
 ### B
 
 **Bounding Box**
-: A rectangular box that completely contains an object, defined by X, Y, Z dimensions.
+: A rectangular box that completely contains an object, in metres. A terrestrial or physical bound stands on the object's origin: the box reaches from -X/2 to +X/2, -Y/2 to +Y/2, and 0 to Z. A celestial bound is three semi-axes about the origin.
 
 ### C
 
@@ -106,7 +107,7 @@ This page defines terminology and abbreviations used throughout the MSF_Map_Db d
 ### G
 
 **Geographic Coordinates**
-: A coordinate system using latitude, longitude, and radius for spherical surfaces.
+: A coordinate system using latitude, longitude, and radius (metres) for spherical surfaces. The object's local frame has +X east, +Y north and +Z up.
 
 ### H
 
@@ -191,6 +192,11 @@ This page defines terminology and abbreviations used throughout the MSF_Map_Db d
 
 **World Coordinates**
 : Absolute coordinates in the global coordinate system.
+
+### Z
+
+**Z-up**
+: The map's frame convention: right-handed, metres, +Z up. On a surface, +X is east and +Y north.
 
 ---
 

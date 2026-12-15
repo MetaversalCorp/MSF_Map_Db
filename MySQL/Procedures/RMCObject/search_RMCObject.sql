@@ -33,7 +33,7 @@ CREATE PROCEDURE search_RMCObject
    IN    sText                        VARCHAR (48)
 )
 BEGIN
-       DECLARE MVO_RMCOBJECT_TYPE_SATELLITE              INT DEFAULT 15;
+       DECLARE MVO_RMCOBJECT_TYPE_SATELLITE              INT DEFAULT 18;
 
        DECLARE bError  INT;
        DECLARE bCommit INT DEFAULT 0;

@@ -30,9 +30,7 @@ CREATE FUNCTION dbo.Format_Bound
 RETURNS NVARCHAR (256)
 AS
 BEGIN
-      RETURN '{ ' + 
-                '"Max": ' + dbo.Format_Double3 (@dX, @dY, @dZ) +
-             ' }'
+      RETURN ', "dd3Bound": ' + dbo.Format_Double3 (@dX, @dY, @dZ)
   END
 GO
 

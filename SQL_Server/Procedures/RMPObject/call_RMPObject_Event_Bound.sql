@@ -64,17 +64,7 @@ BEGIN
                              @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                              @twEventIz,
 
-                             CONCAT
-                             (
-                               '{ ',
-                                 '"pBound": ',        dbo.Format_Bound
-                                                      (
-                                                         @Bound_dX,
-                                                         @Bound_dY,
-                                                         @Bound_dZ
-                                                      ),
-                              ' }'
-                             ),
+                             dbo.Format_Change (dbo.Format_Bound (@Bound_dX, @Bound_dY, @Bound_dZ)),
 
                              '{ }',
 

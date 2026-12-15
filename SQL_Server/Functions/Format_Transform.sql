@@ -21,27 +21,68 @@
 DROP FUNCTION IF EXISTS dbo.Format_Transform
 GO
 
-CREATE FUNCTION dbo.Format_Transform
+DROP FUNCTION IF EXISTS dbo.Format_Precession
+GO
+
+CREATE FUNCTION dbo.Format_Precession
 (
-   @Position_dX               FLOAT (53),
-   @Position_dY               FLOAT (53),
-   @Position_dZ               FLOAT (53),
-   @Rotation_dX               FLOAT (53),
-   @Rotation_dY               FLOAT (53),
-   @Rotation_dZ               FLOAT (53),
-   @Rotation_dW               FLOAT (53),
-   @Scale_dX                  FLOAT (53),
-   @Scale_dY                  FLOAT (53),
-   @Scale_dZ                  FLOAT (53)
+   @dX                      FLOAT (53),
+   @dY                      FLOAT (53),
+   @dZ                      FLOAT (53)
 )
-RETURNS NVARCHAR (512)
+RETURNS NVARCHAR (256)
 AS
 BEGIN
-      RETURN '{ ' + 
-                '"Position": ' + dbo.Format_Double3 (@Position_dX, @Position_dY, @Position_dZ)               + ', ' +
-                '"Rotation": ' + dbo.Format_Double4 (@Rotation_dX, @Rotation_dY, @Rotation_dZ, @Rotation_dW) + ', ' +
-                '"Scale": '    + dbo.Format_Double3 (@Scale_dX,    @Scale_dY,    @Scale_dZ)                  +
-             ' }'
+      RETURN ', "dv3Precession": ' + dbo.Format_Double3 (@dX, @dY, @dZ)
+  END
+GO
+
+DROP FUNCTION IF EXISTS dbo.Format_Position
+GO
+
+CREATE FUNCTION dbo.Format_Position
+(
+   @dX                      FLOAT (53),
+   @dY                      FLOAT (53),
+   @dZ                      FLOAT (53)
+)
+RETURNS NVARCHAR (256)
+AS
+BEGIN
+      RETURN ', "dp3Position": ' + dbo.Format_Double3 (@dX, @dY, @dZ)
+  END
+GO
+
+DROP FUNCTION IF EXISTS dbo.Format_Rotation
+GO
+
+CREATE FUNCTION dbo.Format_Rotation
+(
+   @dX                      FLOAT (53),
+   @dY                      FLOAT (53),
+   @dZ                      FLOAT (53),
+   @dW                      FLOAT (53)
+)
+RETURNS NVARCHAR (256)
+AS
+BEGIN
+      RETURN ', "dq4Rotation": ' + dbo.Format_Double4 (@dX, @dY, @dZ, @dW)
+  END
+GO
+
+DROP FUNCTION IF EXISTS dbo.Format_Scale
+GO
+
+CREATE FUNCTION dbo.Format_Scale
+(
+   @dX                      FLOAT (53),
+   @dY                      FLOAT (53),
+   @dZ                      FLOAT (53)
+)
+RETURNS NVARCHAR (256)
+AS
+BEGIN
+      RETURN ', "dd3Scale": ' + dbo.Format_Double3 (@dX, @dY, @dZ)
   END
 GO
 

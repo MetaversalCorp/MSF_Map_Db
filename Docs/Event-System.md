@@ -1,28 +1,12 @@
 # Event System
 
-The event system is the backbone of MSF_Map_Db's real-time synchronization. Every modification to the database generates an event that can be pushed to connected clients, enabling a live, collaborative metaverse where changes made by one user are immediately visible to others.
-
-## Why Events Matter
-
-In a traditional database application, clients poll for changes or rely on application-level notifications. This approach has significant limitations:
-
-- **Polling is inefficient** — clients waste resources checking for changes that may not exist
-- **Updates are delayed** — changes aren't visible until the next poll cycle
-- **State can diverge** — clients may miss updates or receive them out of order
-- **Scaling is difficult** — more clients means more polling load
-
-MSF_Map_Db solves these problems with an event-driven architecture:
-
-- **Push-based updates** — changes are pushed to clients immediately
-- **Guaranteed ordering** — events have sequence numbers ensuring consistent state
-- **Selective subscription** — clients only receive events for objects they care about
-- **Audit trail** — every change is recorded for debugging and rollback
+Every change made through a `set_*` procedure records an event. MSF_Map_Svc drains the events and pushes them to the clients subscribed to the changed object, so a change made by one user is seen by everyone looking at that object.
 
 ## The Event Lifecycle
 
-### 1. Modification Request
+### 1. Request
 
-A client requests a change through a `set_*` procedure:
+A client calls a `set_*` procedure:
 
 ## Tabs {.tabset}
 
@@ -39,439 +23,129 @@ EXEC dbo.set_RMCObject_Name
 ### MySQL
 
 ```sql
-CALL set_RMCObject_Name(
-    '127.0.0.1',
-    1,              -- twRPersonaIx
-    42,             -- twRMCObjectIx
-    'New Star Name',
-    @nResult
-);
+CALL set_RMCObject_Name ('127.0.0.1', 1, 42, 'New Star Name', @nResult);
 ```
 
 ##
 
 ### 2. Validation
 
-The procedure validates inputs using `call_*_Validate_*` procedures:
+The procedure validates its inputs with `call_*_Validate_*` procedures, each of which adds a row to the temporary Error table for every problem it finds.
 
-## Tabs {.tabset}
+### 3. Update and Event
 
-### SQL Server
+If validation passed, the procedure calls a `call_*_Event_*` procedure. That procedure:
 
-```sql
-EXEC dbo.call_RMCObject_Validate_Name
-    @Name_wsRMCObjectId = @Name_wsRMCObjectId,
-    @nError = @nError OUTPUT
-```
+1. Calls `call_<Class>_Event`, which advances the object's `ObjectHead_twEventIz` and returns it.
+2. Updates (or inserts, or deletes) the rows.
+3. Adds one row describing the change to the temporary Event table.
 
-### MySQL
+### 4. Push
 
-```sql
-CALL call_RMCObject_Validate_Name(Name_wsRMCObjectId, nError);
-```
+The procedure logs the action in the class's log table (`call_<Class>_Log`), then calls `call_Event_Push`, which copies the temporary Event table into `RMEvent` in order, and commits. On any error everything is rolled back and no event is recorded.
 
-##
+### 5. Delivery
 
-### 3. Event Generation
-
-If validation passes, the procedure calls a `call_*_Event_*` procedure to record the change:
-
-## Tabs {.tabset}
-
-### SQL Server
-
-```sql
-EXEC dbo.call_RMCObject_Event_Name
-    @twRMCObjectIx = @twRMCObjectIx,
-    @Name_wsRMCObjectId = @Name_wsRMCObjectId
-```
-
-### MySQL
-
-```sql
-CALL call_RMCObject_Event_Name(twRMCObjectIx, Name_wsRMCObjectId);
-```
-
-##
-
-### 4. Database Update
-
-The actual data modification occurs:
-
-## Tabs {.tabset}
-
-### SQL Server
-
-```sql
-UPDATE dbo.RMCObject
-   SET Name_wsRMCObjectId = @Name_wsRMCObjectId
- WHERE ObjectHead_Self_twObjectIx = @twRMCObjectIx
-```
-
-### MySQL
-
-```sql
-UPDATE RMCObject
-   SET Name_wsRMCObjectId = Name_wsRMCObjectId
- WHERE ObjectHead_Self_twObjectIx = twRMCObjectIx;
-```
-
-##
-
-### 5. Event Push
-
-Finally, the events are pushed to the event queue:
-
-## Tabs {.tabset}
-
-### SQL Server
-
-```sql
-EXEC @bError = dbo.call_Event_Push
-```
-
-### MySQL
-
-```sql
-CALL call_Event_Push(bError);
-```
-
-##
+MSF_Map_Svc calls `etl_Events` periodically. Each call returns up to 100 events, oldest first, removes them from `RMEvent`, and returns the number still waiting.
 
 ## The RMEvent Table
 
-All events are stored in the `RMEvent` table:
-
 | Column | Type | Description |
 |--------|------|-------------|
-| `twEventIx` | BIGINT | Auto-incrementing event sequence number |
-| `sType` | VARCHAR(32) | Event type identifier |
-| `Self_wClass` | TINYINT | Class ID of the parent object |
-| `Self_twObjectIx` | BIGINT | Object index of the parent |
-| `Child_wClass` | TINYINT | Class ID of the affected object |
-| `Child_twObjectIx` | BIGINT | Object index of the affected object |
-| `wFlags` | SMALLINT | Event flags (open, close, modify) |
-| `twEventIz` | BIGINT | Related event sequence (for linking) |
-| `sJSON_Object` | NVARCHAR(4000) | JSON data about the parent object |
-| `sJSON_Child` | NVARCHAR(4000) | JSON data about the child object |
-| `sJSON_Change` | NVARCHAR(4000) | JSON data describing the change |
+| `twEventIx` | BIGINT | Queue order |
+| `sType` | VARCHAR(32) | Event type |
+| `Self_wClass` | TINYINT | Class of the object the event is about |
+| `Self_twObjectIx` | BIGINT | Index of the object the event is about |
+| `Child_wClass` | TINYINT | Class of the opened or closed child (0 otherwise) |
+| `Child_twObjectIx` | BIGINT | Index of the opened or closed child (0 otherwise) |
+| `wFlags` | SMALLINT | Event flags |
+| `twEventIz` | BIGINT | The object's event sequence number |
+| `sJSON_Object` | NVARCHAR(4000) | The changed fields, for a change event |
+| `sJSON_Child` | NVARCHAR(4000) | The new child, for an open event |
+| `sJSON_Change` | NVARCHAR(4000) | Unused (`{ }`) |
 
 ## Event Types
 
-Events follow a naming convention: `{OBJECT}_[ACTION]`
+### Change Events
 
-### Object Open Events
+A change event is about the object that changed (Self), has no child, and carries flag `0x10`. `sJSON_Object` holds the changed fields, written exactly as they appear in the [object JSON](./Core-Concepts#object-json), so a client can merge it into its copy of the object.
 
-Generated when a new object is created:
+| Event | Classes | sJSON_Object |
+|-------|---------|---------------------|
+| `NAME` | all | `wsName` |
+| `OWNER` | all | `twRPersonaIx` |
+| `BOUND` | RMCObject, RMTObject, RMPObject | `dd3Bound` |
+| `TYPE` | RMTObject | `bType`, `bSubtype`, `bFiction` |
+| `TYPE` | RMPObject | `bType`, `bSubtype`, `bFiction`, `bMovable` |
+| `RESOURCE` | RMTObject, RMPObject | `Resource` |
+| `TRANSFORM` | RMTObject, RMPObject | `dp3Position`, `dq4Rotation`, `dd3Scale` |
+| `PROPERTIES` | RMTObject | `bLockToGround`, `bYouth`, `bAdult`, `bAvatar` |
+| `TYPE`, `RESOURCE`, `TRANSFORM`, `ORBIT_SPIN`, `PROPERTIES` | RMCObject | The whole object |
 
-| Event Type | Description |
-|------------|-------------|
-| `RMCOBJECT_OPEN` | New celestial object created |
-| `RMTOBJECT_OPEN` | New terrestrial object created |
-| `RMPOBJECT_OPEN` | New physical object created |
+A celestial object's type, subtype, orbit and properties decide how its other columns are read (see [Database Schema](./Database-Schema#rmcobject)), so a change to any of them can change several fields at once; those events carry the whole object.
 
-Open events include the complete object data in `sJSON_Child`:
-
-```json
-{
-  "pName": { "wsRMCObjectId": "Sol" },
-  "pType": { "bType": 2, "bSubtype": 0, "bFiction": 0 },
-  "pOwner": { "twRPersonaIx": 1 },
-  "pResource": { "qwResource": 0, "sName": "", "sReference": "" },
-  "pTransform": {
-    "Position": { "dX": 0, "dY": 0, "dZ": 0 },
-    "Rotation": { "dX": 0, "dY": 0, "dZ": 0, "dW": 1 },
-    "Scale": { "dX": 1, "dY": 1, "dZ": 1 }
-  },
-  "pOrbit_Spin": { "tmPeriod": 0, "tmStart": 0, "dA": 0, "dB": 0 },
-  "pBound": { "dX": 100000, "dY": 100000, "dZ": 100000 },
-  "pProperties": { "fMass": 1.0, "fGravity": 1.0, "fColor": 1.0, "fBrightness": 1.0, "fReflectivity": 0.0 }
-}
-```
-
-### Object Close Events
-
-Generated when an object is deleted:
-
-| Event Type | Description |
-|------------|-------------|
-| `RMCOBJECT_CLOSE` | Celestial object deleted |
-| `RMTOBJECT_CLOSE` | Terrestrial object deleted |
-| `RMPOBJECT_CLOSE` | Physical object deleted |
-
-Close events have minimal JSON — just enough to identify what was deleted.
-
-### Property Change Events
-
-Generated when an object property is modified:
-
-| Event Type | Description |
-|------------|-------------|
-| `RMCOBJECT_NAME` | Celestial object name changed |
-| `RMCOBJECT_TYPE` | Celestial object type changed |
-| `RMCOBJECT_OWNER` | Celestial object ownership transferred |
-| `RMCOBJECT_TRANSFORM` | Celestial object position/rotation/scale changed |
-| `RMCOBJECT_BOUND` | Celestial object bounding box changed |
-| `RMCOBJECT_RESOURCE` | Celestial object resource reference changed |
-| `RMCOBJECT_PROPERTIES` | Celestial object properties changed |
-| `RMCOBJECT_ORBIT_SPIN` | Celestial object orbit/spin changed |
-
-Similar events exist for `RMTOBJECT_*` and `RMPOBJECT_*`.
-
-Property change events include the new value in `sJSON_Change`:
+For example, renaming a star produces:
 
 ```json
-{
-  "pName": { "wsRMCObjectId": "New Star Name" }
-}
+{ "wsName": "New Star Name" }
 ```
+
+### Open and Close Events
+
+An open or close event is about the parent (Self) and names the child that was added or removed.
+
+| Event | Flag | sJSON_Child |
+|-------|------|-------------|
+| `RMCOBJECT_OPEN` | `0x01` | The new celestial object |
+| `RMTOBJECT_OPEN` | `0x01` | The new terrestrial object |
+| `RMPOBJECT_OPEN` | `0x01` | The new physical object |
+| `RMCOBJECT_CLOSE` | `0x02` | `{ }` |
+| `RMTOBJECT_CLOSE` | `0x02` | `{ }` |
+| `RMPOBJECT_CLOSE` | `0x02` | `{ }` |
+
+An open event's child is the full [object JSON](./Core-Concepts#object-json), with `ObjectHead.wFlags` = `0x10`. A close also deletes all of the child's descendants, without events of their own.
+
+Moving an object to a new parent (`set_RMPObject_Parent`) produces a close on the old parent followed by an open on the new one.
 
 ## Event Flags
 
-The `wFlags` field indicates the type of change:
+| Flag | Value | Meaning |
+|------|-------|---------|
+| Open | `0x01` | A child was added |
+| Close | `0x02` | A child was removed |
+| Partial | `0x10` | A change to the object itself |
 
-| Flag | Value | Description |
-|------|-------|-------------|
-| `OPEN` | 0x01 | Object was created |
-| `CLOSE` | 0x02 | Object was deleted |
-| `MODIFY` | 0x00 | Object was modified (default) |
+## What etl_Events Returns
 
-## Event Sequencing
+Each event is returned as one JSON object in an `Object` column:
 
-Events have two sequence numbers:
+```json
+{
+  "sType": "NAME",
+  "pControl": {
+    "wClass_Object": 71,
+    "twObjectIx": 42,
+    "wClass_Child": 0,
+    "twChildIx": 0,
+    "wFlags": 16,
+    "twEventIz": 7
+  },
+  "pObject": { "wsName": "New Star Name" },
+  "pChild": { },
+  "pChange": { }
+}
+```
 
-- **twEventIx**: The global event sequence, auto-incremented for each event
-- **twEventIz**: A related event sequence, used to link related events
+`pControl` is built from the RMEvent columns; `pObject`, `pChild` and `pChange` are `sJSON_Object`, `sJSON_Child` and `sJSON_Change`. A second result set holds `nCount`, the number of events still queued.
 
-The `twEventIz` field is particularly important for:
-
-1. **Linking open events to their parent's event** — when you create a child, the parent also gets an event
-2. **Tracking cascading changes** — when one change triggers others
-3. **Grouping related events** — multiple events from a single operation share a `twEventIz`
-
-## The Temporary Event Table
-
-During a procedure's execution, events accumulate in a temporary `#Event` table:
+## Inspecting the Queue
 
 ## Tabs {.tabset}
 
 ### SQL Server
 
 ```sql
-SELECT * INTO #Event FROM dbo.Table_Event()
-```
-
-### MySQL
-
-```sql
-CREATE TEMPORARY TABLE Event (
-    nOrder INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    sType VARCHAR(32) NOT NULL,
-    Self_wClass TINYINT NOT NULL,
-    Self_twObjectIx BIGINT NOT NULL,
-    Child_wClass TINYINT NOT NULL,
-    Child_twObjectIx BIGINT NOT NULL,
-    wFlags SMALLINT NOT NULL,
-    twEventIz BIGINT NOT NULL,
-    sJSON_Object VARCHAR(4000) NOT NULL,
-    sJSON_Child VARCHAR(4000) NOT NULL,
-    sJSON_Change VARCHAR(4000) NOT NULL
-);
-```
-
-##
-
-This allows:
-- Multiple events to be generated in a single procedure
-- Events to be ordered correctly before insertion
-- Rollback if the procedure fails
-
-## Event Procedure Pattern
-
-All `call_*_Event_*` procedures follow a consistent pattern:
-
-## Tabs {.tabset}
-
-### SQL Server
-
-```sql
-CREATE PROCEDURE dbo.call_RMCObject_Event_Name
-(
-    @twRMCObjectIx BIGINT,
-    @Name_wsRMCObjectId NVARCHAR(48)
-)
-AS
-BEGIN
-    SET NOCOUNT ON
-
-    DECLARE @SBO_CLASS_RMCOBJECT INT = 71
-
-    -- Get the object's parent information
-    DECLARE @ObjectHead_Parent_wClass SMALLINT,
-            @ObjectHead_Parent_twObjectIx BIGINT
-
-    SELECT @ObjectHead_Parent_wClass = ObjectHead_Parent_wClass,
-           @ObjectHead_Parent_twObjectIx = ObjectHead_Parent_twObjectIx
-      FROM dbo.RMCObject
-     WHERE ObjectHead_Self_twObjectIx = @twRMCObjectIx
-
-    -- Insert the event
-    INSERT #Event
-           (sType, Self_wClass, Self_twObjectIx, 
-            Child_wClass, Child_twObjectIx, 
-            wFlags, twEventIz, 
-            sJSON_Object, sJSON_Child, sJSON_Change)
-    VALUES ('RMCOBJECT_NAME',
-            @ObjectHead_Parent_wClass,
-            @ObjectHead_Parent_twObjectIx,
-            @SBO_CLASS_RMCOBJECT,
-            @twRMCObjectIx,
-            0,  -- MODIFY flag
-            0,  -- No related event
-            '{ }',
-            '{ }',
-            dbo.Format_Name_C(@Name_wsRMCObjectId))
-END
-```
-
-### MySQL
-
-```sql
-CREATE PROCEDURE call_RMCObject_Event_Name
-(
-    IN twRMCObjectIx BIGINT,
-    IN Name_wsRMCObjectId VARCHAR(48)
-)
-BEGIN
-    DECLARE SBO_CLASS_RMCOBJECT INT DEFAULT 71;
-    
-    DECLARE ObjectHead_Parent_wClass SMALLINT;
-    DECLARE ObjectHead_Parent_twObjectIx BIGINT;
-
-    -- Get the object's parent information
-    SELECT c.ObjectHead_Parent_wClass,
-           c.ObjectHead_Parent_twObjectIx
-      INTO ObjectHead_Parent_wClass,
-           ObjectHead_Parent_twObjectIx
-      FROM RMCObject AS c
-     WHERE c.ObjectHead_Self_twObjectIx = twRMCObjectIx;
-
-    -- Insert the event
-    INSERT INTO Event
-           (sType, Self_wClass, Self_twObjectIx, 
-            Child_wClass, Child_twObjectIx, 
-            wFlags, twEventIz, 
-            sJSON_Object, sJSON_Child, sJSON_Change)
-    VALUES ('RMCOBJECT_NAME',
-            ObjectHead_Parent_wClass,
-            ObjectHead_Parent_twObjectIx,
-            SBO_CLASS_RMCOBJECT,
-            twRMCObjectIx,
-            0,
-            0,
-            '{ }',
-            '{ }',
-            Format_Name_C(Name_wsRMCObjectId));
-END
-```
-
-##
-
-## JSON Formatting Functions
-
-MSF_Map_Db includes helper functions to format data as JSON:
-
-| Function | Description |
-|----------|-------------|
-| `Format_Name_C` | Format celestial object name |
-| `Format_Name_T` | Format terrestrial object name |
-| `Format_Name_P` | Format physical object name |
-| `Format_Type_C` | Format celestial object type |
-| `Format_Type_T` | Format terrestrial object type |
-| `Format_Type_P` | Format physical object type |
-| `Format_Owner` | Format owner information |
-| `Format_Resource` | Format resource reference |
-| `Format_Transform` | Format position/rotation/scale |
-| `Format_Bound` | Format bounding box |
-| `Format_Properties_C` | Format celestial properties |
-| `Format_Properties_T` | Format terrestrial properties |
-| `Format_Orbit_Spin` | Format orbit/spin data |
-| `Format_ObjectHead` | Format object header |
-
-## Client Integration
-
-On the client side (using MVMF), events are received through the Model's notification system:
-
-```javascript
-// Attach to a celestial object model
-var model = client.attach('RMCObject', objectIx);
-
-// Listen for changes
-model.on('change', function(event) {
-    if (event.type === 'RMCOBJECT_NAME') {
-        console.log('Name changed to:', event.change.pName.wsRMCObjectId);
-    }
-});
-
-// Listen for child additions
-model.on('child:open', function(event) {
-    console.log('New child:', event.child);
-});
-
-// Listen for child removals
-model.on('child:close', function(event) {
-    console.log('Child removed:', event.child);
-});
-```
-
-## Best Practices
-
-### Always Use Events
-
-Never modify data directly — always go through `set_*` procedures that generate events. Direct modifications:
-- Won't notify connected clients
-- Won't create an audit trail
-- May leave the system in an inconsistent state
-
-### Keep Events Small
-
-Events should contain only the changed data, not the entire object. This:
-- Reduces network bandwidth
-- Makes it clear what changed
-- Enables efficient client-side updates
-
-### Handle Events Idempotently
-
-Clients should handle events idempotently — applying the same event twice should have the same result as applying it once. This protects against:
-- Network retries
-- Duplicate deliveries
-- Reconnection replays
-
-### Monitor Event Lag
-
-In production, monitor the gap between event generation and delivery. Large lags indicate:
-- Network issues
-- Overloaded clients
-- Database performance problems
-
-## Debugging Events
-
-To inspect recent events:
-
-## Tabs {.tabset}
-
-### SQL Server
-
-```sql
-SELECT TOP 100 
-       twEventIx,
-       sType,
-       Self_wClass,
-       Self_twObjectIx,
-       Child_wClass,
-       Child_twObjectIx,
-       wFlags,
-       sJSON_Change
+SELECT TOP 100 twEventIx, sType, Self_wClass, Self_twObjectIx, Child_wClass, Child_twObjectIx, wFlags, twEventIz, sJSON_Object, sJSON_Child
   FROM dbo.RMEvent
  ORDER BY twEventIx DESC
 ```
@@ -479,20 +153,15 @@ SELECT TOP 100
 ### MySQL
 
 ```sql
-SELECT twEventIx,
-       sType,
-       Self_wClass,
-       Self_twObjectIx,
-       Child_wClass,
-       Child_twObjectIx,
-       wFlags,
-       sJSON_Change
+SELECT twEventIx, sType, Self_wClass, Self_twObjectIx, Child_wClass, Child_twObjectIx, wFlags, twEventIz, sJSON_Object, sJSON_Child
   FROM RMEvent
  ORDER BY twEventIx DESC
  LIMIT 100;
 ```
 
 ##
+
+The queue is normally near empty, since `etl_Events` removes events as it returns them.
 
 ---
 

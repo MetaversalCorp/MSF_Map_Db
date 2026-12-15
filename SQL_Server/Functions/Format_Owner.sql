@@ -23,14 +23,12 @@ GO
 
 CREATE FUNCTION dbo.Format_Owner
 (
-   @twRPersonaIx                BIGINT
+   @twRPersonaIx            BIGINT
 )
 RETURNS NVARCHAR (256)
 AS
 BEGIN
-      RETURN '{ ' + 
-                '"twRPersonaIx": ' + CAST (@twRPersonaIx AS NVARCHAR (16)) +
-             ' }'
+      RETURN ', "twRPersonaIx": ' + CAST (@twRPersonaIx AS NVARCHAR (16))
   END
 GO
 

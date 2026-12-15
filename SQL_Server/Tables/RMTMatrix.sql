@@ -25,7 +25,7 @@ CREATE TABLE dbo.RMTSubsurface
                                                                  --                        Nul      Car      Cyl      Geo
    tnGeometry                          TINYINT    NOT NULL,      --                        0        1        2        3
    dA                                  FLOAT (53) NOT NULL,      -- original coordinates   -        x        angle    latitude
-   dB                                  FLOAT (53) NOT NULL,      -- original coordinates   -        y        y        longitude
+   dB                                  FLOAT (53) NOT NULL,      -- original coordinates   -        y        height   longitude
    dC                                  FLOAT (53) NOT NULL,      -- original coordinates   -        z        radius   radius
 
 -- bnMatrix =  twRMTObjectIx is the         transform for this subsurface

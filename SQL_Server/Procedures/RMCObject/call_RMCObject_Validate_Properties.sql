@@ -54,13 +54,9 @@ BEGIN
 
             IF @Properties_fBrightness IS NULL OR @Properties_fBrightness <> @Properties_fBrightness
                EXEC dbo.call_Error 21, 'Properties_fBrightness is NULL or NaN',   @nError OUTPUT
-       ELSE IF @Properties_fBrightness < 0
-               EXEC dbo.call_Error 21, 'Properties_fBrightness is invalid',       @nError OUTPUT
 
             IF @Properties_fReflectivity IS NULL OR @Properties_fReflectivity <> @Properties_fReflectivity
                EXEC dbo.call_Error 21, 'Properties_fReflectivity is NULL or NaN', @nError OUTPUT
-       ELSE IF @Properties_fReflectivity < 0
-               EXEC dbo.call_Error 21, 'Properties_fReflectivity is invalid',     @nError OUTPUT
 
         RETURN @nError
   END

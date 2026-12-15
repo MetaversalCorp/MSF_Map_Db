@@ -46,7 +46,7 @@ BEGIN
        DECLARE @SBO_CLASS_RMTOBJECT                       INT = 72
        DECLARE @SBO_CLASS_RMPOBJECT                       INT = 73
        DECLARE @MVO_RMTOBJECT_TYPE_SECTOR                 INT = 10
-       DECLARE @RMTOBJECT_OP_CAMPUS_OPEN                  INT = 19
+       DECLARE @RMTOBJECT_OP_CAMPUS_OPEN                  INT = 21
        DECLARE @RMTMATRIX_COORD_NUL                       INT = 0
        DECLARE @RMTMATRIX_COORD_CAR                       INT = 1
        DECLARE @RMTMATRIX_COORD_CYL                       INT = 2
@@ -270,7 +270,7 @@ BEGIN
                             EXEC dbo.call_RMTMatrix_Relative @SBO_CLASS_RMTOBJECT, @twRMTParentIx, @twRMTObjectIx_Open
 
                           SELECT @SBO_CLASS_RMTOBJECT AS wClass,
-                                 @twRMTObjectIx_Open  AS twRMPObjectIx
+                                 @twRMTObjectIx_Open  AS twRMTObjectIx
    
                              SET @bCommit = 1
                     END
@@ -288,7 +288,7 @@ BEGIN
                             '{ "parent":{ "class":', t.ObjectHead_Parent_wClass, ', "object":', t.ObjectHead_Parent_twObjectIx, ' }, ',
                               '"object":{ "class":', t.ObjectHead_Self_wClass, ', "object":', t.ObjectHead_Self_twObjectIx, ' }, ',
                               '"campus":{ "bounds":{ "x":"', dbo.Format_Double (t.Bound_dX), '", "y":"', dbo.Format_Double (t.Bound_dY), '", "z":"', dbo.Format_Double (t.Bound_dZ), '" }, ',
-                                         '"subtype":"', t.Type_bType, '" }, ',
+                                         '"subtype":"', @bSubtype, '" }, ',
                               '"planet":{ "matrix":{ "d00":"', dbo.Format_Double (mp.d00), '", "d01":"', dbo.Format_Double (mp.d01), '", "d02":"', dbo.Format_Double (mp.d02), '", "d03":"', dbo.Format_Double (mp.d03), '", ',
                                                     '"d10":"', dbo.Format_Double (mp.d10), '", "d11":"', dbo.Format_Double (mp.d11), '", "d12":"', dbo.Format_Double (mp.d12), '", "d13":"', dbo.Format_Double (mp.d13), '", ',
                                                     '"d20":"', dbo.Format_Double (mp.d20), '", "d21":"', dbo.Format_Double (mp.d21), '", "d22":"', dbo.Format_Double (mp.d22), '", "d23":"', dbo.Format_Double (mp.d23), '", ',

@@ -30,6 +30,7 @@ CREATE PROCEDURE dbo.set_RMTObject_Fabric_Open
    @Type_bType                   TINYINT,
 -- @Type_bSubtype                TINYINT,
 -- @Type_bFiction                TINYINT,
+-- @Type_bMovable                TINYINT,
    @Owner_twRPersonaIx           BIGINT,
    @Resource_qwResource          BIGINT,
    @Resource_sName               NVARCHAR (48),
@@ -105,7 +106,7 @@ BEGIN
 */
        -- EXEC dbo.call_RMTObject_Validate @twRPersonaIx, @twRMTObjectIx, @ObjectHead_Parent_wClass OUTPUT, @ObjectHead_Parent_twObjectIx OUTPUT, @nError OUTPUT
 
-           SET @Bound_dY         = (@Bound_dX + @Bound_dZ) / 4.0
+           SET @Bound_dZ         = (@Bound_dX + @Bound_dY) / 4.0
 
 DECLARE @nTry   INT = 10,
         @nRetry INT = 1
@@ -137,25 +138,25 @@ DECLARE @nTry   INT = 10,
             IF @nError = 0
          BEGIN
                    EXEC dbo.call_RMTObject_Validate_Name       @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, 0, @Name_wsRMTObjectId, @nError OUTPUT
-                -- EXEC dbo.call_RMPObject_Validate_Type       @SBO_CLASS_RMPOBJECT, 0,              0, @Type_bType, @Type_bSubtype, @Type_bFiction, @nError OUTPUT
+                -- EXEC dbo.call_RMPObject_Validate_Type       @SBO_CLASS_RMPOBJECT, 0,              0, @Type_bType, @Type_bSubtype, @Type_bFiction, @Type_bMovable, @nError OUTPUT
                    EXEC dbo.call_RMPObject_Validate_Owner      @SBO_CLASS_RMPOBJECT, 0,              0, @Owner_twRPersonaIx, @nError OUTPUT
                    EXEC dbo.call_RMPObject_Validate_Resource   @SBO_CLASS_RMPOBJECT, 0,              0, @Resource_qwResource, @Resource_sName, @Resource_sReference, @nError OUTPUT
                 -- EXEC dbo.call_RMTObject_Validate_Transform  @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, 0, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ, @nError OUTPUT
                 -- EXEC dbo.call_RMTObject_Validate_Bound      @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, 0, @Bound_dX, @Bound_dY, @Bound_dZ, @nError OUTPUT
                 -- EXEC dbo.call_RMTObject_Validate_Properties @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, 0, @Properties_bLockToGround, @Properties_bYouth, @Properties_bAdult, @Properties_bAvatar, @nError OUTPUT
 
-                     IF @bCoord = 3 -- @RMTMATRIX_COORD_NUL
+                     IF @bCoord = @RMTMATRIX_COORD_NUL
                         EXEC dbo.call_RMTObject_Validate_Coord_Nul @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, 0, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ, @nError OUTPUT
-                ELSE IF @bCoord = 2 -- @RMTMATRIX_COORD_CAR
+                ELSE IF @bCoord = @RMTMATRIX_COORD_CAR
                         EXEC dbo.call_RMTObject_Validate_Coord_Car @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, 0, @dA, @dB, @dC, @nError OUTPUT
-                ELSE IF @bCoord = 1 -- @RMTMATRIX_COORD_CYL
+                ELSE IF @bCoord = @RMTMATRIX_COORD_CYL
                         EXEC dbo.call_RMTObject_Validate_Coord_Cyl @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, 0, @dA, @dB, @dC, @nError OUTPUT
-                ELSE IF @bCoord = 0 -- @RMTMATRIX_COORD_GEO
+                ELSE IF @bCoord = @RMTMATRIX_COORD_GEO
                         EXEC dbo.call_RMTObject_Validate_Coord_Geo @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, 0, @dA, @dB, @dC, @nError OUTPUT
                    ELSE EXEC dbo.call_Error 99, 'bCoord is invalid', @nError OUTPUT
            END
 
-            IF @nError = 0  AND  @bCoord = 0 -- @RMTMATRIX_COORD_GEO
+            IF @nError = 0  AND  @bCoord = @RMTMATRIX_COORD_GEO
          BEGIN
                 DECLARE @nCount INT
 
@@ -163,24 +164,21 @@ DECLARE @nTry   INT = 10,
                    FROM dbo.RMTSubsurface AS s
                    JOIN dbo.RMTObject     AS o ON o.ObjectHead_Self_twObjectIx = s.twRMTObjectIx
                   WHERE o.Type_bType = 11
-                    AND 2 * @dC * ASIN (SQRT (SQUARE (SIN ((RADIANS (s.dA) - RADIANS (@dA)) / 2)) + (COS (RADIANS (s.dA)) * COS (RADIANS (@dA)) * SQUARE (SIN ((RADIANS (s.dB) - RADIANS (@dB)) / 2))))) < 2500 -- IIF (o.Bound_dX > o.Bound_dZ, o.Bound_dX, o.Bound_dZ) + IIF (@Bound_dX > @Bound_dZ, @Bound_dX, @Bound_dZ)
+                    AND 2 * @dC * ASIN (SQRT (SQUARE (SIN ((RADIANS (s.dA) - RADIANS (@dA)) / 2)) + (COS (RADIANS (s.dA)) * COS (RADIANS (@dA)) * SQUARE (SIN ((RADIANS (s.dB) - RADIANS (@dB)) / 2))))) < 2500 -- (SQRT (SQUARE (o.Bound_dX) + SQUARE (o.Bound_dY)) + SQRT (SQUARE (@Bound_dX) + SQUARE (@Bound_dY))) / 2
 
                      IF @nCount > 0
-  BEGIN
-                        EXEC dbo.call_Error 97, 'Parcel overlaps with another parcel', @nError OUTPUT
-        SET @nRetry = 1
-    END
+                        SET @nRetry = 1
            END
 
-            IF @nError = 0
+            IF @nError = 0  AND  @nRetry = 0
          BEGIN
-                     IF @bCoord = 3 -- @RMTMATRIX_COORD_NUL
+                     IF @bCoord = @RMTMATRIX_COORD_NUL
                         EXEC dbo.call_Error 99, 'bCoord is invalid', @nError OUTPUT
-                ELSE IF @bCoord = 2 -- @RMTMATRIX_COORD_CAR
+                ELSE IF @bCoord = @RMTMATRIX_COORD_CAR
                         EXEC dbo.call_Error 99, 'bCoord is invalid', @nError OUTPUT
-                ELSE IF @bCoord = 1 -- @RMTMATRIX_COORD_CYL
+                ELSE IF @bCoord = @RMTMATRIX_COORD_CYL
                         EXEC dbo.call_Error 99, 'bCoord is invalid', @nError OUTPUT
-                ELSE IF @bCoord = 0 -- @RMTMATRIX_COORD_GEO
+                ELSE IF @bCoord = @RMTMATRIX_COORD_GEO
                         EXEC @twRMTObjectIx = dbo.call_RMTObject_Parent_Geo @twRMTObjectIx_Root, 3, @dA, @dB, @dC -- LAND
                    ELSE EXEC dbo.call_Error 99, 'bCoord is invalid', @nError OUTPUT
 
@@ -188,25 +186,25 @@ DECLARE @nTry   INT = 10,
                         EXEC dbo.call_Error 98, 'Coordinate is not within a mapped land area', @nError OUTPUT
            END
 
-            IF @nError = 0
+            IF @nError = 0  AND  @nRetry = 0
          BEGIN
                    EXEC @bError = dbo.call_RMTObject_Event_RMTObject_Open @twRMTObjectIx, @Name_wsRMTObjectId, @MVO_RMTOBJECT_TYPE_PARCEL, 0, 0,  1,  0, '', '',  0, 0, 0,  0, 0, 0, 1,  1, 1, 1,  @Bound_dX, @Bound_dY, @Bound_dZ,  0, 0, 0, 0,  @twRMTObjectIx_Open OUTPUT
                      IF @bError = 0
                   BEGIN
-                              IF @bCoord = 3 -- @RMTMATRIX_COORD_NUL
+                              IF @bCoord = @RMTMATRIX_COORD_NUL
                                  EXEC dbo.call_RMTMatrix_Nul @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, @twRMTObjectIx_Open,  @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ
-                         ELSE IF @bCoord = 2 -- @RMTMATRIX_COORD_CAR
+                         ELSE IF @bCoord = @RMTMATRIX_COORD_CAR
                                  EXEC dbo.call_RMTMatrix_Car                                       @twRMTObjectIx_Open, @dA, @dB, @dC
-                         ELSE IF @bCoord = 1 -- @RMTMATRIX_COORD_CYL
+                         ELSE IF @bCoord = @RMTMATRIX_COORD_CYL
                                  EXEC dbo.call_RMTMatrix_Cyl                                       @twRMTObjectIx_Open, @dA, @dB, @dC
-                         ELSE IF @bCoord = 0 -- @RMTMATRIX_COORD_GEO
+                         ELSE IF @bCoord = @RMTMATRIX_COORD_GEO
                                  EXEC dbo.call_RMTMatrix_Geo                                       @twRMTObjectIx_Open, @dA, @dB, @dC
 
                             EXEC dbo.call_RMTMatrix_Relative @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, @twRMTObjectIx_Open
 
                           SELECT @Transform_Rotation_dX = 0,
-                                 @Transform_Rotation_dY = SIN (RADIANS (@Transform_Rotate) * 0.5),
-                                 @Transform_Rotation_dZ = 0,
+                                 @Transform_Rotation_dY = 0,
+                                 @Transform_Rotation_dZ = SIN (RADIANS (@Transform_Rotate) * 0.5),
                                  @Transform_Rotation_dW = COS (RADIANS (@Transform_Rotate) * 0.5)
 
                             EXEC @bError = dbo.call_RMTObject_Event_RMPObject_Open @twRMTObjectIx_Open, 'Attachment Point', @Type_bType, 255, 0, 0,  @Owner_twRPersonaIx,  @Resource_qwResource, @Resource_sName, @Resource_sReference,  0, 0, 0,  @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW,  1, 1, 1,  @Bound_dX, @Bound_dY, @Bound_dZ,  @twRMPObjectIx_Open OUTPUT, 0
@@ -223,6 +221,9 @@ DECLARE @nTry   INT = 10,
            END
 
     END -- retry
+
+            IF @nRetry = 1
+               EXEC dbo.call_Error 97, 'Parcel overlaps with another parcel', @nError OUTPUT
        
             IF @bCommit = 1
          BEGIN

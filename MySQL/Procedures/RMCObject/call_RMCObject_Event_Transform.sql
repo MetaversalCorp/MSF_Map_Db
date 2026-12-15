@@ -41,6 +41,7 @@ BEGIN
        DECLARE SBO_CLASS_NULL                             INT DEFAULT 0;
        DECLARE SBO_CLASS_RMCOBJECT                        INT DEFAULT 71;
        DECLARE SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL    INT DEFAULT 0x10;
+       DECLARE OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL          INT DEFAULT 0x10;
 
        DECLARE twEventIz BIGINT;
 
@@ -75,24 +76,7 @@ BEGIN
                                  SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                                  twEventIz,
 
-                                 CONCAT
-                                 (
-                                   '{ ',
-                                     '"pTransform": ',    Format_Transform
-                                                          (
-                                                             Transform_Position_dX,
-                                                             Transform_Position_dY,
-                                                             Transform_Position_dZ,
-                                                             Transform_Rotation_dX,
-                                                             Transform_Rotation_dY,
-                                                             Transform_Rotation_dZ,
-                                                             Transform_Rotation_dW,
-                                                             Transform_Scale_dX,
-                                                             Transform_Scale_dY,
-                                                             Transform_Scale_dZ
-                                                          ),
-                                  ' }'
-                                 ),
+                                 Json_RMCObject (twRMCObjectIx, OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL),
 
                                  '{ }',
 
