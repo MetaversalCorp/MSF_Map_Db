@@ -305,8 +305,8 @@ Updates orbital and rotational parameters.
 | `@sIPAddress` | NVARCHAR(16) | Client IP address |
 | `@twRPersonaIx` | BIGINT | Session persona index |
 | `@twRMCObjectIx` | BIGINT | Object index |
-| `@Orbit_Spin_dtxPeriod` | BIGINT | Period in ticks (1/64 s); negative is retrograde |
-| `@Orbit_Spin_dtxOrigin` | BIGINT | Phase offset in ticks (1/64 s) |
+| `@Orbit_Spin_dttxPeriod` | BIGINT | Period in ticks (1/64 s); negative is retrograde |
+| `@Orbit_Spin_dttxOrigin` | BIGINT | Phase offset in ticks (1/64 s) |
 | `@Orbit_Spin_dA` | FLOAT(53) | Semi-major axis in metres |
 | `@Orbit_Spin_dB` | FLOAT(53) | Semi-minor axis in metres |
 
@@ -319,8 +319,8 @@ EXEC dbo.set_RMCObject_Orbit_Spin
     @sIPAddress = '127.0.0.1',
     @twRPersonaIx = 1,
     @twRMCObjectIx = 4,
-    @Orbit_Spin_dtxPeriod = 2019686400,   -- 365.25 days
-    @Orbit_Spin_dtxOrigin = 0,
+    @Orbit_Spin_dttxPeriod = 2019686400,   -- 365.25 days
+    @Orbit_Spin_dttxOrigin = 0,
     @Orbit_Spin_dA = 149598023000,
     @Orbit_Spin_dB = 149577110000
 ```
@@ -394,8 +394,8 @@ EXEC dbo.set_RMCObject_RMCObject_Open
     @Transform_Scale_dX = 1,
     @Transform_Scale_dY = 1,
     @Transform_Scale_dZ = 1,
-    @Orbit_Spin_dtxPeriod = 151077888,    -- 27.32 days
-    @Orbit_Spin_dtxOrigin = 0,
+    @Orbit_Spin_dttxPeriod = 151077888,    -- 27.32 days
+    @Orbit_Spin_dttxOrigin = 0,
     @Orbit_Spin_dA = 384400000,
     @Orbit_Spin_dB = 383800000,
     @Bound_dX = 60000000,

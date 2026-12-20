@@ -98,8 +98,8 @@ Creates a new celestial object as a child of the root.
 | `@Transform_Position_dX/Y/Z` | FLOAT(53) | Position coordinates |
 | `@Transform_Rotation_dX/Y/Z/W` | FLOAT(53) | Rotation quaternion |
 | `@Transform_Scale_dX/Y/Z` | FLOAT(53) | Scale factors |
-| `@Orbit_Spin_dtxPeriod` | BIGINT | Orbit/spin period in ticks (1/64 s); negative is retrograde |
-| `@Orbit_Spin_dtxOrigin` | BIGINT | Orbit/spin phase offset in ticks (1/64 s) |
+| `@Orbit_Spin_dttxPeriod` | BIGINT | Orbit/spin period in ticks (1/64 s); negative is retrograde |
+| `@Orbit_Spin_dttxOrigin` | BIGINT | Orbit/spin phase offset in ticks (1/64 s) |
 | `@Orbit_Spin_dA` | FLOAT(53) | Orbit semi-major axis in metres |
 | `@Orbit_Spin_dB` | FLOAT(53) | Orbit semi-minor axis in metres |
 | `@Bound_dX/Y/Z` | FLOAT(53) | Bounding box dimensions |
@@ -141,8 +141,8 @@ EXEC dbo.set_RMRoot_RMCObject_Open
     @Transform_Scale_dX = 1,
     @Transform_Scale_dY = 1,
     @Transform_Scale_dZ = 1,
-    @Orbit_Spin_dtxPeriod = 0,
-    @Orbit_Spin_dtxOrigin = 0,
+    @Orbit_Spin_dttxPeriod = 0,
+    @Orbit_Spin_dttxOrigin = 0,
     @Orbit_Spin_dA = 0,
     @Orbit_Spin_dB = 0,
     @Bound_dX = 696340000,     -- Solar radius in metres

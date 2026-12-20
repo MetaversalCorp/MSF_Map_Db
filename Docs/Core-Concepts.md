@@ -127,8 +127,8 @@ Every procedure that returns objects, and every event that carries one, writes t
 | `bMovable` | RMP | 0 = fixed, 1 = movable |
 | `wsName` | all | Name |
 | `twRPersonaIx` | all | Owner |
-| `Orbit` | RMC orbit | `{ "dtxPeriod", "dtxOrigin", "dA", "dB", "d3Precession": [x, y, z], "dv3Axis": [x, y, z] }` |
-| `Spin` | RMC spin | `{ "dtxPeriod", "dtxOrigin" }` |
+| `Orbit` | RMC orbit | `{ "dttxPeriod", "dttxOrigin", "dA", "dB", "d3Precession": [x, y, z], "dv3Axis": [x, y, z] }` |
+| `Spin` | RMC spin | `{ "dttxPeriod", "dttxOrigin" }` |
 | `Ring` | RMC ring | `{ "dInner", "dOuter" }` |
 | `dv3Precession` | RMC body | `[x, y, z]`, axial precession, rad/tick |
 | `dp3Position` | RMC spin or position, RMT, RMP | `[x, y, z]` |
@@ -155,7 +155,7 @@ An orbiting planet system, for example:
   "bType": 11, "bSubtype": 0, "bFiction": 0,
   "wsName": "Earth System",
   "twRPersonaIx": 1,
-  "Orbit": { "dtxPeriod": 2019686400, "dtxOrigin": 0, "dA": 149598023000, "dB": 149577110000, "d3Precession": [0, 0, 0], "dv3Axis": [0, 0, 1] },
+  "Orbit": { "dttxPeriod": 2019686400, "dttxOrigin": 0, "dA": 149598023000, "dB": 149577110000, "d3Precession": [0, 0, 0], "dv3Axis": [0, 0, 1] },
   "dq4Rotation": [0, 0, 0, 1],
   "dd3Scale": [1, 1, 1],
   "dd3Bound": [1500000000, 1500000000, 1500000000],

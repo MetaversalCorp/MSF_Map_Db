@@ -26,8 +26,8 @@ CREATE PROCEDURE dbo.set_RMCObject_Orbit_Spin
    @sIPAddress                   NVARCHAR (16),
    @twRPersonaIx                 BIGINT,
    @twRMCObjectIx                BIGINT,
-   @Orbit_Spin_dtxPeriod         BIGINT,
-   @Orbit_Spin_dtxOrigin         BIGINT,
+   @Orbit_Spin_dttxPeriod        BIGINT,
+   @Orbit_Spin_dttxOrigin        BIGINT,
    @Orbit_Spin_dA                FLOAT (53),
    @Orbit_Spin_dB                FLOAT (53)
 )
@@ -59,12 +59,12 @@ BEGIN
 
             IF @nError = 0
          BEGIN
-                   EXEC dbo.call_RMCObject_Validate_Orbit_Spin @ObjectHead_Parent_wClass, @ObjectHead_Parent_twObjectIx, @twRMCObjectIx, @Orbit_Spin_dtxPeriod, @Orbit_Spin_dtxOrigin, @Orbit_Spin_dA, @Orbit_Spin_dB, @nError OUTPUT
+                   EXEC dbo.call_RMCObject_Validate_Orbit_Spin @ObjectHead_Parent_wClass, @ObjectHead_Parent_twObjectIx, @twRMCObjectIx, @Orbit_Spin_dttxPeriod, @Orbit_Spin_dttxOrigin, @Orbit_Spin_dA, @Orbit_Spin_dB, @nError OUTPUT
            END
 
             IF @nError = 0
          BEGIN
-                   EXEC @bError = dbo.call_RMCObject_Event_Orbit_Spin @twRMCObjectIx, @Orbit_Spin_dtxPeriod, @Orbit_Spin_dtxOrigin, @Orbit_Spin_dA, @Orbit_Spin_dB
+                   EXEC @bError = dbo.call_RMCObject_Event_Orbit_Spin @twRMCObjectIx, @Orbit_Spin_dttxPeriod, @Orbit_Spin_dttxOrigin, @Orbit_Spin_dA, @Orbit_Spin_dB
                      IF @bError = 0
                   BEGIN
                         SET @bCommit = 1

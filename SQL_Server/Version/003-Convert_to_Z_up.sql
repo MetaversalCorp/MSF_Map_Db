@@ -18,7 +18,7 @@
 
 /******************************************************************************************************************************/
 
--- Converts every object from Y-up to Z-up, renames the celestial orbit/spin times to dtx, renumbers the celestial types
+-- Converts every object from Y-up to Z-up, renames the celestial orbit/spin times to dttx, renumbers the celestial types
 -- and renames terrestrial type 1 to Mantle.  Runs in one transaction: any error rolls everything back.
 --
 -- Local frame  (x, y, z) -> (x, -z, y)    up +Y -> +Z, north -Z -> +Y, east +X stays +X
@@ -101,8 +101,8 @@
 
                             -- Celestial objects
 
-                           EXEC sp_rename 'dbo.RMCObject.Orbit_Spin_tmPeriod', 'Orbit_Spin_dtxPeriod', 'COLUMN';
-                           EXEC sp_rename 'dbo.RMCObject.Orbit_Spin_tmOrigin', 'Orbit_Spin_dtxOrigin', 'COLUMN';
+                           EXEC sp_rename 'dbo.RMCObject.Orbit_Spin_tmPeriod', 'Orbit_Spin_dttxPeriod', 'COLUMN';
+                           EXEC sp_rename 'dbo.RMCObject.Orbit_Spin_tmOrigin', 'Orbit_Spin_dttxOrigin', 'COLUMN';
 
                          UPDATE dbo.RMCObject
                             SET Type_bType            = CASE Type_bType
@@ -296,7 +296,7 @@
 
                          INSERT dbo.Version
                                 ( nVersion, sDescription )
-                         VALUES ( 3,        'Convert to Z-up, rename tm to dtx, renumber celestial types');
+                         VALUES ( 3,        'Convert to Z-up, rename tm to dttx, renumber celestial types');
 
                          COMMIT TRANSACTION
                     END TRY

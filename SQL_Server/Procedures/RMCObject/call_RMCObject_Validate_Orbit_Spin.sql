@@ -26,8 +26,8 @@ CREATE PROCEDURE dbo.call_RMCObject_Validate_Orbit_Spin
    @ObjectHead_Parent_wClass     SMALLINT,
    @ObjectHead_Parent_twObjectIx BIGINT,
    @twRMCObjectIx                BIGINT,
-   @Orbit_Spin_dtxPeriod         BIGINT,
-   @Orbit_Spin_dtxOrigin         BIGINT,
+   @Orbit_Spin_dttxPeriod        BIGINT,
+   @Orbit_Spin_dttxOrigin        BIGINT,
    @Orbit_Spin_dA                FLOAT (53),
    @Orbit_Spin_dB                FLOAT (53),
    @nError                       INT = 0         OUTPUT
@@ -41,13 +41,13 @@ BEGIN
 
             -- a negative period turns the other way (retrograde)
 
-            IF @Orbit_Spin_dtxPeriod IS NULL
-               EXEC dbo.call_Error 21, 'Orbit_Spin_dtxPeriod is NULL',    @nError OUTPUT
+            IF @Orbit_Spin_dttxPeriod IS NULL
+               EXEC dbo.call_Error 21, 'Orbit_Spin_dttxPeriod is NULL',    @nError OUTPUT
 
-            IF @Orbit_Spin_dtxOrigin IS NULL
-               EXEC dbo.call_Error 21, 'Orbit_Spin_dtxOrigin is NULL',    @nError OUTPUT
-       ELSE IF @Orbit_Spin_dtxOrigin NOT BETWEEN 0 AND ABS (@Orbit_Spin_dtxPeriod)
-               EXEC dbo.call_Error 21, 'Orbit_Spin_dtxOrigin is invalid', @nError OUTPUT
+            IF @Orbit_Spin_dttxOrigin IS NULL
+               EXEC dbo.call_Error 21, 'Orbit_Spin_dttxOrigin is NULL',    @nError OUTPUT
+       ELSE IF @Orbit_Spin_dttxOrigin NOT BETWEEN 0 AND ABS (@Orbit_Spin_dttxPeriod)
+               EXEC dbo.call_Error 21, 'Orbit_Spin_dttxOrigin is invalid', @nError OUTPUT
 
             IF @Orbit_Spin_dA IS NULL OR @Orbit_Spin_dA <> @Orbit_Spin_dA
                EXEC dbo.call_Error 21, 'Orbit_Spin_dA is NULL or NaN',   @nError OUTPUT

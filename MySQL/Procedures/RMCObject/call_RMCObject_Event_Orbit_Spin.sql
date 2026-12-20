@@ -25,8 +25,8 @@ DELIMITER $$
 CREATE PROCEDURE call_RMCObject_Event_Orbit_Spin
 (
    IN    twRMCObjectIx                 BIGINT,
-   IN    Orbit_Spin_dtxPeriod          BIGINT,
-   IN    Orbit_Spin_dtxOrigin          BIGINT,
+   IN    Orbit_Spin_dttxPeriod         BIGINT,
+   IN    Orbit_Spin_dttxOrigin         BIGINT,
    IN    Orbit_Spin_dA                 DOUBLE,
    IN    Orbit_Spin_dB                 DOUBLE,
    OUT   bError                        INT
@@ -43,10 +43,10 @@ BEGIN
             IF bError = 0
           THEN
                  UPDATE RMCObject AS o
-                    SET o.Orbit_Spin_dtxPeriod = Orbit_Spin_dtxPeriod,
-                        o.Orbit_Spin_dtxOrigin = Orbit_Spin_dtxOrigin,
-                        o.Orbit_Spin_dA       = Orbit_Spin_dA,
-                        o.Orbit_Spin_dB       = Orbit_Spin_dB
+                    SET o.Orbit_Spin_dttxPeriod = Orbit_Spin_dttxPeriod,
+                        o.Orbit_Spin_dttxOrigin = Orbit_Spin_dttxOrigin,
+                       o.Orbit_Spin_dA        = Orbit_Spin_dA,
+                       o.Orbit_Spin_dB        = Orbit_Spin_dB
                   WHERE o.ObjectHead_Self_twObjectIx = twRMCObjectIx;
   
                     SET bError = IF (ROW_COUNT () = 1, 0, 1);

@@ -26,8 +26,8 @@ GO
 
 CREATE FUNCTION dbo.Format_Orbit
 (
-   @dtxPeriod                BIGINT,
-   @dtxOrigin                BIGINT,
+   @dttxPeriod               BIGINT,
+   @dttxOrigin               BIGINT,
    @dA                       FLOAT (53),
    @dB                       FLOAT (53),
    @Precession_dX            FLOAT (53),
@@ -43,8 +43,8 @@ BEGIN
 
       RETURN ', "Orbit": ' +
                 '{ ' +
-                   '"dtxPeriod": '    + CAST (@dtxPeriod AS NVARCHAR (32))                                  +
-                 ', "dtxOrigin": '    + CAST (@dtxOrigin AS NVARCHAR (32))                                  +
+                   '"dttxPeriod": '   + CAST (@dttxPeriod AS NVARCHAR (32))                                 +
+                 ', "dttxOrigin": '   + CAST (@dttxOrigin AS NVARCHAR (32))                                 +
                  ', "dA": '           + dbo.Format_Double  (@dA)                                            +
                  ', "dB": '           + dbo.Format_Double  (@dB)                                            +
                  ', "d3Precession": ' + dbo.Format_Double3 (@Precession_dX, @Precession_dY, @Precession_dZ) +
@@ -58,16 +58,16 @@ GO
 
 CREATE FUNCTION dbo.Format_Spin
 (
-   @dtxPeriod                BIGINT,
-   @dtxOrigin                BIGINT
+   @dttxPeriod               BIGINT,
+   @dttxOrigin               BIGINT
 )
 RETURNS NVARCHAR (256)
 AS
 BEGIN
       RETURN ', "Spin": ' +
                 '{ ' +
-                   '"dtxPeriod": ' + CAST (@dtxPeriod AS NVARCHAR (32)) +
-                 ', "dtxOrigin": ' + CAST (@dtxOrigin AS NVARCHAR (32)) +
+                   '"dttxPeriod": ' + CAST (@dttxPeriod AS NVARCHAR (32)) +
+                 ', "dttxOrigin": ' + CAST (@dttxOrigin AS NVARCHAR (32)) +
                ' }'
   END
 GO

@@ -26,8 +26,8 @@ DELIMITER $$
 
 CREATE FUNCTION Format_Orbit
 (
-   dtxPeriod                BIGINT,
-   dtxOrigin                BIGINT,
+   dttxPeriod               BIGINT,
+   dttxOrigin               BIGINT,
    dA                       DOUBLE,
    dB                       DOUBLE,
    Precession_dX            DOUBLE,
@@ -45,8 +45,8 @@ BEGIN
              (
                 ', "Orbit": ',
                 '{ ',
-                   '"dtxPeriod": ',    CAST(dtxPeriod AS CHAR),
-                 ', "dtxOrigin": ',    CAST(dtxOrigin AS CHAR),
+                   '"dttxPeriod": ',   CAST(dttxPeriod AS CHAR),
+                 ', "dttxOrigin": ',   CAST(dttxOrigin AS CHAR),
                  ', "dA": ',           Format_Double  (dA),
                  ', "dB": ',           Format_Double  (dB),
                  ', "d3Precession": ', Format_Double3 (Precession_dX, Precession_dY, Precession_dZ),
@@ -63,13 +63,13 @@ DELIMITER $$
 
 CREATE FUNCTION Format_Spin
 (
-   dtxPeriod                BIGINT,
-   dtxOrigin                BIGINT
+   dttxPeriod               BIGINT,
+   dttxOrigin               BIGINT
 )
 RETURNS VARCHAR (256)
 DETERMINISTIC
 BEGIN
-      RETURN CONCAT (', "Spin": { "dtxPeriod": ', CAST(dtxPeriod AS CHAR), ', "dtxOrigin": ', CAST(dtxOrigin AS CHAR), ' }');
+      RETURN CONCAT (', "Spin": { "dttxPeriod": ', CAST(dttxPeriod AS CHAR), ', "dttxOrigin": ', CAST(dttxOrigin AS CHAR), ' }');
 END$$
   
 DELIMITER ;

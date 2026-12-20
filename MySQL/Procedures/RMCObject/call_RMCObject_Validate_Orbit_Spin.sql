@@ -27,8 +27,8 @@ CREATE PROCEDURE call_RMCObject_Validate_Orbit_Spin
    IN    ObjectHead_Parent_wClass      SMALLINT,
    IN    ObjectHead_Parent_twObjectIx  BIGINT,
    IN    twRMCObjectIx                 BIGINT,
-   IN    Orbit_Spin_dtxPeriod          BIGINT,
-   IN    Orbit_Spin_dtxOrigin          BIGINT,
+   IN    Orbit_Spin_dttxPeriod         BIGINT,
+   IN    Orbit_Spin_dttxOrigin         BIGINT,
    IN    Orbit_Spin_dA                 DOUBLE,
    IN    Orbit_Spin_dB                 DOUBLE,
    INOUT nError                        INT
@@ -36,17 +36,17 @@ CREATE PROCEDURE call_RMCObject_Validate_Orbit_Spin
 BEGIN
             -- a negative period turns the other way (retrograde)
 
-            IF Orbit_Spin_dtxPeriod IS NULL
+            IF Orbit_Spin_dttxPeriod IS NULL
           THEN
-                   CALL call_Error (21, 'Orbit_Spin_dtxPeriod is NULL',    nError);
+                   CALL call_Error (21, 'Orbit_Spin_dttxPeriod is NULL',    nError);
         END IF ;
 
-            IF Orbit_Spin_dtxOrigin IS NULL
+            IF Orbit_Spin_dttxOrigin IS NULL
           THEN
-                   CALL call_Error (21, 'Orbit_Spin_dtxOrigin is NULL',     nError);
-        ELSEIF Orbit_Spin_dtxOrigin NOT BETWEEN 0 AND ABS (Orbit_Spin_dtxPeriod)
+                   CALL call_Error (21, 'Orbit_Spin_dttxOrigin is NULL',     nError);
+        ELSEIF Orbit_Spin_dttxOrigin NOT BETWEEN 0 AND ABS (Orbit_Spin_dttxPeriod)
           THEN
-                   CALL call_Error (21, 'Orbit_Spin_dtxOrigin is invalid',  nError);
+                   CALL call_Error (21, 'Orbit_Spin_dttxOrigin is invalid',  nError);
         END IF ;
 
             IF Orbit_Spin_dA IS NULL OR Orbit_Spin_dA <> Orbit_Spin_dA

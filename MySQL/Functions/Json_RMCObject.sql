@@ -53,9 +53,9 @@ BEGIN
                          + (SELECT COUNT(*) FROM RMTObject WHERE ObjectHead_Parent_wClass = SBO_CLASS_RMCOBJECT AND ObjectHead_Parent_twObjectIx = twRMCObjectIx);
 
         SELECT CASE
-                  WHEN c.Orbit_Spin_dtxPeriod <> 0  AND  c.Orbit_Spin_dA > 0  AND  c.Orbit_Spin_dB > 0  THEN FORM_ORBIT
-                  WHEN c.Orbit_Spin_dtxPeriod <> 0  AND  c.Orbit_Spin_dA = 0  AND  c.Orbit_Spin_dB = 0  THEN FORM_SPIN
-                  WHEN c.Orbit_Spin_dtxPeriod  = 0  AND  c.Orbit_Spin_dA > 0  AND  c.Orbit_Spin_dB > 0  THEN FORM_RING
+                  WHEN c.Orbit_Spin_dttxPeriod <> 0  AND  c.Orbit_Spin_dA > 0  AND  c.Orbit_Spin_dB > 0  THEN FORM_ORBIT
+                  WHEN c.Orbit_Spin_dttxPeriod <> 0  AND  c.Orbit_Spin_dA = 0  AND  c.Orbit_Spin_dB = 0  THEN FORM_SPIN
+                  WHEN c.Orbit_Spin_dttxPeriod  = 0  AND  c.Orbit_Spin_dA > 0  AND  c.Orbit_Spin_dB > 0  THEN FORM_RING
                   WHEN c.Type_bType IN (MVO_RMCOBJECT_TYPE_STAR, MVO_RMCOBJECT_TYPE_PLANET, MVO_RMCOBJECT_TYPE_MOON, MVO_RMCOBJECT_TYPE_DEBRIS, MVO_RMCOBJECT_TYPE_SATELLITE)
                                                                                                          THEN FORM_PRECESSION
                   ELSE                                                                                        FORM_POSITION
@@ -90,8 +90,8 @@ BEGIN
                        WHEN FORM_ORBIT
                        THEN Format_Orbit
                             (
-                               c.Orbit_Spin_dtxPeriod,
-                               c.Orbit_Spin_dtxOrigin,
+                               c.Orbit_Spin_dttxPeriod,
+                               c.Orbit_Spin_dttxOrigin,
                                c.Orbit_Spin_dA,
                                c.Orbit_Spin_dB,
                                c.Transform_Position_dX,
@@ -105,8 +105,8 @@ BEGIN
                             (
                                Format_Spin
                                (
-                                  c.Orbit_Spin_dtxPeriod,
-                                  c.Orbit_Spin_dtxOrigin
+                                  c.Orbit_Spin_dttxPeriod,
+                                  c.Orbit_Spin_dttxOrigin
                                ),
                                Format_Position
                                (

@@ -52,8 +52,8 @@ Celestial objects: everything from the universe down to a body's surface.
 | `Transform_Position_dX/dY/dZ` | FLOAT(53) | Position, or precession rates (see below) |
 | `Transform_Rotation_dX/dY/dZ/dW` | FLOAT(53) | Rotation quaternion |
 | `Transform_Scale_dX/dY/dZ` | FLOAT(53) | Scale |
-| `Orbit_Spin_dtxPeriod` | BIGINT | Orbit or spin period, in ticks of 1/64 s |
-| `Orbit_Spin_dtxOrigin` | BIGINT | Orbit or spin phase offset, in ticks of 1/64 s |
+| `Orbit_Spin_dttxPeriod` | BIGINT | Orbit or spin period, in ticks of 1/64 s |
+| `Orbit_Spin_dttxOrigin` | BIGINT | Orbit or spin phase offset, in ticks of 1/64 s |
 | `Orbit_Spin_dA` | FLOAT(53) | Orbit semi-major axis, or ring outer radius (m) |
 | `Orbit_Spin_dB` | FLOAT(53) | Orbit semi-minor axis, or ring inner radius (m) |
 | `Bound_dX/dY/dZ` | FLOAT(53) | Bound semi-axes about the origin (m) |
@@ -67,13 +67,13 @@ Several celestial columns mean different things depending on the row. The row's 
 
 | Form | When | Meaning |
 |------|------|---------|
-| Orbit | `dtxPeriod` <> 0, `dA` > 0, `dB` > 0 | An orbiting system. `dA`/`dB` are the ellipse's semi-axes, the Position columns are the orbit's precession rates (rad/tick), and `fBrightness`/`fReflectivity` are the X and Y of the node axis (Z is derived). |
-| Spin | `dtxPeriod` <> 0, `dA` = `dB` = 0 | A spinning surface. A negative period spins retrograde. Position is a real position. |
-| Ring | `dtxPeriod` = 0, `dA` > 0, `dB` > 0 | A ring, `dB` inner radius to `dA` outer radius. |
+| Orbit | `dttxPeriod` <> 0, `dA` > 0, `dB` > 0 | An orbiting system. `dA`/`dB` are the ellipse's semi-axes, the Position columns are the orbit's precession rates (rad/tick), and `fBrightness`/`fReflectivity` are the X and Y of the node axis (Z is derived). |
+| Spin | `dttxPeriod` <> 0, `dA` = `dB` = 0 | A spinning surface. A negative period spins retrograde. Position is a real position. |
+| Ring | `dttxPeriod` = 0, `dA` > 0, `dB` > 0 | A ring, `dB` inner radius to `dA` outer radius. |
 | Precession | A body: star (10), planet (12), moon (14), debris (16) or satellite (18) | The Position columns are the body's axial precession rates (rad/tick). |
 | Position | Anything else | Position is a real position. |
 
-Orbit and spin phases are measured from J2000.0 (2000-01-01 12:00:00 TT): the phase at time t is `(dtxOrigin + t) mod dtxPeriod`, with t in ticks since J2000.0.
+Orbit and spin phases are measured from J2000.0 (2000-01-01 12:00:00 TT): the phase at time t is `(dttxOrigin + t) mod dttxPeriod`, with t in ticks since J2000.0.
 
 ### RMTObject
 
@@ -203,7 +203,7 @@ One row per upgrade script applied.
 | 0 | Initialize database |
 | 1 | Copy data from the old database |
 | 2 | Rename `tmStart` to `tmOrigin` |
-| 3 | Convert to Z-up, rename `tm` to `dtx`, renumber the celestial types |
+| 3 | Convert to Z-up, rename `tm` to `dttx`, renumber the celestial types |
 
 ---
 

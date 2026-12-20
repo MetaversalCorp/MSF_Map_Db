@@ -47,8 +47,8 @@ Celestial objects form the first tier of the spatial hierarchy. They represent:
 | `Transform_Position_dX/Y/Z` | FLOAT(53) | Position relative to parent, or precession rates |
 | `Transform_Rotation_dX/Y/Z/W` | FLOAT(53) | Rotation quaternion |
 | `Transform_Scale_dX/Y/Z` | FLOAT(53) | Scale factors |
-| `Orbit_Spin_dtxPeriod` | BIGINT | Orbit or spin period in ticks (1/64 s); negative is retrograde |
-| `Orbit_Spin_dtxOrigin` | BIGINT | Orbit or spin phase offset in ticks (1/64 s) |
+| `Orbit_Spin_dttxPeriod` | BIGINT | Orbit or spin period in ticks (1/64 s); negative is retrograde |
+| `Orbit_Spin_dttxOrigin` | BIGINT | Orbit or spin phase offset in ticks (1/64 s) |
 | `Orbit_Spin_dA` | FLOAT(53) | Semi-major axis, or a ring's outer radius (m) |
 | `Orbit_Spin_dB` | FLOAT(53) | Semi-minor axis, or a ring's inner radius (m) |
 | `Bound_dX/Y/Z` | FLOAT(53) | Bound semi-axes about the origin (m) |
@@ -135,8 +135,8 @@ EXEC dbo.set_RMRoot_RMCObject_Open
     @Transform_Scale_dX = 1,
     @Transform_Scale_dY = 1,
     @Transform_Scale_dZ = 1,
-    @Orbit_Spin_dtxPeriod = 0,
-    @Orbit_Spin_dtxOrigin = 0,
+    @Orbit_Spin_dttxPeriod = 0,
+    @Orbit_Spin_dttxOrigin = 0,
     @Orbit_Spin_dA = 0,
     @Orbit_Spin_dB = 0,
     @Bound_dX = 1.5e13,
@@ -171,8 +171,8 @@ EXEC dbo.set_RMCObject_RMCObject_Open
     @Transform_Scale_dX = 1,
     @Transform_Scale_dY = 1,
     @Transform_Scale_dZ = 1,
-    @Orbit_Spin_dtxPeriod = 2019686400,    -- 365.25 days
-    @Orbit_Spin_dtxOrigin = 0,
+    @Orbit_Spin_dttxPeriod = 2019686400,    -- 365.25 days
+    @Orbit_Spin_dttxOrigin = 0,
     @Orbit_Spin_dA = 149598023000,         -- Semi-major axis (m)
     @Orbit_Spin_dB = 149577110000,         -- Semi-minor axis (m)
     @Bound_dX = 1500000000,

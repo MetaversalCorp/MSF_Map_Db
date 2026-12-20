@@ -54,7 +54,7 @@ This page defines terminology and abbreviations used throughout the MSF_Map_Db d
 | **s** | String | VARCHAR/NVARCHAR |
 | **ws** | Wide String | NVARCHAR (Unicode) |
 | **tm** | Time | BIGINT (milliseconds) |
-| **dtx** | Tick Offset | BIGINT (1/64 s ticks; an orbit or spin period or origin) |
+| **dttx** | Terrestrial Tick Offset | BIGINT (1/64 s of TT; an orbit or spin period or origin) |
 | **dt** | DateTime | DATETIME2 |
 | **tn** | Tiny Number | TINYINT |
 

@@ -34,7 +34,7 @@ MVMF (client) <--> MSF_Map_Svc (service) <--> MSF_Map_Db (this project)
 
 ### Coordinate Frame
 
-Every object's position, rotation, scale and bound are in metres in a right-handed, Z-up frame. A terrestrial object's local frame has +X east, +Y north and +Z up; a bound's Z is its height. Orbit and spin periods and origins (`dtx`) are 64-bit counts of 1/64 s ticks.
+Every object's position, rotation, scale and bound are in metres in a right-handed, Z-up frame. A terrestrial object's local frame has +X east, +Y north and +Z up; a bound's Z is its height. Orbit and spin periods and origins (`dttx`) are 64-bit counts of 1/64 s ticks.
 
 Objects are returned as JSON (`ObjectHead`, then `bType`, `wsName`, `dp3Position`, `dq4Rotation`, `dd3Scale`, `dd3Bound` and so on); see the [Event System](https://omb.wiki/en/MSF_Map_Db/Event-System) and [Core Concepts](https://omb.wiki/en/MSF_Map_Db/Core-Concepts) pages.
 

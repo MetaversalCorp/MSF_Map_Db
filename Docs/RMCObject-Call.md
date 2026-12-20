@@ -305,8 +305,8 @@ Generates an event when orbital parameters change. Updates the database and inse
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `@twRMCObjectIx` | BIGINT | Object index |
-| `@Orbit_Spin_dtxPeriod` | BIGINT | Period in ticks (1/64 s); negative is retrograde |
-| `@Orbit_Spin_dtxOrigin` | BIGINT | Phase offset in ticks (1/64 s) |
+| `@Orbit_Spin_dttxPeriod` | BIGINT | Period in ticks (1/64 s); negative is retrograde |
+| `@Orbit_Spin_dttxOrigin` | BIGINT | Phase offset in ticks (1/64 s) |
 | `@Orbit_Spin_dA` | FLOAT(53) | Semi-major axis, or ring outer radius (m) |
 | `@Orbit_Spin_dB` | FLOAT(53) | Semi-minor axis, or ring inner radius (m) |
 
@@ -317,8 +317,8 @@ Generates an event when orbital parameters change. Updates the database and inse
 ```sql
 EXEC dbo.call_RMCObject_Event_Orbit_Spin
     @twRMCObjectIx = 4,
-    @Orbit_Spin_dtxPeriod = 2019686400,   -- 365.25 days
-    @Orbit_Spin_dtxOrigin = 0,
+    @Orbit_Spin_dttxPeriod = 2019686400,   -- 365.25 days
+    @Orbit_Spin_dttxOrigin = 0,
     @Orbit_Spin_dA = 149598023000,
     @Orbit_Spin_dB = 149577110000
 ```
@@ -357,8 +357,8 @@ Generates an event when a new celestial child object is created (e.g., a moon un
 | `@Transform_Position_dX/Y/Z` | FLOAT(53) | Position coordinates |
 | `@Transform_Rotation_dX/Y/Z/W` | FLOAT(53) | Rotation quaternion |
 | `@Transform_Scale_dX/Y/Z` | FLOAT(53) | Scale factors |
-| `@Orbit_Spin_dtxPeriod` | BIGINT | Period in ticks (1/64 s); negative is retrograde |
-| `@Orbit_Spin_dtxOrigin` | BIGINT | Phase offset in ticks (1/64 s) |
+| `@Orbit_Spin_dttxPeriod` | BIGINT | Period in ticks (1/64 s); negative is retrograde |
+| `@Orbit_Spin_dttxOrigin` | BIGINT | Phase offset in ticks (1/64 s) |
 | `@Orbit_Spin_dA` | FLOAT(53) | Semi-major axis, or ring outer radius (m) |
 | `@Orbit_Spin_dB` | FLOAT(53) | Semi-minor axis, or ring inner radius (m) |
 | `@Bound_dX/Y/Z` | FLOAT(53) | Bounding box dimensions |
@@ -396,8 +396,8 @@ EXEC dbo.call_RMCObject_Event_RMCObject_Open
     @Transform_Scale_dX = 1,
     @Transform_Scale_dY = 1,
     @Transform_Scale_dZ = 1,
-    @Orbit_Spin_dtxPeriod = 151077888,    -- 27.32 days
-    @Orbit_Spin_dtxOrigin = 0,
+    @Orbit_Spin_dttxPeriod = 151077888,    -- 27.32 days
+    @Orbit_Spin_dttxOrigin = 0,
     @Orbit_Spin_dA = 384400000,
     @Orbit_Spin_dB = 383800000,
     @Bound_dX = 60000000,
@@ -1030,8 +1030,8 @@ Validates orbital parameters.
 | `@ObjectHead_Parent_wClass` | SMALLINT | Parent class ID |
 | `@ObjectHead_Parent_twObjectIx` | BIGINT | Parent object index |
 | `@twRMCObjectIx` | BIGINT | Object index (0 for new objects) |
-| `@Orbit_Spin_dtxPeriod` | BIGINT | Period in ticks (1/64 s); negative is retrograde |
-| `@Orbit_Spin_dtxOrigin` | BIGINT | Phase offset in ticks (1/64 s) |
+| `@Orbit_Spin_dttxPeriod` | BIGINT | Period in ticks (1/64 s); negative is retrograde |
+| `@Orbit_Spin_dttxOrigin` | BIGINT | Phase offset in ticks (1/64 s) |
 | `@Orbit_Spin_dA` | FLOAT(53) | Semi-major axis, or ring outer radius (m) |
 | `@Orbit_Spin_dB` | FLOAT(53) | Semi-minor axis, or ring inner radius (m) |
 | `@nError` | INT OUTPUT | Error count (default 0) |
@@ -1054,8 +1054,8 @@ EXEC dbo.call_RMCObject_Validate_Orbit_Spin
     @ObjectHead_Parent_wClass = 70,
     @ObjectHead_Parent_twObjectIx = 1,
     @twRMCObjectIx = 0,
-    @Orbit_Spin_dtxPeriod = 2019686400,   -- 365.25 days
-    @Orbit_Spin_dtxOrigin = 0,
+    @Orbit_Spin_dttxPeriod = 2019686400,   -- 365.25 days
+    @Orbit_Spin_dttxOrigin = 0,
     @Orbit_Spin_dA = 149598023000,
     @Orbit_Spin_dB = 149577110000,
     @nError = @nError OUTPUT

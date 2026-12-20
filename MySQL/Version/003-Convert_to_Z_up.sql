@@ -18,7 +18,7 @@
 
 /* ************************************************************************************************************************** */
 
--- Converts every object from Y-up to Z-up, renames the celestial orbit/spin times to dtx, renumbers the celestial types
+-- Converts every object from Y-up to Z-up, renames the celestial orbit/spin times to dttx, renumbers the celestial types
 -- and renames terrestrial type 1 to Mantle.
 --
 -- Local frame  (x, y, z) -> (x, -z, y)    up +Y -> +Z, north -Z -> +Y, east +X stays +X
@@ -100,8 +100,8 @@ BEGIN
                      IF EXISTS (SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE () AND TABLE_NAME = 'RMCObject' AND COLUMN_NAME = 'Orbit_Spin_tmPeriod')
                    THEN
                          ALTER TABLE RMCObject
-                               RENAME COLUMN Orbit_Spin_tmPeriod TO Orbit_Spin_dtxPeriod,
-                               RENAME COLUMN Orbit_Spin_tmOrigin TO Orbit_Spin_dtxOrigin;
+                               RENAME COLUMN Orbit_Spin_tmPeriod TO Orbit_Spin_dttxPeriod,
+                               RENAME COLUMN Orbit_Spin_tmOrigin TO Orbit_Spin_dttxOrigin;
                  END IF ;
 
                   START TRANSACTION;
@@ -413,7 +413,7 @@ BEGIN
 
                  INSERT INTO Version
                         ( nVersion, sDescription )
-                 VALUES ( 3,        'Convert to Z-up, rename tm to dtx, renumber celestial types');
+                 VALUES ( 3,        'Convert to Z-up, rename tm to dttx, renumber celestial types');
 
                  COMMIT;
         END IF ;
