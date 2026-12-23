@@ -84,7 +84,7 @@ CALL call_RMTObject_Event_Type(100, 8, 0, 0);
 
 ### call_RMTObject_Event_Owner
 
-Generates an event when ownership of the terrestrial object changes. Updates the database and inserts an event record into the `#Event` temporary table.
+Changes the owner of the terrestrial object. The owner is not sent to clients, so no event is recorded and `ObjectHead_twEventIz` does not advance.
 
 #### Parameters
 
@@ -106,16 +106,10 @@ EXEC dbo.call_RMTObject_Event_Owner
 ##### MySQL
 
 ```sql
-CALL call_RMTObject_Event_Owner(100, 2);
+CALL call_RMTObject_Event_Owner(100, 2, @bError);
 ```
 
 ####
-
-#### Generated Event
-
-```json
-{ "twRPersonaIx": 2 }
-```
 
 ---
 
@@ -252,6 +246,8 @@ CALL call_RMTObject_Event_Resource(
 ####
 
 #### Generated Event
+
+An attachment point (subtype 255) writes `sAttachment` instead of `Resource`:
 
 ```json
 { "Resource": { "qwResource": 3001, "sName": "nyc_terrain", "sReference": "terrain/cities/nyc_heightmap.bin" } }

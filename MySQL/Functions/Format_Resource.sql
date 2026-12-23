@@ -20,31 +20,19 @@
 
 DROP FUNCTION IF EXISTS Format_Attachment;
 
-DELIMITER $$
-
-CREATE FUNCTION Format_Attachment
-(
-   sReference               VARCHAR (128)
-)
-RETURNS VARCHAR (256)
-DETERMINISTIC
-BEGIN
-      RETURN CONCAT (', "sAttachment": "', sReference, '"');
-END$$
-  
-DELIMITER ;
-
 DROP FUNCTION IF EXISTS Format_Resource;
 
 DELIMITER $$
 
+-- An attachment point (subtype 255) sends its reference as sAttachment; everything else sends a Resource.
 CREATE FUNCTION Format_Resource
 (
+   bSubtype                 TINYINT UNSIGNED,
    qwResource               BIGINT,
    sName                    VARCHAR (48),
    sReference               VARCHAR (128)
 )
-RETURNS VARCHAR (512)
+RETURNS VARCHAR (2048)
 DETERMINISTIC
 BEGIN
        DECLARE n        INT;
@@ -61,14 +49,19 @@ BEGIN
                  END IF ;
         END IF ;
 
-        RETURN CONCAT
+        RETURN IF
                (
-                  ', "Resource": ',
-                  '{ ',
-                     '"qwResource": ',  CAST(qwResource AS CHAR),
-                   ', "sName": "',      sName_,
-                  '", "sReference": "', sReference,
-                  '" }'
+                  bSubtype = 255,
+                  CONCAT (', "sAttachment": ', Format_Json_String (sReference)),
+                  CONCAT
+                  (
+                     ', "Resource": ',
+                     '{ ',
+                        '"qwResource": ',  CAST(qwResource AS CHAR),
+                      ', "sName": ',       Format_Json_String (sName_),
+                      ', "sReference": ',  Format_Json_String (sReference),
+                     ' }'
+                  )
                );
 END$$
   

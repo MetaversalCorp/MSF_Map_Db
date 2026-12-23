@@ -73,8 +73,11 @@ BEGIN
             IF @Type_bType IS NULL
                EXEC dbo.call_Error 21, 'Type_bType is NULL',       @nError OUTPUT
 
+            -- An attachment point (subtype 255) keeps its reference in the Resource columns.
             IF @Type_bSubtype IS NULL
                EXEC dbo.call_Error 21, 'Type_bSubtype is NULL',    @nError OUTPUT
+       ELSE IF @twRMTObjectIx > 0  AND  IIF (@Type_bSubtype = 255, 1, 0) <> IIF (@Self_bSubtype = 255, 1, 0)
+               EXEC dbo.call_Error 21, 'Type_bSubtype can''t change to or from 255', @nError OUTPUT
 
             IF @Type_bFiction IS NULL
                EXEC dbo.call_Error 21, 'Type_bFiction is NULL',    @nError OUTPUT

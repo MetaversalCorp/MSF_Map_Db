@@ -59,16 +59,22 @@
 
 -- RMCObject
 
+       DECLARE @MVO_RMCOBJECT_TYPE_STAR                   INT = 10
+       DECLARE @MVO_RMCOBJECT_TYPE_PLANET                 INT = 12
+       DECLARE @MVO_RMCOBJECT_TYPE_MOON                   INT = 14
+       DECLARE @MVO_RMCOBJECT_TYPE_DEBRIS                 INT = 16
        DECLARE @MVO_RMCOBJECT_TYPE_SATELLITE              INT = 18
        DECLARE @MVO_RMCOBJECT_TYPE_SURFACE                INT = 20
+
+       DECLARE @MVO_RMCOBJECT_SUBTYPE_DEBRIS_RING         INT = 1
 
        DECLARE @RMCOBJECT_OP_NULL                         INT = 0
        DECLARE @RMCOBJECT_OP_NAME                         INT = 1
        DECLARE @RMCOBJECT_OP_TYPE                         INT = 2
        DECLARE @RMCOBJECT_OP_OWNER                        INT = 3
        DECLARE @RMCOBJECT_OP_RESOURCE                     INT = 4
-       DECLARE @RMCOBJECT_OP_TRANSFORM                    INT = 5
-       DECLARE @RMCOBJECT_OP_ORBIT_SPIN                   INT = 6
+    -- DECLARE @RMCOBJECT_OP_TRANSFORM                    INT = 5
+    -- DECLARE @RMCOBJECT_OP_ORBIT_SPIN                   INT = 6
        DECLARE @RMCOBJECT_OP_BOUND                        INT = 7
        DECLARE @RMCOBJECT_OP_PROPERTIES                   INT = 8
     -- DECLARE @RMCOBJECT_OP_RMROOT_OPEN                  INT = 9
@@ -79,6 +85,13 @@
        DECLARE @RMCOBJECT_OP_RMTOBJECT_CLOSE              INT = 14
     -- DECLARE @RMCOBJECT_OP_RMPOBJECT_OPEN               INT = 15
     -- DECLARE @RMCOBJECT_OP_RMPOBJECT_CLOSE              INT = 16
+       DECLARE @RMCOBJECT_OP_POSITION                     INT = 17
+       DECLARE @RMCOBJECT_OP_ORBIT                        INT = 18
+       DECLARE @RMCOBJECT_OP_SPIN                         INT = 19
+       DECLARE @RMCOBJECT_OP_RING                         INT = 20
+       DECLARE @RMCOBJECT_OP_ROTATION                     INT = 21
+       DECLARE @RMCOBJECT_OP_SCALE                        INT = 22
+       DECLARE @RMCOBJECT_OP_PRECESSION                   INT = 23
 
 -- RMTObject
 

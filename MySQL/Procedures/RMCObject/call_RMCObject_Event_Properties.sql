@@ -36,19 +36,19 @@ BEGIN
        DECLARE SBO_CLASS_NULL                             INT DEFAULT 0;
        DECLARE SBO_CLASS_RMCOBJECT                        INT DEFAULT 71;
        DECLARE SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL    INT DEFAULT 0x10;
-       DECLARE OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL          INT DEFAULT 0x10;
 
        DECLARE twEventIz BIGINT;
 
           CALL call_RMCObject_Event (twRMCObjectIx, twEventIz, bError);
             IF bError = 0
           THEN
+                 -- fBrightness and fReflectivity hold an orbit's axis, which only set_RMCObject_Orbit changes.
                  UPDATE RMCObject AS o
                     SET o.Properties_fMass         = Properties_fMass,
                         o.Properties_fGravity      = Properties_fGravity,
                         o.Properties_fColor        = Properties_fColor,
-                        o.Properties_fBrightness   = Properties_fBrightness,
-                        o.Properties_fReflectivity = Properties_fReflectivity
+                        o.Properties_fBrightness   = IF (o.Orbit_Spin_dttxPeriod <> 0  AND  o.Orbit_Spin_dA > 0  AND  o.Orbit_Spin_dB > 0, o.Properties_fBrightness,   Properties_fBrightness),
+                        o.Properties_fReflectivity = IF (o.Orbit_Spin_dttxPeriod <> 0  AND  o.Orbit_Spin_dA > 0  AND  o.Orbit_Spin_dB > 0, o.Properties_fReflectivity, Properties_fReflectivity)
                   WHERE o.ObjectHead_Self_twObjectIx = twRMCObjectIx;
 
                     SET bError = IF (ROW_COUNT () = 1, 0, 1);
@@ -66,11 +66,21 @@ BEGIN
                                  SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                                  twEventIz,
 
-                                 Json_RMCObject (twRMCObjectIx, OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL),
+                                 Format_Change
+                                 (
+                                    CONCAT
+                                    (
+                                       Format_Properties_C (c.Type_bType, Properties_fMass, Properties_fGravity, Properties_fColor),
+                                       Format_Placement_C  (c.Type_bType, c.Orbit_Spin_dttxPeriod, c.Orbit_Spin_dttxOrigin, c.Orbit_Spin_dA, c.Orbit_Spin_dB, c.Transform_Position_dX, c.Transform_Position_dY, c.Transform_Position_dZ, c.Properties_fBrightness, c.Properties_fReflectivity)
+                                    )
+                                 ),
 
                                  '{ }',
 
-                                 '{ }';
+                                 '{ }'
+
+                            FROM RMCObject AS c
+                           WHERE c.ObjectHead_Self_twObjectIx = twRMCObjectIx;
 
                              SET bError = IF (ROW_COUNT () = 1, 0, 1);
                  END IF ;

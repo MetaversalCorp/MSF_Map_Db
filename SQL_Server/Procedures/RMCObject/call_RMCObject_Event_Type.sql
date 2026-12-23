@@ -35,7 +35,6 @@ BEGIN
        DECLARE @SBO_CLASS_NULL                            INT = 0
        DECLARE @SBO_CLASS_RMCOBJECT                       INT = 71
        DECLARE @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL   INT = 0x10
-       DECLARE @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL         INT = 0x10
 
        DECLARE @bError    INT,
                @twEventIz BIGINT
@@ -65,11 +64,23 @@ BEGIN
                              @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                              @twEventIz,
 
-                             dbo.Json_RMCObject (@twRMCObjectIx, @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL),
+                             dbo.Format_Change
+                             (
+                                CONCAT
+                                (
+                                   dbo.Format_Type_C      (@Type_bType, @Type_bSubtype, @Type_bFiction),
+                                   dbo.Format_Placement_C (c.Type_bType, c.Orbit_Spin_dttxPeriod, c.Orbit_Spin_dttxOrigin, c.Orbit_Spin_dA, c.Orbit_Spin_dB, c.Transform_Position_dX, c.Transform_Position_dY, c.Transform_Position_dZ, c.Properties_fBrightness, c.Properties_fReflectivity),
+                                   dbo.Format_Color_C     (c.Type_bType, c.Properties_fColor),
+                                   dbo.Format_Resource    (c.Type_bSubtype, c.Resource_qwResource, c.Resource_sName, c.Resource_sReference)
+                                )
+                             ),
 
                              '{ }',
 
                              '{ }'
+
+                        FROM dbo.RMCObject AS c
+                       WHERE c.ObjectHead_Self_twObjectIx = @twRMCObjectIx
 
                          SET @bError = IIF (@@ROWCOUNT = 1, @@ERROR, 1)
                   END

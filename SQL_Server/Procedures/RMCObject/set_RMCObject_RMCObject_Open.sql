@@ -96,6 +96,7 @@ BEGIN
                    EXEC dbo.call_RMCObject_Validate_Orbit_Spin @SBO_CLASS_RMCOBJECT, @twRMCObjectIx, 0, @Orbit_Spin_dttxPeriod, @Orbit_Spin_dttxOrigin, @Orbit_Spin_dA, @Orbit_Spin_dB, @nError OUTPUT
                    EXEC dbo.call_RMCObject_Validate_Bound      @SBO_CLASS_RMCOBJECT, @twRMCObjectIx, 0, @Bound_dX, @Bound_dY, @Bound_dZ, @nError OUTPUT
                    EXEC dbo.call_RMCObject_Validate_Properties @SBO_CLASS_RMCOBJECT, @twRMCObjectIx, 0, @Properties_fMass, @Properties_fGravity, @Properties_fColor, @Properties_fBrightness, @Properties_fReflectivity, @nError OUTPUT
+                   EXEC dbo.call_RMCObject_Validate_Placement  @Type_bType, @Type_bSubtype, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Orbit_Spin_dttxPeriod, @Orbit_Spin_dA, @Orbit_Spin_dB, @Properties_fBrightness, @Properties_fReflectivity, @nError OUTPUT
            END
 
             IF @nError = 0

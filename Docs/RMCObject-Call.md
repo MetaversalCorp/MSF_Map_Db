@@ -43,7 +43,7 @@ CALL call_RMCObject_Event_Name(4, 'Terra');
 
 ### call_RMCObject_Event_Type
 
-Generates an event when the celestial object's type classification changes. Updates the database and inserts an event record into the `#Event` temporary table.
+Generates an event when the celestial object's type classification changes. Updates the database and inserts an event record into the `#Event` temporary table. Its only caller, [set_RMCObject_Type](./Set#set_rmcobject_type), always fails, because a celestial object's type can't be changed.
 
 #### Parameters
 
@@ -76,13 +76,17 @@ CALL call_RMCObject_Event_Type(4, 12, 0, 0);
 
 #### Generated Event
 
-The event's `sJSON_Object` is the whole object ([object JSON](../Core-Concepts#object-json)), because the type decides how the object's other columns are read.
+The type decides how the object's other columns are read, so the event carries the type together with the placement, colour and resource groups ([Change Events](../Event-System#change-events)):
+
+```json
+{ "bType": 12, "bSubtype": 0, "bFiction": 0, "dv3Precession": [0, 0, 0], "fBrightness": 0, "fReflectivity": 0.3, "rgbColor": "4488FF", "Resource": { "qwResource": 0, "sName": "", "sReference": "" } }
+```
 
 ---
 
 ### call_RMCObject_Event_Owner
 
-Generates an event when ownership of the celestial object changes. Updates the database and inserts an event record into the `#Event` temporary table.
+Changes the owner of the celestial object. The owner is not sent to clients, so no event is recorded and `ObjectHead_twEventIz` does not advance.
 
 #### Parameters
 
@@ -104,67 +108,278 @@ EXEC dbo.call_RMCObject_Event_Owner
 ##### MySQL
 
 ```sql
-CALL call_RMCObject_Event_Owner(4, 2);
+CALL call_RMCObject_Event_Owner(4, 2, @bError);
 ```
 
 ####
 
-#### Generated Event
-
-```json
-{ "twRPersonaIx": 2 }
-```
-
 ---
 
-### call_RMCObject_Event_Transform
+### call_RMCObject_Event_Position
 
-Generates an event when position/rotation/scale changes. Updates the database and inserts an event record into the `#Event` temporary table.
+Places the object at a position: sets the Position columns and clears the orbit columns. Leaving an orbit resets `fBrightness` and `fReflectivity` to 0. Inserts an event record into the `#Event` temporary table.
 
 #### Parameters
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `@twRMCObjectIx` | BIGINT | Object index |
-| `@Transform_Position_dX/Y/Z` | FLOAT(53) | Position coordinates |
-| `@Transform_Rotation_dX/Y/Z/W` | FLOAT(53) | Rotation quaternion |
-| `@Transform_Scale_dX/Y/Z` | FLOAT(53) | Scale factors |
+| `@Transform_Position_dX/Y/Z` | FLOAT(53) | Position (m) |
 
 #### Tabs {.tabset}
 
 ##### SQL Server
 
 ```sql
-EXEC dbo.call_RMCObject_Event_Transform
-    @twRMCObjectIx = 4,
-    @Transform_Position_dX = 149597870.7,
-    @Transform_Position_dY = 0,
-    @Transform_Position_dZ = 0,
-    @Transform_Rotation_dX = 0,
-    @Transform_Rotation_dY = 0,
-    @Transform_Rotation_dZ = 0.119,
-    @Transform_Rotation_dW = 0.993,
-    @Transform_Scale_dX = 1,
-    @Transform_Scale_dY = 1,
-    @Transform_Scale_dZ = 1
+EXEC dbo.call_RMCObject_Event_Position @twRMCObjectIx = 4, @Transform_Position_dX = 0, @Transform_Position_dY = 0, @Transform_Position_dZ = 0
 ```
 
 ##### MySQL
 
 ```sql
-CALL call_RMCObject_Event_Transform(
-    4,
-    149597870.7, 0, 0,
-    0, 0, 0.119, 0.993,
-    1, 1, 1
-);
+CALL call_RMCObject_Event_Position(4, 0, 0, 0, @bError);
 ```
 
 ####
 
 #### Generated Event
 
-The event's `sJSON_Object` is the whole object ([object JSON](../Core-Concepts#object-json)), because the Position columns hold either a position or precession rates, depending on the object's form.
+The event carries the placement group ([Change Events](../Event-System#change-events)). For a planet system:
+
+```json
+{ "dp3Position": [0, 0, 0], "fBrightness": 0, "fReflectivity": 0 }
+```
+
+---
+
+### call_RMCObject_Event_Orbit
+
+Places the object on an orbit: sets the orbit columns, the precession (in the Position columns) and the node axis (in `fBrightness` and `fReflectivity`). Inserts an event record into the `#Event` temporary table.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `@twRMCObjectIx` | BIGINT | Object index |
+| `@Orbit_dttxPeriod` | BIGINT | Period in ticks (1/64 s); negative is retrograde |
+| `@Orbit_dttxOrigin` | BIGINT | Phase offset in ticks |
+| `@Orbit_dA` | FLOAT(53) | Semi-major axis (m) |
+| `@Orbit_dB` | FLOAT(53) | Semi-minor axis (m) |
+| `@Orbit_Precession_dX/Y/Z` | FLOAT(53) | Element rates (rad/tick) |
+| `@Orbit_Axis_dX/dY` | FLOAT(53) | Node axis x and y |
+
+#### Tabs {.tabset}
+
+##### SQL Server
+
+```sql
+EXEC dbo.call_RMCObject_Event_Orbit @twRMCObjectIx = 4, @Orbit_dttxPeriod = 2019686400, @Orbit_dttxOrigin = 0, @Orbit_dA = 149598023000, @Orbit_dB = 149577110000,
+     @Orbit_Precession_dX = 0, @Orbit_Precession_dY = 0, @Orbit_Precession_dZ = 0, @Orbit_Axis_dX = 0, @Orbit_Axis_dY = 0
+```
+
+##### MySQL
+
+```sql
+CALL call_RMCObject_Event_Orbit(4, 2019686400, 0, 149598023000, 149577110000, 0, 0, 0, 0, 0, @bError);
+```
+
+####
+
+#### Generated Event
+
+The event carries the placement group ([Change Events](../Event-System#change-events)):
+
+```json
+{ "Orbit": { "dttxPeriod": 2019686400, "dttxOrigin": 0, "dA": 149598023000, "dB": 149577110000, "d3Precession": [0, 0, 0], "dv3Axis": [0, 0, 1] } }
+```
+
+---
+
+### call_RMCObject_Event_Spin
+
+Places the object at a position and spins it: sets the period, origin and Position columns and clears the axes. Leaving an orbit resets `fBrightness` and `fReflectivity` to 0. Inserts an event record into the `#Event` temporary table.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `@twRMCObjectIx` | BIGINT | Object index |
+| `@Spin_dttxPeriod` | BIGINT | Period in ticks (1/64 s); negative is retrograde |
+| `@Spin_dttxOrigin` | BIGINT | Phase offset in ticks |
+| `@Transform_Position_dX/Y/Z` | FLOAT(53) | Position (m) |
+
+#### Tabs {.tabset}
+
+##### SQL Server
+
+```sql
+EXEC dbo.call_RMCObject_Event_Spin @twRMCObjectIx = 4, @Spin_dttxPeriod = 5514502, @Spin_dttxOrigin = 0, @Transform_Position_dX = 0, @Transform_Position_dY = 0, @Transform_Position_dZ = 0
+```
+
+##### MySQL
+
+```sql
+CALL call_RMCObject_Event_Spin(4, 5514502, 0, 0, 0, 0, @bError);
+```
+
+####
+
+#### Generated Event
+
+The event carries the placement group ([Change Events](../Event-System#change-events)):
+
+```json
+{ "Spin": { "dttxPeriod": 5514502, "dttxOrigin": 0 }, "dp3Position": [0, 0, 0], "fBrightness": 0, "fReflectivity": 0.3 }
+```
+
+---
+
+### call_RMCObject_Event_Ring
+
+Makes a ring an annulus: clears the period, origin and Position columns and keeps the outer radius in `Orbit_Spin_dA`, the inner in `Orbit_Spin_dB`. Leaving an orbit resets `fBrightness` and `fReflectivity` to 0. Inserts an event record into the `#Event` temporary table.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `@twRMCObjectIx` | BIGINT | Object index |
+| `@Ring_dInner` | FLOAT(53) | Inner radius (m) |
+| `@Ring_dOuter` | FLOAT(53) | Outer radius (m) |
+
+#### Tabs {.tabset}
+
+##### SQL Server
+
+```sql
+EXEC dbo.call_RMCObject_Event_Ring @twRMCObjectIx = 4, @Ring_dInner = 68980000, @Ring_dOuter = 141740000
+```
+
+##### MySQL
+
+```sql
+CALL call_RMCObject_Event_Ring(4, 68980000, 141740000, @bError);
+```
+
+####
+
+#### Generated Event
+
+The event carries the placement group ([Change Events](../Event-System#change-events)):
+
+```json
+{ "Ring": { "dInner": 68980000, "dOuter": 141740000 }, "fBrightness": 0, "fReflectivity": 0.5 }
+```
+
+---
+
+### call_RMCObject_Event_Precession
+
+Sets a body's axial precession: sets the Position columns and clears the orbit columns. Leaving an orbit resets `fBrightness` and `fReflectivity` to 0. Inserts an event record into the `#Event` temporary table.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `@twRMCObjectIx` | BIGINT | Object index |
+| `@Precession_dX/Y/Z` | FLOAT(53) | Precession (rad/tick) |
+
+#### Tabs {.tabset}
+
+##### SQL Server
+
+```sql
+EXEC dbo.call_RMCObject_Event_Precession @twRMCObjectIx = 4, @Precession_dX = 0, @Precession_dY = 0, @Precession_dZ = 0
+```
+
+##### MySQL
+
+```sql
+CALL call_RMCObject_Event_Precession(4, 0, 0, 0, @bError);
+```
+
+####
+
+#### Generated Event
+
+The event carries the placement group ([Change Events](../Event-System#change-events)). For a planet:
+
+```json
+{ "dv3Precession": [0, 0, 0], "fBrightness": 0, "fReflectivity": 0.3 }
+```
+
+---
+
+### call_RMCObject_Event_Rotation
+
+Updates the rotation. Inserts an event record into the `#Event` temporary table.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `@twRMCObjectIx` | BIGINT | Object index |
+| `@Transform_Rotation_dX/Y/Z/W` | FLOAT(53) | Rotation (quaternion) |
+
+#### Tabs {.tabset}
+
+##### SQL Server
+
+```sql
+EXEC dbo.call_RMCObject_Event_Rotation @twRMCObjectIx = 4, @Transform_Rotation_dX = 0, @Transform_Rotation_dY = 0, @Transform_Rotation_dZ = 0.119, @Transform_Rotation_dW = 0.993
+```
+
+##### MySQL
+
+```sql
+CALL call_RMCObject_Event_Rotation(4, 0, 0, 0.119, 0.993, @bError);
+```
+
+####
+
+#### Generated Event
+
+The event carries the rotation:
+
+```json
+{ "dq4Rotation": [0, 0, 0.119, 0.993] }
+```
+
+---
+
+### call_RMCObject_Event_Scale
+
+Updates the scale. Inserts an event record into the `#Event` temporary table.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `@twRMCObjectIx` | BIGINT | Object index |
+| `@Transform_Scale_dX/Y/Z` | FLOAT(53) | Scale |
+
+#### Tabs {.tabset}
+
+##### SQL Server
+
+```sql
+EXEC dbo.call_RMCObject_Event_Scale @twRMCObjectIx = 4, @Transform_Scale_dX = 1, @Transform_Scale_dY = 1, @Transform_Scale_dZ = 1
+```
+
+##### MySQL
+
+```sql
+CALL call_RMCObject_Event_Scale(4, 1, 1, 1, @bError);
+```
+
+####
+
+#### Generated Event
+
+The event carries the scale:
+
+```json
+{ "dd3Scale": [1, 1, 1] }
+```
 
 ---
 
@@ -249,13 +464,17 @@ CALL call_RMCObject_Event_Resource(
 
 #### Generated Event
 
-The event's `sJSON_Object` is the whole object ([object JSON](../Core-Concepts#object-json)), because an attachment point (subtype 255) writes `sAttachment` instead of `Resource`.
+An attachment point (subtype 255) writes `sAttachment` instead of `Resource`:
+
+```json
+{ "Resource": { "qwResource": 1001, "sName": "earth_hd", "sReference": "models/planets/earth_8k.glb" } }
+```
 
 ---
 
 ### call_RMCObject_Event_Properties
 
-Generates an event when physical properties change. Updates the database and inserts an event record into the `#Event` temporary table.
+Generates an event when physical properties change. Updates the database and inserts an event record into the `#Event` temporary table. An orbit keeps its `fBrightness` and `fReflectivity`, which hold its node axis.
 
 #### Parameters
 
@@ -265,8 +484,8 @@ Generates an event when physical properties change. Updates the database and ins
 | `@Properties_fMass` | FLOAT(24) | Mass |
 | `@Properties_fGravity` | FLOAT(24) | Surface gravity |
 | `@Properties_fColor` | FLOAT(24) | Colour as 0xRRGGBB; a star's temperature in kelvin |
-| `@Properties_fBrightness` | FLOAT(24) | Brightness, or an orbit's node axis X |
-| `@Properties_fReflectivity` | FLOAT(24) | Reflectivity, or an orbit's node axis Y |
+| `@Properties_fBrightness` | FLOAT(24) | Brightness; ignored on an orbit |
+| `@Properties_fReflectivity` | FLOAT(24) | Reflectivity; ignored on an orbit |
 
 #### Tabs {.tabset}
 
@@ -292,48 +511,11 @@ CALL call_RMCObject_Event_Properties(4, 0.000003, 9.8, 4491519, 0, 0.3);
 
 #### Generated Event
 
-The event's `sJSON_Object` is the whole object ([object JSON](../Core-Concepts#object-json)), because an orbit keeps its node axis in `fBrightness` and `fReflectivity`, and a star's `fColor` is a temperature.
+An orbit keeps its node axis in `fBrightness` and `fReflectivity`, and a star's `fColor` is a temperature, so the event carries the mass and gravity with the colour and placement groups ([Change Events](../Event-System#change-events)). For a planet body:
 
----
-
-### call_RMCObject_Event_Orbit_Spin
-
-Generates an event when orbital parameters change. Updates the database and inserts an event record into the `#Event` temporary table.
-
-#### Parameters
-
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `@twRMCObjectIx` | BIGINT | Object index |
-| `@Orbit_Spin_dttxPeriod` | BIGINT | Period in ticks (1/64 s); negative is retrograde |
-| `@Orbit_Spin_dttxOrigin` | BIGINT | Phase offset in ticks (1/64 s) |
-| `@Orbit_Spin_dA` | FLOAT(53) | Semi-major axis, or ring outer radius (m) |
-| `@Orbit_Spin_dB` | FLOAT(53) | Semi-minor axis, or ring inner radius (m) |
-
-#### Tabs {.tabset}
-
-##### SQL Server
-
-```sql
-EXEC dbo.call_RMCObject_Event_Orbit_Spin
-    @twRMCObjectIx = 4,
-    @Orbit_Spin_dttxPeriod = 2019686400,   -- 365.25 days
-    @Orbit_Spin_dttxOrigin = 0,
-    @Orbit_Spin_dA = 149598023000,
-    @Orbit_Spin_dB = 149577110000
+```json
+{ "fMass": 3e-06, "fGravity": 9.8, "rgbColor": "4488FF", "dv3Precession": [0, 0, 0], "fBrightness": 0, "fReflectivity": 0.3 }
 ```
-
-##### MySQL
-
-```sql
-CALL call_RMCObject_Event_Orbit_Spin(4, 2019686400, 0, 149598023000, 149577110000);
-```
-
-####
-
-#### Generated Event
-
-The event's `sJSON_Object` is the whole object ([object JSON](../Core-Concepts#object-json)), because the period and axes decide whether the object is written with an `Orbit`, a `Spin` or a `Ring`, and an orbit's Position columns become `d3Precession`.
 
 ---
 
@@ -797,7 +979,7 @@ END IF;
 
 ### call_RMCObject_Validate_Transform
 
-Validates position, rotation, and scale values.
+Validates position, rotation, and scale values for the open procedures, which create an object with its whole transform.
 
 #### Parameters
 
@@ -1021,7 +1203,7 @@ CALL call_RMCObject_Validate_Properties(70, 1, 0, 0.000003, 9.8, 4491519, 0, 0.3
 
 ### call_RMCObject_Validate_Orbit_Spin
 
-Validates orbital parameters.
+Validates orbital parameters for the open procedures, which create an object with its orbit columns.
 
 #### Parameters
 
@@ -1067,6 +1249,99 @@ EXEC dbo.call_RMCObject_Validate_Orbit_Spin
 SET @nError = 0;
 
 CALL call_RMCObject_Validate_Orbit_Spin(70, 1, 0, 2019686400, 0, 149598023000, 149577110000, @nError);
+```
+
+####
+
+---
+
+### call_RMCObject_Validate_Placement
+
+Validates that an open procedure's placement columns hold the one form the new object's type and subtype allow. Runs after the other validators and only if they passed.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `@Type_bType` | TINYINT | Celestial type |
+| `@Type_bSubtype` | TINYINT | Subtype |
+| `@Transform_Position_dX/Y/Z` | FLOAT(53) | Position, a body's axial precession, or an orbit's precession rates |
+| `@Orbit_Spin_dttxPeriod` | BIGINT | Period in ticks (1/64 s) |
+| `@Orbit_Spin_dA` | FLOAT(53) | Semi-major axis, or ring outer radius (m) |
+| `@Orbit_Spin_dB` | FLOAT(53) | Semi-minor axis, or ring inner radius (m) |
+| `@Properties_fBrightness` | FLOAT(24) | An orbit's node axis X |
+| `@Properties_fReflectivity` | FLOAT(24) | An orbit's node axis Y |
+| `@nError` | INT OUTPUT | Error count (default 0) |
+
+#### Validation Rules
+
+- A ring (debris, subtype 1) has no period and a zero Position, and 0 < dB < dA
+- Any other body (star, planet, moon, debris, satellite) has no period, dA or dB
+- With a period and dA and dB both > 0 (an orbit), fBrightness^2 + fReflectivity^2 must be <= 1
+- With a period and no orbit (a spin), dA and dB must both be 0
+- With no period (a position), dA and dB must both be 0
+
+#### Tabs {.tabset}
+
+##### SQL Server
+
+```sql
+DECLARE @nError INT = 0
+
+EXEC dbo.call_RMCObject_Validate_Placement
+    @Type_bType = 11,                      -- Planet System
+    @Type_bSubtype = 0,
+    @Transform_Position_dX = 0,            -- the orbit's precession rates
+    @Transform_Position_dY = 0,
+    @Transform_Position_dZ = 0,
+    @Orbit_Spin_dttxPeriod = 2019686400,   -- 365.25 days
+    @Orbit_Spin_dA = 149598023000,
+    @Orbit_Spin_dB = 149577110000,
+    @Properties_fBrightness = 0,           -- the orbit's node axis
+    @Properties_fReflectivity = 0,
+    @nError = @nError OUTPUT
+```
+
+##### MySQL
+
+```sql
+SET @nError = 0;
+
+CALL call_RMCObject_Validate_Placement(11, 0, 0, 0, 0, 2019686400, 149598023000, 149577110000, 0, 0, @nError);
+```
+
+####
+
+---
+
+### Placement and Transform Validators
+
+`call_RMCObject_Validate_Position`, `_Orbit`, `_Spin`, `_Ring`, `_Precession`, `_Rotation` and `_Scale` validate the parameters of the `set_` procedure of the same name. Each takes `@ObjectHead_Parent_wClass`, `@ObjectHead_Parent_twObjectIx` and `@twRMCObjectIx`, then that procedure's parameters, then `@nError` OUTPUT, and reports every failure as error 21.
+
+#### Validation Rules
+
+- Every value must not be NULL or NaN
+- Ring fails on anything but a ring; Precession fails on a ring and on anything but a body; Position, Orbit and Spin fail on any body. `dbo.IsRing_C (@twRMCObjectIx)` returns 1 for a ring: debris (type 16) whose subtype is ring (1). `dbo.IsBody_C (@twRMCObjectIx)` returns 1 for a body: a star (10), planet (12), moon (14), debris (16) or satellite (18)
+- Orbit and Spin: the period must not be 0 (a negative period is retrograde), and the origin must be between 0 and the period's magnitude
+- Orbit: both axes must be more than 0, and the node axis's x^2 + y^2 must be at most 1
+- Ring: the inner radius must be more than 0 and the outer more than the inner
+
+#### Tabs {.tabset}
+
+##### SQL Server
+
+```sql
+DECLARE @nError INT = 0
+
+EXEC dbo.call_RMCObject_Validate_Ring 71, 3, 4, 68980000, 141740000, @nError OUTPUT
+```
+
+##### MySQL
+
+```sql
+SET @nError = 0;
+
+CALL call_RMCObject_Validate_Ring(71, 3, 4, 68980000, 141740000, @nError);
 ```
 
 ####
@@ -1155,7 +1430,7 @@ Logs an operation on the celestial object for auditing purposes.
 
 ```sql
 EXEC dbo.call_RMCObject_Log
-    @bOp = 1,                  -- RMCObject_Open
+    @bOp = 11,                 -- RMCObject_RMCObject_Open
     @sIPAddress = '127.0.0.1',
     @twRPersonaIx = 1,
     @twRMCObjectIx = 4
@@ -1164,7 +1439,7 @@ EXEC dbo.call_RMCObject_Log
 ##### MySQL
 
 ```sql
-CALL call_RMCObject_Log(1, '127.0.0.1', 1, 4);
+CALL call_RMCObject_Log(11, '127.0.0.1', 1, 4);
 ```
 
 ####

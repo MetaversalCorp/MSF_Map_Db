@@ -61,11 +61,14 @@ BEGIN
                                  SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                                  twEventIz,
 
-                                 Format_Change (Format_Resource (Resource_qwResource, Resource_sName, Resource_sReference)),
+                                 Format_Change (Format_Resource (t.Type_bSubtype, Resource_qwResource, Resource_sName, Resource_sReference)),
 
                                  '{ }',
 
-                                 '{ }';
+                                 '{ }'
+
+                            FROM RMTObject AS t
+                           WHERE t.ObjectHead_Self_twObjectIx = twRMTObjectIx;
 
                              SET bError = IF (ROW_COUNT () = 1, 0, 1);
                  END IF ;

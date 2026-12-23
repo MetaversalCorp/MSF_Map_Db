@@ -80,6 +80,14 @@ CALL set_RMRoot_Owner('127.0.0.1', 1, 1, 2, @nResult);
 
 Creates a new celestial object as a child of the root.
 
+The placement columns must hold the one form the object's type and subtype allow, the form `set_RMCObject_Ring`, `_Precession`, `_Orbit`, `_Spin` or `_Position` would write:
+
+- A ring has no period and no Position, and 0 < `dB` (inner) < `dA` (outer).
+- Any other body has no period, `dA` or `dB`; its Position columns are its axial precession.
+- Anything else has an orbit (period, `dA` and `dB` set; Position holds the orbit's precession rates and `fBrightness`/`fReflectivity` its node axis, x^2 + y^2 <= 1), a spin (period set, `dA` = `dB` = 0, Position an offset) or a position (period, `dA` and `dB` all 0).
+
+Anything else fails with error 21 (`call_RMCObject_Validate_Placement`).
+
 #### Parameters
 
 | Parameter | Type | Description |
@@ -95,19 +103,19 @@ Creates a new celestial object as a child of the root.
 | `@Resource_qwResource` | BIGINT | Resource identifier |
 | `@Resource_sName` | NVARCHAR(48) | Resource name |
 | `@Resource_sReference` | NVARCHAR(128) | Resource reference/path |
-| `@Transform_Position_dX/Y/Z` | FLOAT(53) | Position coordinates |
+| `@Transform_Position_dX/Y/Z` | FLOAT(53) | Position, a body's axial precession, or an orbit's precession rates |
 | `@Transform_Rotation_dX/Y/Z/W` | FLOAT(53) | Rotation quaternion |
 | `@Transform_Scale_dX/Y/Z` | FLOAT(53) | Scale factors |
 | `@Orbit_Spin_dttxPeriod` | BIGINT | Orbit/spin period in ticks (1/64 s); negative is retrograde |
 | `@Orbit_Spin_dttxOrigin` | BIGINT | Orbit/spin phase offset in ticks (1/64 s) |
-| `@Orbit_Spin_dA` | FLOAT(53) | Orbit semi-major axis in metres |
-| `@Orbit_Spin_dB` | FLOAT(53) | Orbit semi-minor axis in metres |
+| `@Orbit_Spin_dA` | FLOAT(53) | Orbit semi-major axis, or ring outer radius, in metres |
+| `@Orbit_Spin_dB` | FLOAT(53) | Orbit semi-minor axis, or ring inner radius, in metres |
 | `@Bound_dX/Y/Z` | FLOAT(53) | Bounding box dimensions |
 | `@Properties_fMass` | FLOAT(24) | Mass |
 | `@Properties_fGravity` | FLOAT(24) | Gravity |
 | `@Properties_fColor` | FLOAT(24) | Colour as 0xRRGGBB; a star's temperature in kelvin |
-| `@Properties_fBrightness` | FLOAT(24) | Brightness |
-| `@Properties_fReflectivity` | FLOAT(24) | Reflectivity |
+| `@Properties_fBrightness` | FLOAT(24) | Brightness, or an orbit's node axis X |
+| `@Properties_fReflectivity` | FLOAT(24) | Reflectivity, or an orbit's node axis Y |
 | `@twRMCObjectIx` | BIGINT | Created object index (returned via SELECT result set) |
 
 #### Returns

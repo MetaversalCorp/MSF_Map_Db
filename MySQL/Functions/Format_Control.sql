@@ -36,12 +36,19 @@ DETERMINISTIC
 BEGIN
       RETURN CONCAT
              (
-                '{ "wClass_Object": ', CAST(Self_wClass AS CHAR), 
-                ', "twObjectIx": ',    CAST(Self_twObjectIx AS CHAR), 
-                ', "wClass_Child": ',  CAST(Child_wClass AS CHAR), 
-                ', "twChildIx": ',     CAST(Child_twObjectIx AS CHAR), 
-                ', "wFlags": ',        CAST(wFlags AS CHAR), 
-                ', "twEventIz": ',     CAST(twEventIz AS CHAR), 
+                '{ ',
+                   '"Self": ',
+                   '{ ',
+                      '"wClass": ',     CAST(Self_wClass AS CHAR),
+                    ', "twObjectIx": ', CAST(Self_twObjectIx AS CHAR),
+                   ' }',
+                 ', "Child": ',
+                   '{ ',
+                      '"wClass": ',     CAST(Child_wClass AS CHAR),
+                    ', "twObjectIx": ', CAST(Child_twObjectIx AS CHAR),
+                   ' }',
+                 ', "wFlags": ',        CAST(wFlags AS CHAR),
+                 ', "twEventIz": ',     CAST(twEventIz AS CHAR),
                 ' }'
              );
 END$$

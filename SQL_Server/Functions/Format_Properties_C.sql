@@ -21,14 +21,13 @@
 DROP FUNCTION IF EXISTS dbo.Format_Properties_C
 GO
 
-CREATE FUNCTION dbo.Format_Properties_C
+DROP FUNCTION IF EXISTS dbo.Format_Color_C
+GO
+
+CREATE FUNCTION dbo.Format_Color_C
 (
    @bType                    TINYINT,
-   @fMass                    FLOAT (24),
-   @fGravity                 FLOAT (24),
-   @fColor                   FLOAT (24),
-   @fBrightness              FLOAT (24),
-   @fReflectivity            FLOAT (24)
+   @fColor                   FLOAT (24)
 )
 RETURNS NVARCHAR (256)
 AS
@@ -40,14 +39,27 @@ BEGIN
       DECLARE @sTemperature VARCHAR (12) =                     CONVERT (VARCHAR (12),       @nColor)
       DECLARE @sColor       VARCHAR (8)  = CONCAT ('"', RIGHT (CONVERT (VARCHAR ( 8), CAST (@nColor AS BINARY (4)), 2), 6), '"')
 
-      RETURN                       ', "fMass": '         + dbo.Format_Float (@fMass)              +
-                                   ', "fGravity": '      + dbo.Format_Float (@fGravity)           +
-         CASE WHEN @bType = @MVO_RMCOBJECT_TYPE_STAR
-              THEN                 ', "fTemperature": '  +                   @sTemperature
-              ELSE                 ', "rgbColor": '      +                   @sColor
-          END                                                                                     +
-         IIF (@fBrightness   >= 0, ', "fBrightness": '   + dbo.Format_Float (@fBrightness),   '') +
-         IIF (@fReflectivity >= 0, ', "fReflectivity": ' + dbo.Format_Float (@fReflectivity), '')
+      RETURN CASE WHEN @bType = @MVO_RMCOBJECT_TYPE_STAR
+                  THEN ', "fTemperature": ' + @sTemperature
+                  ELSE ', "rgbColor": '     + @sColor
+              END
+  END
+GO
+
+-- fBrightness and fReflectivity are sent with the placement (Format_Placement_C).
+CREATE FUNCTION dbo.Format_Properties_C
+(
+   @bType                    TINYINT,
+   @fMass                    FLOAT (24),
+   @fGravity                 FLOAT (24),
+   @fColor                   FLOAT (24)
+)
+RETURNS NVARCHAR (256)
+AS
+BEGIN
+      RETURN ', "fMass": '    + dbo.Format_Float (@fMass)    +
+             ', "fGravity": ' + dbo.Format_Float (@fGravity) +
+             dbo.Format_Color_C (@bType, @fColor)
   END
 GO
 

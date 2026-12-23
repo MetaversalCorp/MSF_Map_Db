@@ -21,27 +21,18 @@
 DROP FUNCTION IF EXISTS dbo.Format_Attachment
 GO
 
-CREATE FUNCTION dbo.Format_Attachment
-(
-   @sReference               NVARCHAR (128)
-)
-RETURNS NVARCHAR (256)
-AS
-BEGIN
-      RETURN ', "sAttachment": "' + @sReference + '"'
-  END
-GO
-
 DROP FUNCTION IF EXISTS dbo.Format_Resource
 GO
 
+-- An attachment point (subtype 255) sends its reference as sAttachment; everything else sends a Resource.
 CREATE FUNCTION dbo.Format_Resource
 (
+   @bSubtype                 TINYINT,
    @qwResource               BIGINT,
    @sName                    NVARCHAR (48),
    @sReference               NVARCHAR (128)
 )
-RETURNS NVARCHAR (512)
+RETURNS NVARCHAR (2048)
 AS
 BEGIN
       DECLARE @n        INT,
@@ -56,12 +47,15 @@ BEGIN
                   SET @sName_ = 'https://' + SUBSTRING (@sName, 2, @n - 2) + '-cdn.rp1.com/sector/' + SUBSTRING (@sName, @n + 1, 1) + '/' + SUBSTRING (@sName, @n + 2, 3) + '/' + SUBSTRING (@sName, @n + 5, 3) + '/' + SUBSTRING (@sName, @n + 1, 10) + '.json'
           END
 
-      RETURN ', "Resource": ' +
-                '{ ' +
-                   '"qwResource": '    + CAST (@qwResource AS NVARCHAR (32)) +
-                 ', "sName": "'        + @sName_                             + '"' +
-                 ', "sReference": "'   + @sReference                         + '"' +
-               ' }'
+      RETURN CASE WHEN @bSubtype = 255
+                  THEN ', "sAttachment": ' + dbo.Format_Json_String (@sReference)
+                  ELSE ', "Resource": ' +
+                          '{ ' +
+                             '"qwResource": '    + CAST (@qwResource AS NVARCHAR (32))  +
+                           ', "sName": '         + dbo.Format_Json_String (@sName_)     +
+                           ', "sReference": '    + dbo.Format_Json_String (@sReference) +
+                         ' }'
+              END
   END
 GO
 

@@ -72,6 +72,13 @@ BEGIN
          START TRANSACTION;
 
           CALL call_RMCObject_Validate (twRPersonaIx, twRMCObjectIx, ObjectHead_Parent_wClass, ObjectHead_Parent_twObjectIx, nError);
+
+            -- Several columns mean different things for different types, so a new type would misread them.
+            IF nError = 0
+          THEN
+                   CALL call_Error (21, 'A celestial object''s type can''t be changed', nError);
+        END IF ;
+
             IF nError = 0
           THEN
                    CALL call_RMCObject_Validate_Type (ObjectHead_Parent_wClass, ObjectHead_Parent_twObjectIx, twRMCObjectIx, Type_bType, Type_bSubtype, Type_bFiction, nError);

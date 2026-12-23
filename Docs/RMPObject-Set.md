@@ -41,7 +41,7 @@ CALL set_RMPObject_Name('127.0.0.1', 1, 1000, 'Corporate Headquarters', @nResult
 
 ### set_RMPObject_Type
 
-Updates the physical object's type classification.
+Updates the physical object's type classification. The subtype can't change to or from 255 (an attachment point, which keeps its reference in the Resource columns); trying fails with error 21.
 
 #### Parameters
 

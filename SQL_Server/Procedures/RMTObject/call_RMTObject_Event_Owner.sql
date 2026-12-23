@@ -21,6 +21,7 @@
 DROP PROCEDURE IF EXISTS dbo.call_RMTObject_Event_Owner
 GO
 
+-- The owner is not sent to the client, so a change of owner queues no event.
 CREATE PROCEDURE dbo.call_RMTObject_Event_Owner
 (
    @twRMTObjectIx                BIGINT,
@@ -30,45 +31,13 @@ AS
 BEGIN
            SET NOCOUNT ON
 
-       DECLARE @SBO_CLASS_NULL                            INT = 0
-       DECLARE @SBO_CLASS_RMTOBJECT                       INT = 72
-       DECLARE @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL   INT = 0x10
+       DECLARE @bError INT
 
-       DECLARE @bError    INT,
-               @twEventIz BIGINT
+        UPDATE dbo.RMTObject
+           SET Owner_twRPersonaIx = @Owner_twRPersonaIx
+         WHERE ObjectHead_Self_twObjectIx = @twRMTObjectIx
 
-          EXEC @bError = dbo.call_RMTObject_Event @twRMTObjectIx, @twEventIz OUTPUT
-
-            IF @bError = 0
-         BEGIN
-               UPDATE dbo.RMTObject
-                  SET Owner_twRPersonaIx = @Owner_twRPersonaIx
-                WHERE ObjectHead_Self_twObjectIx = @twRMTObjectIx
-
-                  SET @bError = IIF (@@ROWCOUNT = 1, @@ERROR, 1)
-
-                   IF @bError = 0
-                BEGIN
-                      INSERT #Event
-                             (sType, Self_wClass, Self_twObjectIx, Child_wClass, Child_twObjectIx, wFlags, twEventIz, sJSON_Object, sJSON_Child, sJSON_Change)
-                      SELECT 'OWNER',
-
-                             @SBO_CLASS_RMTOBJECT,
-                             @twRMTObjectIx,
-                             @SBO_CLASS_NULL,
-                             0,
-                             @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
-                             @twEventIz,
-
-                             dbo.Format_Change (dbo.Format_Owner (@Owner_twRPersonaIx)),
-
-                             '{ }',
-
-                             '{ }'
-
-                         SET @bError = IIF (@@ROWCOUNT = 1, @@ERROR, 1)
-                  END
-           END
+           SET @bError = IIF (@@ROWCOUNT = 1, @@ERROR, 1)
 
         RETURN @bError
   END

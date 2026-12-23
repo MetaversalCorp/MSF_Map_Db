@@ -20,6 +20,8 @@
 
 DROP FUNCTION IF EXISTS Json_RMRoot;
 
+DROP FUNCTION IF EXISTS Format_Owner;
+
 DELIMITER $$
 
 CREATE FUNCTION Json_RMRoot
@@ -47,10 +49,6 @@ BEGIN
                     Format_Name
                     (
                        r.Name_wsRMRootId
-                    ),
-                    Format_Owner
-                    (
-                       r.Owner_twRPersonaIx
                     ),
                  ' }'
                )

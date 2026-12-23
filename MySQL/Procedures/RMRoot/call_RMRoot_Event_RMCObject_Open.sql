@@ -62,7 +62,6 @@ BEGIN
        DECLARE SBO_CLASS_RMROOT                           INT DEFAULT 70;
        DECLARE SBO_CLASS_RMCOBJECT                        INT DEFAULT 71;
        DECLARE SUBSCRIBE_REFRESH_EVENT_EX_FLAG_OPEN       INT DEFAULT 0x01;
-       DECLARE OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL          INT DEFAULT 0x10;
 
        DECLARE twEventIz BIGINT;
 
@@ -92,7 +91,7 @@ BEGIN
 
                                  '{ }',
 
-                                 Json_RMCObject (twRMCObjectIx, OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL),
+                                 Format_Change (Format_RMCObject (twRMCObjectIx)),
 
                                  '{ }';
 

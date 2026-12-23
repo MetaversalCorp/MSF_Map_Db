@@ -21,6 +21,9 @@
 DROP FUNCTION IF EXISTS dbo.Json_RMRoot
 GO
 
+DROP FUNCTION IF EXISTS dbo.Format_Owner
+GO
+
 CREATE FUNCTION dbo.Json_RMRoot
 (
    @twRMRootIx               BIGINT,
@@ -46,10 +49,6 @@ BEGIN
                     dbo.Format_Name
                     (
                        r.Name_wsRMRootId
-                    ),
-                    dbo.Format_Owner
-                    (
-                       r.Owner_twRPersonaIx
                     ),
                  ' }'
                )

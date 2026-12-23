@@ -31,10 +31,10 @@ CREATE FUNCTION Format_Name
 (
    wsName                  VARCHAR (48)
 )
-RETURNS VARCHAR (256)
+RETURNS VARCHAR (512)
 DETERMINISTIC
 BEGIN
-      RETURN CONCAT (', "wsName": "', wsName, '"');
+      RETURN CONCAT (', "wsName": ', Format_Json_String (wsName));
 END$$
   
 DELIMITER ;

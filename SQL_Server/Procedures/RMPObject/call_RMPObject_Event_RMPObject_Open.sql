@@ -56,7 +56,6 @@ BEGIN
 
        DECLARE @SBO_CLASS_RMPOBJECT                       INT = 73
        DECLARE @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_OPEN      INT = 0x01
-       DECLARE @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL         INT = 0x10
 
        DECLARE @bError    INT,
                @twEventIz BIGINT
@@ -91,7 +90,7 @@ BEGIN
 
                                '{ }',
 
-                               dbo.Json_RMPObject (@twRMPObjectIx_Open, @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL),
+                               dbo.Format_Change (dbo.Format_RMPObject (@twRMPObjectIx_Open)),
 
                                '{ }'
 

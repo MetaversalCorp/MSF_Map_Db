@@ -60,7 +60,7 @@ CREATE PROCEDURE set_RMRoot_RMCObject_Open
    OUT   nResult                       INT
 )
 BEGIN
-       DECLARE SBO_CLASS_RMROOT                           INT DEFAULT 79;
+       DECLARE SBO_CLASS_RMROOT                           INT DEFAULT 70;
        DECLARE RMROOT_OP_RMCOBJECT_OPEN                   INT DEFAULT 12;
 
        DECLARE nError  INT DEFAULT 0;
@@ -112,6 +112,7 @@ BEGIN
                    CALL call_RMCObject_Validate_Orbit_Spin (SBO_CLASS_RMROOT, twRMRootIx, 0, Orbit_Spin_dttxPeriod, Orbit_Spin_dttxOrigin, Orbit_Spin_dA, Orbit_Spin_dB, nError);
                    CALL call_RMCObject_Validate_Bound      (SBO_CLASS_RMROOT, twRMRootIx, 0, Bound_dX, Bound_dY, Bound_dZ, nError);
                    CALL call_RMCObject_Validate_Properties (SBO_CLASS_RMROOT, twRMRootIx, 0, Properties_fMass, Properties_fGravity, Properties_fColor, Properties_fBrightness, Properties_fReflectivity, nError);
+                   CALL call_RMCObject_Validate_Placement  (Type_bType, Type_bSubtype, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Orbit_Spin_dttxPeriod, Orbit_Spin_dA, Orbit_Spin_dB, Properties_fBrightness, Properties_fReflectivity, nError);
         END IF ;
 
             IF nError = 0

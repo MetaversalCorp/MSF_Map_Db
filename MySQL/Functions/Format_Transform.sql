@@ -93,4 +93,55 @@ END$$
   
 DELIMITER ;
 
+DROP FUNCTION IF EXISTS Format_Placement_C;
+
+DELIMITER $$
+
+-- A celestial object's Orbit_Spin columns, Transform_Position, fBrightness and fReflectivity, sent
+-- as its form reads them. A change to any of them sends all of them.
+CREATE FUNCTION Format_Placement_C
+(
+   bType                    TINYINT UNSIGNED,
+   dttxPeriod               BIGINT,
+   dttxOrigin               BIGINT,
+   dA                       DOUBLE,
+   dB                       DOUBLE,
+   Position_dX              DOUBLE,
+   Position_dY              DOUBLE,
+   Position_dZ              DOUBLE,
+   fBrightness              FLOAT,
+   fReflectivity            FLOAT
+)
+RETURNS VARCHAR (1024)
+DETERMINISTIC
+BEGIN
+       DECLARE MVO_RMCOBJECT_TYPE_STAR                    INT DEFAULT 10;
+       DECLARE MVO_RMCOBJECT_TYPE_PLANET                  INT DEFAULT 12;
+       DECLARE MVO_RMCOBJECT_TYPE_MOON                    INT DEFAULT 14;
+       DECLARE MVO_RMCOBJECT_TYPE_DEBRIS                  INT DEFAULT 16;
+       DECLARE MVO_RMCOBJECT_TYPE_SATELLITE               INT DEFAULT 18;
+
+        -- An orbit carries its axis in fBrightness and fReflectivity.
+        RETURN CASE
+                  WHEN dttxPeriod <> 0  AND  dA > 0  AND  dB > 0
+                  THEN Format_Orbit (dttxPeriod, dttxOrigin, dA, dB, Position_dX, Position_dY, Position_dZ, fBrightness, fReflectivity)
+                  ELSE CONCAT
+                       (
+                          CASE
+                             WHEN dttxPeriod <> 0  AND  dA = 0  AND  dB = 0
+                             THEN CONCAT (Format_Spin (dttxPeriod, dttxOrigin), Format_Position (Position_dX, Position_dY, Position_dZ))
+                             WHEN dttxPeriod  = 0  AND  dA > 0  AND  dB > 0
+                             THEN Format_Ring (dA, dB)
+                             WHEN bType IN (MVO_RMCOBJECT_TYPE_STAR, MVO_RMCOBJECT_TYPE_PLANET, MVO_RMCOBJECT_TYPE_MOON, MVO_RMCOBJECT_TYPE_DEBRIS, MVO_RMCOBJECT_TYPE_SATELLITE)
+                             THEN Format_Precession (Position_dX, Position_dY, Position_dZ)
+                             ELSE Format_Position (Position_dX, Position_dY, Position_dZ)
+                          END,
+                          IF (fBrightness   >= 0, CONCAT (', "fBrightness": ',   Format_Float (fBrightness)),   ''),
+                          IF (fReflectivity >= 0, CONCAT (', "fReflectivity": ', Format_Float (fReflectivity)), '')
+                       )
+               END;
+END$$
+  
+DELIMITER ;
+
 /* ************************************************************************************************************************** */

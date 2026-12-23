@@ -73,9 +73,13 @@ BEGIN
                    CALL call_Error (21, 'Type_bType is NULL',       nError);
         END IF ;
 
+            -- An attachment point (subtype 255) keeps its reference in the Resource columns.
             IF Type_bSubtype IS NULL
           THEN
                    CALL call_Error (21, 'Type_bSubtype is NULL',    nError);
+        ELSEIF twRMTObjectIx > 0  AND  (Type_bSubtype = 255) <> (Self_bSubtype = 255)
+          THEN
+                   CALL call_Error (21, 'Type_bSubtype can''t change to or from 255', nError);
         END IF ;
 
             IF Type_bFiction IS NULL

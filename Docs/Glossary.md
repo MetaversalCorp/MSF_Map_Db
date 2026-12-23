@@ -205,22 +205,23 @@ This page defines terminology and abbreviations used throughout the MSF_Map_Db d
 | Event Type | Description |
 |------------|-------------|
 | `RMROOT_NAME` | Root name changed |
-| `RMROOT_OWNER` | Root ownership changed |
 | `RMCOBJECT_OPEN` | Celestial object created |
 | `RMCOBJECT_CLOSE` | Celestial object deleted |
 | `RMCOBJECT_NAME` | Celestial name changed |
-| `RMCOBJECT_TYPE` | Celestial type changed |
-| `RMCOBJECT_OWNER` | Celestial ownership changed |
-| `RMCOBJECT_TRANSFORM` | Celestial position/rotation/scale changed |
+| `RMCOBJECT_POSITION` | Celestial object placed at a position |
+| `RMCOBJECT_ORBIT` | Celestial object placed on an orbit |
+| `RMCOBJECT_SPIN` | Celestial object placed at a position and spun |
+| `RMCOBJECT_RING` | Celestial ring's radii changed |
+| `RMCOBJECT_PRECESSION` | Celestial body's axial precession changed |
+| `RMCOBJECT_ROTATION` | Celestial rotation changed |
+| `RMCOBJECT_SCALE` | Celestial scale changed |
 | `RMCOBJECT_BOUND` | Celestial bounding box changed |
 | `RMCOBJECT_RESOURCE` | Celestial resource changed |
 | `RMCOBJECT_PROPERTIES` | Celestial properties changed |
-| `RMCOBJECT_ORBIT_SPIN` | Celestial orbit/spin changed |
 | `RMTOBJECT_OPEN` | Terrestrial object created |
 | `RMTOBJECT_CLOSE` | Terrestrial object deleted |
 | `RMTOBJECT_NAME` | Terrestrial name changed |
 | `RMTOBJECT_TYPE` | Terrestrial type changed |
-| `RMTOBJECT_OWNER` | Terrestrial ownership changed |
 | `RMTOBJECT_TRANSFORM` | Terrestrial position/rotation/scale changed |
 | `RMTOBJECT_BOUND` | Terrestrial bounding box changed |
 | `RMTOBJECT_RESOURCE` | Terrestrial resource changed |
@@ -229,7 +230,6 @@ This page defines terminology and abbreviations used throughout the MSF_Map_Db d
 | `RMPOBJECT_CLOSE` | Physical object deleted |
 | `RMPOBJECT_NAME` | Physical name changed |
 | `RMPOBJECT_TYPE` | Physical type changed |
-| `RMPOBJECT_OWNER` | Physical ownership changed |
 | `RMPOBJECT_TRANSFORM` | Physical position/rotation/scale changed |
 | `RMPOBJECT_BOUND` | Physical bounding box changed |
 | `RMPOBJECT_RESOURCE` | Physical resource changed |

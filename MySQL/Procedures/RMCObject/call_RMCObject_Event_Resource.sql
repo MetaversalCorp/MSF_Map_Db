@@ -34,7 +34,6 @@ BEGIN
        DECLARE SBO_CLASS_NULL                             INT DEFAULT 0;
        DECLARE SBO_CLASS_RMCOBJECT                        INT DEFAULT 71;
        DECLARE SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL    INT DEFAULT 0x10;
-       DECLARE OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL          INT DEFAULT 0x10;
 
        DECLARE twEventIz BIGINT;
 
@@ -62,11 +61,14 @@ BEGIN
                                  SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                                  twEventIz,
 
-                                 Json_RMCObject (twRMCObjectIx, OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL),
+                                 Format_Change (Format_Resource (c.Type_bSubtype, Resource_qwResource, Resource_sName, Resource_sReference)),
 
                                  '{ }',
 
-                                 '{ }';
+                                 '{ }'
+
+                            FROM RMCObject AS c
+                           WHERE c.ObjectHead_Self_twObjectIx = twRMCObjectIx;
 
                              SET bError = IF (ROW_COUNT () = 1, 0, 1);
                  END IF ;

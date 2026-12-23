@@ -37,10 +37,10 @@ CREATE FUNCTION dbo.Format_Name
 (
    @wsName                  NVARCHAR (48)
 )
-RETURNS NVARCHAR (256)
+RETURNS NVARCHAR (512)
 AS
 BEGIN
-      RETURN ', "wsName": "' + @wsName + '"'
+      RETURN ', "wsName": ' + dbo.Format_Json_String (@wsName)
   END
 GO
 

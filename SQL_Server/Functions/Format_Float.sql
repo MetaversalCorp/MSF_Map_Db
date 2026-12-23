@@ -21,6 +21,7 @@
 DROP FUNCTION IF EXISTS dbo.Format_Float
 GO
 
+-- @d with the fewest significant digits (6 to 9) that read back as exactly @d.
 CREATE FUNCTION dbo.Format_Float
 (
    @d   FLOAT (24)
@@ -28,41 +29,16 @@ CREATE FUNCTION dbo.Format_Float
 RETURNS NVARCHAR (32)
 AS
 BEGIN
+      DECLARE @nDigit  INT           = 6,
+              @sResult NVARCHAR (32) = dbo.Format_Digits (@d, 6)
 
-      DECLARE @dA      FLOAT (24)    = ABS (@d)
-      DECLARE @e       INT           = 0
-      DECLARE @sSign   NVARCHAR (1)  = ''
-      DECLARE @sExp    NVARCHAR (8)  = ''
-      DECLARE @sNum    NVARCHAR (20) = ''
-
-           IF (@dA <> @d)
-              SET @sSign = '-'
-
-           IF @dA <> 0  AND  @dA <> 1
+        WHILE @nDigit < 9  AND  CAST (CAST (@sResult AS FLOAT (53)) AS FLOAT (24)) <> @d
         BEGIN
-                   IF @dA < CAST ('1e+0' AS FLOAT (24))
-                BEGIN
-                      WHILE (@dA < CAST (CONCAT ('1e', 0 - @e) AS FLOAT (24))  AND  @e < 310)
-                            SET @e += 1
-
-                        SET @dA  *= CAST (CONCAT ('1e+', @e) AS FLOAT (24))
-                        SET @sExp = CONCAT ('e-', @e)
-                  END
-              ELSE IF @dA >= CAST ('1e+1' AS FLOAT (24))
-                BEGIN
-                      WHILE (@dA >= CAST (CONCAT ('1e+', @e + 1) AS FLOAT (24))  AND  @e < 310)
-                            SET @e += 1
-
-                        SET @dA  *= CAST (CONCAT ('1e-', @e) AS FLOAT (24))
-                        SET @sExp = CONCAT ('e+', @e)
-                  END
+              SET @nDigit  = @nDigit + 1
+              SET @sResult = dbo.Format_Digits (@d, @nDigit)
           END
 
-           IF (FLOOR (@da) = CEILING (@da))
-              SET @sNum = STR (@da, 1)
-         ELSE SET @sNum = STR (@dA, 10, 8)
-
-       RETURN CONCAT (@sSign, @sNum, @sExp)
+       RETURN @sResult
   END
 GO
 

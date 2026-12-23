@@ -21,6 +21,72 @@
 DROP FUNCTION IF EXISTS dbo.Json_RMPObject
 GO
 
+DROP FUNCTION IF EXISTS dbo.Format_RMPObject
+GO
+
+-- The object's fields, without its head or child count: an open event's child.
+CREATE FUNCTION dbo.Format_RMPObject
+(
+   @twRMPObjectIx            BIGINT
+)
+RETURNS NVARCHAR (MAX)
+AS
+BEGIN
+       DECLARE @sObject NVARCHAR (MAX)
+
+        SELECT @sObject = CONCAT
+               (
+                    dbo.Format_Type_P
+                    (
+                       p.Type_bType,
+                       p.Type_bSubtype,
+                       p.Type_bFiction,
+                       p.Type_bMovable
+                    ),
+                    dbo.Format_Name
+                    (
+                       p.Name_wsRMPObjectId
+                    ),
+                    dbo.Format_Position
+                    (
+                       p.Transform_Position_dX,
+                       p.Transform_Position_dY,
+                       p.Transform_Position_dZ
+                    ),
+                    dbo.Format_Rotation
+                    (
+                       p.Transform_Rotation_dX,
+                       p.Transform_Rotation_dY,
+                       p.Transform_Rotation_dZ,
+                       p.Transform_Rotation_dW
+                    ),
+                    dbo.Format_Scale
+                    (
+                       p.Transform_Scale_dX,
+                       p.Transform_Scale_dY,
+                       p.Transform_Scale_dZ
+                    ),
+                    dbo.Format_Bound
+                    (
+                       p.Bound_dX,
+                       p.Bound_dY,
+                       p.Bound_dZ
+                    ),
+                    dbo.Format_Resource
+                    (
+                       p.Type_bSubtype,
+                       p.Resource_qwResource,
+                       p.Resource_sName,
+                       p.Resource_sReference
+                    )
+               )
+          FROM dbo.RMPObject AS p
+         WHERE p.ObjectHead_Self_twObjectIx = @twRMPObjectIx
+
+        RETURN @sObject
+  END
+GO
+
 CREATE FUNCTION dbo.Json_RMPObject
 (
    @twRMPObjectIx            BIGINT,
@@ -48,58 +114,7 @@ BEGIN
                        @wFlags,
                        p.ObjectHead_twEventIz
                     ),
-                    dbo.Format_Type_P
-                    (
-                       p.Type_bType,
-                       p.Type_bSubtype,
-                       p.Type_bFiction,
-                       p.Type_bMovable
-                    ),
-                    dbo.Format_Name
-                    (
-                       p.Name_wsRMPObjectId
-                    ),
-                    dbo.Format_Owner
-                    (
-                       p.Owner_twRPersonaIx
-                    ),
-                    dbo.Format_Position
-                    (
-                       p.Transform_Position_dX,
-                       p.Transform_Position_dY,
-                       p.Transform_Position_dZ
-                    ),
-                    dbo.Format_Rotation
-                    (
-                       p.Transform_Rotation_dX,
-                       p.Transform_Rotation_dY,
-                       p.Transform_Rotation_dZ,
-                       p.Transform_Rotation_dW
-                    ),
-                    dbo.Format_Scale
-                    (
-                       p.Transform_Scale_dX,
-                       p.Transform_Scale_dY,
-                       p.Transform_Scale_dZ
-                    ),
-                    dbo.Format_Bound
-                    (
-                       p.Bound_dX,
-                       p.Bound_dY,
-                       p.Bound_dZ
-                    ),
-                    CASE WHEN p.Type_bSubtype = 255
-                         THEN dbo.Format_Attachment
-                              (
-                                 p.Resource_sReference
-                              )
-                         ELSE dbo.Format_Resource
-                              (
-                                 p.Resource_qwResource,
-                                 p.Resource_sName,
-                                 p.Resource_sReference
-                              )
-                    END,
+                    dbo.Format_RMPObject (@twRMPObjectIx),
                  ', "nChildren": ', @nChildren,
                  ' }'
                )

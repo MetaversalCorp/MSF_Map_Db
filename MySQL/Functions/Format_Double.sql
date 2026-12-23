@@ -22,6 +22,7 @@ DROP FUNCTION IF EXISTS Format_Double;
 
 DELIMITER $$
 
+-- d with the fewest significant digits (15 to 17) that read back as exactly d.
 CREATE FUNCTION Format_Double
 (
    d   DOUBLE
@@ -29,49 +30,16 @@ CREATE FUNCTION Format_Double
 RETURNS VARCHAR (32)
 DETERMINISTIC
 BEGIN
+       DECLARE nDigit  INT          DEFAULT 15;
+       DECLARE sResult VARCHAR (32) DEFAULT Format_Digits (d, 15);
 
-      DECLARE dA      DOUBLE DEFAULT ABS (d);
-      DECLARE e       INT DEFAULT 0;
-      DECLARE sSign   VARCHAR (1) DEFAULT '';
-      DECLARE sExp    VARCHAR (8) DEFAULT '';
-      DECLARE sNum    VARCHAR (20) DEFAULT '';
+         WHILE nDigit < 17  AND  sResult + 0 <> d
+            DO
+                    SET nDigit  = nDigit + 1;
+                    SET sResult = Format_Digits (d, nDigit);
+     END WHILE ;
 
-           IF (dA <> d)
-         THEN
-              SET sSign = '-';
-       END IF ;
-
-           IF dA <> 0 AND dA <> 1
-         THEN
-                    IF dA < 1.0
-                  THEN
-                          WHILE (dA < POW (10, -e) AND e < 310)
-                             DO
-                                     SET e = e + 1;
-                      END WHILE ;
-
-                            SET dA = dA * POW (10, e);
-                            SET sExp = CONCAT ('e-', e);
-                ELSEIF dA >= 10.0
-                  THEN
-                          WHILE (dA >= POW (10, e + 1) AND e < 310)
-                             DO
-                                     SET e = e + 1;
-                      END WHILE ;
-
-                            SET dA = dA * POW (10, -e);
-                            SET sExp = CONCAT ('e+', e);
-                END IF ;
-       END IF ;
-
-           IF (FLOOR (dA) = CEILING (dA))
-         THEN
-              SET sNum = CAST(dA AS CHAR);
-         ELSE 
-              SET sNum = FORMAT (dA, 16);
-       END IF ;
-
-       RETURN CONCAT (sSign, sNum, sExp);
+        RETURN sResult;
 END$$
   
 DELIMITER ;

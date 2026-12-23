@@ -41,7 +41,7 @@ CALL set_RMTObject_Name('127.0.0.1', 1, 100, 'New York', @nResult);
 
 ### set_RMTObject_Type
 
-Updates the terrestrial object's type classification.
+Updates the terrestrial object's type classification. The subtype can't change to or from 255 (an attachment point, which keeps its reference in the Resource columns); trying fails with error 21.
 
 #### Parameters
 
@@ -80,7 +80,7 @@ CALL set_RMTObject_Type('127.0.0.1', 1, 100, 8, 0, 0, @nResult);
 
 ### set_RMTObject_Owner
 
-Transfers ownership of the terrestrial object to a new persona. Validates the new owner and generates an ownership change event.
+Transfers ownership of the terrestrial object to a new persona. Validates the new owner. The owner is not sent to clients, so no event is recorded.
 
 #### Parameters
 
@@ -116,9 +116,8 @@ SELECT @nResult;
 
 1. Validates the calling persona has permission to modify the object
 2. Validates the owner persona index is not NULL and within valid range
-3. Updates the owner and generates an `OWNER` event
+3. Updates the owner
 4. Logs the operation with operation code `RMTOBJECT_OP_OWNER` (3)
-5. Pushes events to connected clients
 
 ---
 

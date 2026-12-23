@@ -64,11 +64,14 @@ BEGIN
                              @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                              @twEventIz,
 
-                             dbo.Format_Change (dbo.Format_Resource (@Resource_qwResource, @Resource_sName, @Resource_sReference)),
+                             dbo.Format_Change (dbo.Format_Resource (p.Type_bSubtype, @Resource_qwResource, @Resource_sName, @Resource_sReference)),
 
                              '{ }',
 
                              '{ }'
+
+                        FROM dbo.RMPObject AS p
+                       WHERE p.ObjectHead_Self_twObjectIx = @twRMPObjectIx
 
                          SET @bError = IIF (@@ROWCOUNT = 1, @@ERROR, 1)
                   END

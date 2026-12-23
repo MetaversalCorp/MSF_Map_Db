@@ -69,7 +69,7 @@ Several celestial columns mean different things depending on the row. The row's 
 |------|------|---------|
 | Orbit | `dttxPeriod` <> 0, `dA` > 0, `dB` > 0 | An orbiting system. `dA`/`dB` are the ellipse's semi-axes, the Position columns are the orbit's precession rates (rad/tick), and `fBrightness`/`fReflectivity` are the X and Y of the node axis (Z is derived). |
 | Spin | `dttxPeriod` <> 0, `dA` = `dB` = 0 | A spinning surface. A negative period spins retrograde. Position is a real position. |
-| Ring | `dttxPeriod` = 0, `dA` > 0, `dB` > 0 | A ring, `dB` inner radius to `dA` outer radius. |
+| Ring | `dttxPeriod` = 0, `dA` > 0, `dB` > 0 | A ring (debris, type 16, whose subtype is ring, 1), `dB` inner radius to `dA` outer radius. Its Position columns are 0. |
 | Precession | A body: star (10), planet (12), moon (14), debris (16) or satellite (18) | The Position columns are the body's axial precession rates (rad/tick). |
 | Position | Anything else | Position is a real position. |
 

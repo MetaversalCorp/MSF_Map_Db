@@ -86,4 +86,50 @@ BEGIN
   END
 GO
 
+DROP FUNCTION IF EXISTS dbo.Format_Placement_C
+GO
+
+-- A celestial object's Orbit_Spin columns, Transform_Position, fBrightness and fReflectivity, sent
+-- as its form reads them. A change to any of them sends all of them.
+CREATE FUNCTION dbo.Format_Placement_C
+(
+   @bType                    TINYINT,
+   @dttxPeriod               BIGINT,
+   @dttxOrigin               BIGINT,
+   @dA                       FLOAT (53),
+   @dB                       FLOAT (53),
+   @Position_dX              FLOAT (53),
+   @Position_dY              FLOAT (53),
+   @Position_dZ              FLOAT (53),
+   @fBrightness              FLOAT (24),
+   @fReflectivity            FLOAT (24)
+)
+RETURNS NVARCHAR (1024)
+AS
+BEGIN
+      DECLARE @MVO_RMCOBJECT_TYPE_STAR                   INT = 10
+      DECLARE @MVO_RMCOBJECT_TYPE_PLANET                 INT = 12
+      DECLARE @MVO_RMCOBJECT_TYPE_MOON                   INT = 14
+      DECLARE @MVO_RMCOBJECT_TYPE_DEBRIS                 INT = 16
+      DECLARE @MVO_RMCOBJECT_TYPE_SATELLITE              INT = 18
+
+      -- An orbit carries its axis in fBrightness and fReflectivity.
+      RETURN CASE
+                WHEN @dttxPeriod <> 0  AND  @dA > 0  AND  @dB > 0
+                THEN dbo.Format_Orbit (@dttxPeriod, @dttxOrigin, @dA, @dB, @Position_dX, @Position_dY, @Position_dZ, @fBrightness, @fReflectivity)
+                ELSE CASE
+                        WHEN @dttxPeriod <> 0  AND  @dA = 0  AND  @dB = 0
+                        THEN dbo.Format_Spin (@dttxPeriod, @dttxOrigin) + dbo.Format_Position (@Position_dX, @Position_dY, @Position_dZ)
+                        WHEN @dttxPeriod  = 0  AND  @dA > 0  AND  @dB > 0
+                        THEN dbo.Format_Ring (@dA, @dB)
+                        WHEN @bType IN (@MVO_RMCOBJECT_TYPE_STAR, @MVO_RMCOBJECT_TYPE_PLANET, @MVO_RMCOBJECT_TYPE_MOON, @MVO_RMCOBJECT_TYPE_DEBRIS, @MVO_RMCOBJECT_TYPE_SATELLITE)
+                        THEN dbo.Format_Precession (@Position_dX, @Position_dY, @Position_dZ)
+                        ELSE dbo.Format_Position (@Position_dX, @Position_dY, @Position_dZ)
+                     END
+                   + IIF (@fBrightness   >= 0, ', "fBrightness": '   + dbo.Format_Float (@fBrightness),   '')
+                   + IIF (@fReflectivity >= 0, ', "fReflectivity": ' + dbo.Format_Float (@fReflectivity), '')
+             END
+  END
+GO
+
 /******************************************************************************************************************************/

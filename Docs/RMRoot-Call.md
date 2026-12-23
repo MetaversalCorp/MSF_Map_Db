@@ -51,7 +51,7 @@ CALL call_RMRoot_Event_Name(1, 'New Universe Name');
 
 ### call_RMRoot_Event_Owner
 
-Generates an event when the root's owner changes. Updates the database and inserts an event record into the `#Event` temporary table.
+Changes the root's owner. The owner is not sent to clients, so no event is recorded and `ObjectHead_twEventIz` does not advance.
 
 #### Parameters
 
@@ -73,22 +73,10 @@ EXEC dbo.call_RMRoot_Event_Owner
 ##### MySQL
 
 ```sql
-CALL call_RMRoot_Event_Owner(1, 2);
+CALL call_RMRoot_Event_Owner(1, 2, @bError);
 ```
 
 ####
-
-#### Generated Event
-
-| Field | Value |
-|-------|-------|
-| sType | `OWNER` |
-| Self_wClass | 70 |
-| Self_twObjectIx | (root index) |
-| Child_wClass | 0 |
-| Child_twObjectIx | 0 |
-| wFlags | 0x10 (PARTIAL) |
-| sJSON_Object | `{ "twRPersonaIx": 2 }` |
 
 ---
 
@@ -153,7 +141,7 @@ CALL call_RMRoot_Event_RMCObject_Open(
 | Child_wClass | 71 (RMCObject) |
 | Child_twObjectIx | (new object index) |
 | wFlags | 0x01 (OPEN) |
-| sJSON_Child | The new child's [object JSON](../Core-Concepts#object-json) |
+| sJSON_Child | The new child's fields ([object JSON](../Core-Concepts#object-json) without `ObjectHead` or `nChildren`) |
 
 ---
 
@@ -264,7 +252,7 @@ CALL call_RMRoot_Event_RMTObject_Open(
 | Self_wClass | 70 (RMRoot) |
 | Child_wClass | 72 (RMTObject) |
 | wFlags | 0x01 (OPEN) |
-| sJSON_Child | The new child's [object JSON](../Core-Concepts#object-json) |
+| sJSON_Child | The new child's fields ([object JSON](../Core-Concepts#object-json) without `ObjectHead` or `nChildren`) |
 
 ---
 
@@ -375,7 +363,7 @@ CALL call_RMRoot_Event_RMPObject_Open(
 | Self_wClass | 70 (RMRoot) |
 | Child_wClass | 73 (RMPObject) |
 | wFlags | 0x01 (OPEN) |
-| sJSON_Child | The new child's [object JSON](../Core-Concepts#object-json) |
+| sJSON_Child | The new child's fields ([object JSON](../Core-Concepts#object-json) without `ObjectHead` or `nChildren`) |
 
 ---
 

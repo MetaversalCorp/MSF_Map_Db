@@ -37,7 +37,6 @@ BEGIN
        DECLARE @SBO_CLASS_NULL                            INT = 0
        DECLARE @SBO_CLASS_RMCOBJECT                       INT = 71
        DECLARE @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL   INT = 0x10
-       DECLARE @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL         INT = 0x10
 
        DECLARE @bError    INT,
                @twEventIz BIGINT
@@ -46,12 +45,13 @@ BEGIN
 
             IF @bError = 0
          BEGIN
+               -- fBrightness and fReflectivity hold an orbit's axis, which only set_RMCObject_Orbit changes.
                UPDATE dbo.RMCObject
                   SET Properties_fMass         = @Properties_fMass,
                       Properties_fGravity      = @Properties_fGravity,
                       Properties_fColor        = @Properties_fColor,
-                      Properties_fBrightness   = @Properties_fBrightness,
-                      Properties_fReflectivity = @Properties_fReflectivity
+                      Properties_fBrightness   = IIF (Orbit_Spin_dttxPeriod <> 0  AND  Orbit_Spin_dA > 0  AND  Orbit_Spin_dB > 0, Properties_fBrightness,   @Properties_fBrightness),
+                      Properties_fReflectivity = IIF (Orbit_Spin_dttxPeriod <> 0  AND  Orbit_Spin_dA > 0  AND  Orbit_Spin_dB > 0, Properties_fReflectivity, @Properties_fReflectivity)
                 WHERE ObjectHead_Self_twObjectIx = @twRMCObjectIx
 
                   SET @bError = IIF (@@ROWCOUNT = 1, @@ERROR, 1)
@@ -69,11 +69,21 @@ BEGIN
                              @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
                              @twEventIz,
 
-                             dbo.Json_RMCObject (@twRMCObjectIx, @OBJECTHEAD_FLAG_SUBSCRIBE_PARTIAL),
+                             dbo.Format_Change
+                             (
+                                CONCAT
+                                (
+                                   dbo.Format_Properties_C (c.Type_bType, @Properties_fMass, @Properties_fGravity, @Properties_fColor),
+                                   dbo.Format_Placement_C  (c.Type_bType, c.Orbit_Spin_dttxPeriod, c.Orbit_Spin_dttxOrigin, c.Orbit_Spin_dA, c.Orbit_Spin_dB, c.Transform_Position_dX, c.Transform_Position_dY, c.Transform_Position_dZ, c.Properties_fBrightness, c.Properties_fReflectivity)
+                                )
+                             ),
 
                              '{ }',
 
                              '{ }'
+
+                        FROM dbo.RMCObject AS c
+                       WHERE c.ObjectHead_Self_twObjectIx = @twRMCObjectIx
 
                          SET @bError = IIF (@@ROWCOUNT = 1, @@ERROR, 1)
                   END

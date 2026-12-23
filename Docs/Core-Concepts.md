@@ -118,7 +118,7 @@ An object's stored transform (relative to its parent) is derived from these: `ca
 
 ## Object JSON
 
-Every procedure that returns objects, and every event that carries one, writes the object as a single JSON string. The keys are the same for all four classes; each class writes the ones it has, in this order:
+Every procedure that returns objects writes the object as a single JSON string. The keys are the same for all four classes; each class writes the ones it has, in this order:
 
 | Key | Classes | Value |
 |-----|---------|-------|
@@ -126,7 +126,6 @@ Every procedure that returns objects, and every event that carries one, writes t
 | `bType`, `bSubtype`, `bFiction` | RMC, RMT, RMP | Type |
 | `bMovable` | RMP | 0 = fixed, 1 = movable |
 | `wsName` | all | Name |
-| `twRPersonaIx` | all | Owner |
 | `Orbit` | RMC orbit | `{ "dttxPeriod", "dttxOrigin", "dA", "dB", "d3Precession": [x, y, z], "dv3Axis": [x, y, z] }` |
 | `Spin` | RMC spin | `{ "dttxPeriod", "dttxOrigin" }` |
 | `Ring` | RMC ring | `{ "dInner", "dOuter" }` |
@@ -146,7 +145,7 @@ Every procedure that returns objects, and every event that carries one, writes t
 
 An orbit's precession key is `d3Precession` while a body's is `dv3Precession`; both are as written. A resource name of the form `~<prefix>:<10 digits>` is expanded into the sector URL `https://<prefix>-cdn.rp1.com/sector/...json`.
 
-`ObjectHead.wFlags` is `0x20` for the object a client asked for and `0x10` for its children and for objects carried by events.
+`ObjectHead.wFlags` is `0x20` for the object a client asked for and `0x10` for its children. The owner (`Owner_twRPersonaIx`) is stored but never written. Events write the same keys but never `ObjectHead` or `nChildren` (see [Event System](./Event-System)).
 
 An orbiting planet system, for example:
 
@@ -154,7 +153,6 @@ An orbiting planet system, for example:
 { "ObjectHead": { "Parent": { "wClass": 71, "twObjectIx": 2 }, "Self": { "wClass": 71, "twObjectIx": 104 }, "twEventIz": 0, "wFlags": 16 },
   "bType": 11, "bSubtype": 0, "bFiction": 0,
   "wsName": "Earth System",
-  "twRPersonaIx": 1,
   "Orbit": { "dttxPeriod": 2019686400, "dttxOrigin": 0, "dA": 149598023000, "dB": 149577110000, "d3Precession": [0, 0, 0], "dv3Axis": [0, 0, 1] },
   "dq4Rotation": [0, 0, 0, 1],
   "dd3Scale": [1, 1, 1],
@@ -182,8 +180,9 @@ Find objects by name near a position: `search_RMCObject`, `search_RMTObject`.
 ### set_* Procedures
 Change the map, recording events:
 - `set_<Parent>_<Child>_Open` / `_Close` - create or delete a child
-- `set_<Class>_Name`, `_Type`, `_Owner`, `_Resource`, `_Transform`, `_Bound`, `_Properties` - change one aspect of an object
-- `set_RMCObject_Orbit_Spin` - change a celestial object's orbit, spin or ring
+- `set_<Class>_Name`, `_Type`, `_Owner`, `_Resource`, `_Bound`, `_Properties` - change one aspect of an object (`_Owner` records no event)
+- `set_RMTObject_Transform`, `set_RMPObject_Transform` - change a terrestrial or physical object's position, rotation and scale
+- `set_RMCObject_Position`, `_Orbit`, `_Spin`, `_Ring`, `_Precession` - place a celestial object in one of its five forms, replacing the others; `_Rotation`, `_Scale` - change its rotation or scale
 - `set_RMPObject_Parent` - move a physical object to a new parent
 - `set_RMTObject_Fabric_*` and `set_RMTObject_Campus_*` - place parcels and campuses by latitude and longitude
 

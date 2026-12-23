@@ -22,6 +22,7 @@ DROP PROCEDURE IF EXISTS call_RMTObject_Event_Owner;
 
 DELIMITER $$
 
+-- The owner is not sent to the client, so a change of owner queues no event.
 CREATE PROCEDURE call_RMTObject_Event_Owner
 (
    IN    twRMTObjectIx                 BIGINT,
@@ -29,43 +30,11 @@ CREATE PROCEDURE call_RMTObject_Event_Owner
    OUT   bError                        INT
 )
 BEGIN
-       DECLARE SBO_CLASS_NULL                             INT DEFAULT 0;
-       DECLARE SBO_CLASS_RMTOBJECT                        INT DEFAULT 72;
-       DECLARE SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL    INT DEFAULT 0x10;
+        UPDATE RMTObject AS o
+           SET o.Owner_twRPersonaIx = Owner_twRPersonaIx
+         WHERE o.ObjectHead_Self_twObjectIx = twRMTObjectIx;
 
-       DECLARE twEventIz BIGINT;
-
-          CALL call_RMTObject_Event (twRMTObjectIx, twEventIz, bError);
-            IF bError = 0
-          THEN
-                 UPDATE RMTObject AS o
-                    SET o.Owner_twRPersonaIx = Owner_twRPersonaIx
-                  WHERE o.ObjectHead_Self_twObjectIx = twRMTObjectIx;
-
-                    SET bError = IF (ROW_COUNT () = 1, 0, 1);
-
-                     IF bError = 0
-                   THEN
-                          INSERT INTO Event
-                                 (sType, Self_wClass, Self_twObjectIx, Child_wClass, Child_twObjectIx, wFlags, twEventIz, sJSON_Object, sJSON_Child, sJSON_Change)
-                          SELECT 'OWNER',
-
-                                 SBO_CLASS_RMTOBJECT,
-                                 twRMTObjectIx,
-                                 SBO_CLASS_NULL,
-                                 0,
-                                 SUBSCRIBE_REFRESH_EVENT_EX_FLAG_PARTIAL,
-                                 twEventIz,
-
-                                 Format_Change (Format_Owner (Owner_twRPersonaIx)),
-
-                                 '{ }',
-
-                                 '{ }';
-
-                             SET bError = IF (ROW_COUNT () = 1, 0, 1);
-                 END IF ;
-        END IF ;
+           SET bError = IF (ROW_COUNT () = 1, 0, 1);
 END$$
   
 DELIMITER ;

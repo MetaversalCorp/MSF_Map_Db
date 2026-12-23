@@ -86,7 +86,7 @@ CALL call_RMPObject_Event_Type(1000, 2, 0, 0, 1);
 
 ### call_RMPObject_Event_Owner
 
-Generates an event when ownership of the physical object changes. Updates the database and inserts an event record into the `#Event` temporary table.
+Changes the owner of the physical object. The owner is not sent to clients, so no event is recorded and `ObjectHead_twEventIz` does not advance.
 
 #### Parameters
 
@@ -108,16 +108,10 @@ EXEC dbo.call_RMPObject_Event_Owner
 ##### MySQL
 
 ```sql
-CALL call_RMPObject_Event_Owner(1000, 2);
+CALL call_RMPObject_Event_Owner(1000, 2, @bError);
 ```
 
 ####
-
-#### Generated Event
-
-```json
-{ "twRPersonaIx": 2 }
-```
 
 ---
 
@@ -255,6 +249,8 @@ CALL call_RMPObject_Event_Resource(
 
 #### Generated Event
 
+An attachment point (subtype 255) writes `sAttachment` instead of `Resource`:
+
 ```json
 { "Resource": { "qwResource": 2001, "sName": "office_chair_v2", "sReference": "models/furniture/office_chair_v2.glb" } }
 ```
@@ -343,19 +339,16 @@ CALL call_RMPObject_Event_RMPObject_Open(
 
 #### Generated Event
 
-The event carries the new child's [object JSON](../Core-Concepts#object-json) in `sJSON_Child`:
+The event carries the new child's fields in `sJSON_Child`, as in the [object JSON](../Core-Concepts#object-json) but without `ObjectHead` or `nChildren`; the child's index is in the event's `Child_twObjectIx`:
 
 ```json
-{ "ObjectHead": { "Parent": { "wClass": 73, "twObjectIx": 1000 }, "Self": { "wClass": 73, "twObjectIx": 1001 }, "twEventIz": 0, "wFlags": 16 },
-  "bType": 2, "bSubtype": 1, "bFiction": 0, "bMovable": 1,
+{ "bType": 2, "bSubtype": 1, "bFiction": 0, "bMovable": 1,
   "wsName": "Desk Lamp",
-  "twRPersonaIx": 1,
   "dp3Position": [0.5, -0.3, 0.8],
   "dq4Rotation": [0, 0, 0, 1],
   "dd3Scale": [1, 1, 1],
   "dd3Bound": [0.2, 0.2, 0.4],
-  "Resource": { "qwResource": 0, "sName": "lamp_desk", "sReference": "models/furniture/lamp_desk.glb" },
-  "nChildren": 0 }
+  "Resource": { "qwResource": 0, "sName": "lamp_desk", "sReference": "models/furniture/lamp_desk.glb" } }
 ```
 
 ---

@@ -93,17 +93,25 @@ ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- bOp     Meaning
 -- 0       NULL
--- 1       RMCObject_Open
--- 2       RMCObject_Close
--- 3       RMCObject_Name
--- 4       RMCObject_Type
--- 5       RMCObject_Owner
--- 6       RMCObject_Resource
--- 7       RMCObject_Transform
--- 8       RMCObject_Orbit
--- 9       RMCObject_Spin
--- 10      RMCObject_Bound
--- 11      RMCObject_Properties
+-- 1       RMCObject_Name
+-- 2       RMCObject_Type
+-- 3       RMCObject_Owner
+-- 4       RMCObject_Resource
+-- 5       RMCObject_Transform (retired)
+-- 6       RMCObject_Orbit_Spin (retired)
+-- 7       RMCObject_Bound
+-- 8       RMCObject_Properties
+-- 11      RMCObject_RMCObject_Open
+-- 12      RMCObject_RMCObject_Close
+-- 13      RMCObject_RMTObject_Open
+-- 14      RMCObject_RMTObject_Close
+-- 17      RMCObject_Position
+-- 18      RMCObject_Orbit
+-- 19      RMCObject_Spin
+-- 20      RMCObject_Ring
+-- 21      RMCObject_Rotation
+-- 22      RMCObject_Scale
+-- 23      RMCObject_Precession
 
 CREATE TABLE IF NOT EXISTS RMCObjectLog
 (

@@ -41,7 +41,7 @@ CALL set_RMCObject_Name('127.0.0.1', 1, 4, 'Terra', @nResult);
 
 ### set_RMCObject_Type
 
-Updates the celestial object's type classification.
+Changing a celestial object's type is not allowed: once the object is validated, the procedure fails with error 21, "A celestial object's type can't be changed", and changes nothing. Several columns mean different things for different types (`Transform_Position` is a body's precession, `Properties_fColor` a star's temperature, the `Resource` columns an attachment point's reference), so a new type would misread them.
 
 #### Parameters
 
@@ -113,9 +113,21 @@ CALL set_RMCObject_Owner('127.0.0.1', 1, 4, 2, @nResult);
 
 ---
 
-### set_RMCObject_Transform
+### Placement
 
-Updates position, rotation, and scale. For an object with an orbit, the Position columns hold the orbit's precession rates instead of a position (see [Database Schema](../Database-Schema#rmcobject)).
+A celestial object is placed in one of five forms, each set by its own procedure: a position, an orbit, a spin, a ring, or a body's precession. The forms share columns (see [Database Schema](../Database-Schema#rmcobject)), so each procedure writes every column of its form at once and setting one form replaces the others. `fBrightness` and `fReflectivity` hold an orbit's axis, so leaving an orbit resets them to 0. Rotation and scale are set separately and leave the placement alone. Each procedure sends the event of the same name (see [Event System](../Event-System)).
+
+Which procedure places an object depends on what it is, and the others fail with error 21:
+
+| Object | Placed by |
+|--------|-----------|
+| A ring: debris (type 16) whose subtype is ring (1) | `set_RMCObject_Ring` |
+| Any other body: star (10), planet (12), moon (14), debris (16) or satellite (18) | `set_RMCObject_Precession` |
+| Anything else | `set_RMCObject_Position`, `set_RMCObject_Orbit` or `set_RMCObject_Spin` |
+
+### set_RMCObject_Position
+
+Places the object at a position.
 
 #### Parameters
 
@@ -124,26 +136,249 @@ Updates position, rotation, and scale. For an object with an orbit, the Position
 | `@sIPAddress` | NVARCHAR(16) | Client IP address |
 | `@twRPersonaIx` | BIGINT | Session persona index |
 | `@twRMCObjectIx` | BIGINT | Object index |
-| `@Transform_Position_dX/Y/Z` | FLOAT(53) | New position |
-| `@Transform_Rotation_dX/Y/Z/W` | FLOAT(53) | New rotation (quaternion) |
-| `@Transform_Scale_dX/Y/Z` | FLOAT(53) | New scale |
+| `@Transform_Position_dX/Y/Z` | FLOAT(53) | Position (m) |
 
 #### Tabs {.tabset}
 
 ##### SQL Server
 
 ```sql
-EXEC dbo.set_RMCObject_Transform
+EXEC dbo.set_RMCObject_Position
     @sIPAddress = '127.0.0.1',
     @twRPersonaIx = 1,
     @twRMCObjectIx = 4,
-    @Transform_Position_dX = 0,       -- an orbit's precession rates
+    @Transform_Position_dX = 0,
     @Transform_Position_dY = 0,
-    @Transform_Position_dZ = 0,
+    @Transform_Position_dZ = 0
+```
+
+##### MySQL
+
+```sql
+CALL set_RMCObject_Position('127.0.0.1', 1, 4, 0, 0, 0, @nResult);
+```
+
+####
+
+### set_RMCObject_Orbit
+
+Places the object on an orbit: its ellipse, its precession and its node axis.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `@sIPAddress` | NVARCHAR(16) | Client IP address |
+| `@twRPersonaIx` | BIGINT | Session persona index |
+| `@twRMCObjectIx` | BIGINT | Object index |
+| `@Orbit_dttxPeriod` | BIGINT | Period in ticks (1/64 s), not 0; negative is retrograde |
+| `@Orbit_dttxOrigin` | BIGINT | Phase offset in ticks, 0 to the period's magnitude |
+| `@Orbit_dA` | FLOAT(53) | Semi-major axis (m), more than 0 |
+| `@Orbit_dB` | FLOAT(53) | Semi-minor axis (m), more than 0 |
+| `@Orbit_Precession_dX/Y/Z` | FLOAT(53) | Element rates (rad/tick), kept in the Position columns |
+| `@Orbit_Axis_dX/dY` | FLOAT(53) | Node axis x and y (z is implied, so x^2 + y^2 at most 1), kept in `fBrightness` and `fReflectivity` |
+
+#### Tabs {.tabset}
+
+##### SQL Server
+
+```sql
+EXEC dbo.set_RMCObject_Orbit
+    @sIPAddress = '127.0.0.1',
+    @twRPersonaIx = 1,
+    @twRMCObjectIx = 4,
+    @Orbit_dttxPeriod = 2019686400,   -- 365.25 days
+    @Orbit_dttxOrigin = 0,
+    @Orbit_dA = 149598023000,
+    @Orbit_dB = 149577110000,
+    @Orbit_Precession_dX = 0,
+    @Orbit_Precession_dY = 0,
+    @Orbit_Precession_dZ = 0,
+    @Orbit_Axis_dX = 0,
+    @Orbit_Axis_dY = 0
+```
+
+##### MySQL
+
+```sql
+CALL set_RMCObject_Orbit(
+    '127.0.0.1', 1, 4,
+    2019686400, 0, 149598023000, 149577110000,
+    0, 0, 0,
+    0, 0,
+    @nResult
+);
+```
+
+####
+
+### set_RMCObject_Spin
+
+Places the object at a position and spins it about its +Z (a surface's daily rotation).
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `@sIPAddress` | NVARCHAR(16) | Client IP address |
+| `@twRPersonaIx` | BIGINT | Session persona index |
+| `@twRMCObjectIx` | BIGINT | Object index |
+| `@Spin_dttxPeriod` | BIGINT | Period in ticks (1/64 s), not 0; negative is retrograde |
+| `@Spin_dttxOrigin` | BIGINT | Phase offset in ticks, 0 to the period's magnitude |
+| `@Transform_Position_dX/Y/Z` | FLOAT(53) | Position (m) |
+
+#### Tabs {.tabset}
+
+##### SQL Server
+
+```sql
+EXEC dbo.set_RMCObject_Spin
+    @sIPAddress = '127.0.0.1',
+    @twRPersonaIx = 1,
+    @twRMCObjectIx = 4,
+    @Spin_dttxPeriod = 5514502,       -- 23.93 hours
+    @Spin_dttxOrigin = 0,
+    @Transform_Position_dX = 0,
+    @Transform_Position_dY = 0,
+    @Transform_Position_dZ = 0
+```
+
+##### MySQL
+
+```sql
+CALL set_RMCObject_Spin('127.0.0.1', 1, 4, 5514502, 0, 0, 0, 0, @nResult);
+```
+
+####
+
+### set_RMCObject_Ring
+
+Makes a ring an annulus in its body's equatorial plane.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `@sIPAddress` | NVARCHAR(16) | Client IP address |
+| `@twRPersonaIx` | BIGINT | Session persona index |
+| `@twRMCObjectIx` | BIGINT | Object index; must be a ring |
+| `@Ring_dInner` | FLOAT(53) | Inner radius (m), more than 0 |
+| `@Ring_dOuter` | FLOAT(53) | Outer radius (m), more than the inner |
+
+#### Tabs {.tabset}
+
+##### SQL Server
+
+```sql
+EXEC dbo.set_RMCObject_Ring
+    @sIPAddress = '127.0.0.1',
+    @twRPersonaIx = 1,
+    @twRMCObjectIx = 4,
+    @Ring_dInner = 68980000,
+    @Ring_dOuter = 141740000
+```
+
+##### MySQL
+
+```sql
+CALL set_RMCObject_Ring('127.0.0.1', 1, 4, 68980000, 141740000, @nResult);
+```
+
+####
+
+### set_RMCObject_Precession
+
+Sets a body's axial precession: the rate at which its axis turns. A body sits at its system's origin, so it has no position of its own.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `@sIPAddress` | NVARCHAR(16) | Client IP address |
+| `@twRPersonaIx` | BIGINT | Session persona index |
+| `@twRMCObjectIx` | BIGINT | Object index; must be a body other than a ring |
+| `@Precession_dX/Y/Z` | FLOAT(53) | Precession (rad/tick), kept in the Position columns |
+
+#### Tabs {.tabset}
+
+##### SQL Server
+
+```sql
+EXEC dbo.set_RMCObject_Precession
+    @sIPAddress = '127.0.0.1',
+    @twRPersonaIx = 1,
+    @twRMCObjectIx = 4,
+    @Precession_dX = 0,
+    @Precession_dY = 0,
+    @Precession_dZ = 0
+```
+
+##### MySQL
+
+```sql
+CALL set_RMCObject_Precession('127.0.0.1', 1, 4, 0, 0, 0, @nResult);
+```
+
+####
+
+### set_RMCObject_Rotation
+
+Updates the rotation.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `@sIPAddress` | NVARCHAR(16) | Client IP address |
+| `@twRPersonaIx` | BIGINT | Session persona index |
+| `@twRMCObjectIx` | BIGINT | Object index |
+| `@Transform_Rotation_dX/Y/Z/W` | FLOAT(53) | Rotation (quaternion) |
+
+#### Tabs {.tabset}
+
+##### SQL Server
+
+```sql
+EXEC dbo.set_RMCObject_Rotation
+    @sIPAddress = '127.0.0.1',
+    @twRPersonaIx = 1,
+    @twRMCObjectIx = 4,
     @Transform_Rotation_dX = 0,
     @Transform_Rotation_dY = 0,
     @Transform_Rotation_dZ = 0.119,
-    @Transform_Rotation_dW = 0.993,
+    @Transform_Rotation_dW = 0.993
+```
+
+##### MySQL
+
+```sql
+CALL set_RMCObject_Rotation('127.0.0.1', 1, 4, 0, 0, 0.119, 0.993, @nResult);
+```
+
+####
+
+### set_RMCObject_Scale
+
+Updates the scale.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `@sIPAddress` | NVARCHAR(16) | Client IP address |
+| `@twRPersonaIx` | BIGINT | Session persona index |
+| `@twRMCObjectIx` | BIGINT | Object index |
+| `@Transform_Scale_dX/Y/Z` | FLOAT(53) | Scale |
+
+#### Tabs {.tabset}
+
+##### SQL Server
+
+```sql
+EXEC dbo.set_RMCObject_Scale
+    @sIPAddress = '127.0.0.1',
+    @twRPersonaIx = 1,
+    @twRMCObjectIx = 4,
     @Transform_Scale_dX = 1,
     @Transform_Scale_dY = 1,
     @Transform_Scale_dZ = 1
@@ -152,13 +387,7 @@ EXEC dbo.set_RMCObject_Transform
 ##### MySQL
 
 ```sql
-CALL set_RMCObject_Transform(
-    '127.0.0.1', 1, 4,
-    0, 0, 0,
-    0, 0, 0.119, 0.993,
-    1, 1, 1,
-    @nResult
-);
+CALL set_RMCObject_Scale('127.0.0.1', 1, 4, 1, 1, 1, @nResult);
 ```
 
 ####
@@ -249,7 +478,7 @@ CALL set_RMCObject_Resource(
 
 ### set_RMCObject_Properties
 
-Updates physical properties (mass, gravity, color, brightness, reflectivity).
+Updates physical properties (mass, gravity, color, brightness, reflectivity). On an orbit, `fBrightness` and `fReflectivity` hold its node axis, which only `set_RMCObject_Orbit` changes, so the two values passed here are ignored.
 
 #### Parameters
 
@@ -261,8 +490,8 @@ Updates physical properties (mass, gravity, color, brightness, reflectivity).
 | `@Properties_fMass` | FLOAT(24) | Mass |
 | `@Properties_fGravity` | FLOAT(24) | Surface gravity |
 | `@Properties_fColor` | FLOAT(24) | Colour as 0xRRGGBB; a star's temperature in kelvin |
-| `@Properties_fBrightness` | FLOAT(24) | Brightness, or an orbit's node axis X |
-| `@Properties_fReflectivity` | FLOAT(24) | Reflectivity, or an orbit's node axis Y |
+| `@Properties_fBrightness` | FLOAT(24) | Brightness; ignored on an orbit |
+| `@Properties_fReflectivity` | FLOAT(24) | Reflectivity; ignored on an orbit |
 
 #### Tabs {.tabset}
 
@@ -294,56 +523,19 @@ CALL set_RMCObject_Properties(
 
 ---
 
-### set_RMCObject_Orbit_Spin
-
-Updates orbital and rotational parameters.
-
-#### Parameters
-
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `@sIPAddress` | NVARCHAR(16) | Client IP address |
-| `@twRPersonaIx` | BIGINT | Session persona index |
-| `@twRMCObjectIx` | BIGINT | Object index |
-| `@Orbit_Spin_dttxPeriod` | BIGINT | Period in ticks (1/64 s); negative is retrograde |
-| `@Orbit_Spin_dttxOrigin` | BIGINT | Phase offset in ticks (1/64 s) |
-| `@Orbit_Spin_dA` | FLOAT(53) | Semi-major axis in metres |
-| `@Orbit_Spin_dB` | FLOAT(53) | Semi-minor axis in metres |
-
-#### Tabs {.tabset}
-
-##### SQL Server
-
-```sql
-EXEC dbo.set_RMCObject_Orbit_Spin
-    @sIPAddress = '127.0.0.1',
-    @twRPersonaIx = 1,
-    @twRMCObjectIx = 4,
-    @Orbit_Spin_dttxPeriod = 2019686400,   -- 365.25 days
-    @Orbit_Spin_dttxOrigin = 0,
-    @Orbit_Spin_dA = 149598023000,
-    @Orbit_Spin_dB = 149577110000
-```
-
-##### MySQL
-
-```sql
-CALL set_RMCObject_Orbit_Spin(
-    '127.0.0.1', 1, 4,
-    2019686400, 0, 149598023000, 149577110000,
-    @nResult
-);
-```
-
-####
-
----
-
 ## Child Object Creation
 
 ### set_RMCObject_RMCObject_Open
 
 Creates a new celestial object as a child (e.g., moon under planet).
+
+The placement columns must hold the one form the object's type and subtype allow, the form `set_RMCObject_Ring`, `_Precession`, `_Orbit`, `_Spin` or `_Position` would write:
+
+- A ring has no period and no Position, and 0 < `dB` (inner) < `dA` (outer).
+- Any other body has no period, `dA` or `dB`; its Position columns are its axial precession.
+- Anything else has an orbit (period, `dA` and `dB` set; Position holds the orbit's precession rates and `fBrightness`/`fReflectivity` its node axis, x^2 + y^2 <= 1), a spin (period set, `dA` = `dB` = 0, Position an offset) or a position (period, `dA` and `dB` all 0).
+
+Anything else fails with error 21 (`call_RMCObject_Validate_Placement`).
 
 #### Parameters
 

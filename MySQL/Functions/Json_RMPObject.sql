@@ -20,6 +20,75 @@
 
 DROP FUNCTION IF EXISTS Json_RMPObject;
 
+DROP FUNCTION IF EXISTS Format_RMPObject;
+
+DELIMITER $$
+
+-- The object's fields, without its head or child count: an open event's child.
+CREATE FUNCTION Format_RMPObject
+(
+   twRMPObjectIx            BIGINT
+)
+RETURNS TEXT
+READS SQL DATA
+BEGIN
+       DECLARE sObject TEXT;
+
+        SELECT CONCAT
+               (
+                    Format_Type_P
+                    (
+                       p.Type_bType,
+                       p.Type_bSubtype,
+                       p.Type_bFiction,
+                       p.Type_bMovable
+                    ),
+                    Format_Name
+                    (
+                       p.Name_wsRMPObjectId
+                    ),
+                    Format_Position
+                    (
+                       p.Transform_Position_dX,
+                       p.Transform_Position_dY,
+                       p.Transform_Position_dZ
+                    ),
+                    Format_Rotation
+                    (
+                       p.Transform_Rotation_dX,
+                       p.Transform_Rotation_dY,
+                       p.Transform_Rotation_dZ,
+                       p.Transform_Rotation_dW
+                    ),
+                    Format_Scale
+                    (
+                       p.Transform_Scale_dX,
+                       p.Transform_Scale_dY,
+                       p.Transform_Scale_dZ
+                    ),
+                    Format_Bound
+                    (
+                       p.Bound_dX,
+                       p.Bound_dY,
+                       p.Bound_dZ
+                    ),
+                    Format_Resource
+                    (
+                       p.Type_bSubtype,
+                       p.Resource_qwResource,
+                       p.Resource_sName,
+                       p.Resource_sReference
+                    )
+               )
+          INTO sObject
+          FROM RMPObject AS p
+         WHERE p.ObjectHead_Self_twObjectIx = twRMPObjectIx;
+
+        RETURN sObject;
+END$$
+  
+DELIMITER ;
+
 DELIMITER $$
 
 CREATE FUNCTION Json_RMPObject
@@ -49,58 +118,7 @@ BEGIN
                        wFlags,
                        p.ObjectHead_twEventIz
                     ),
-                    Format_Type_P
-                    (
-                       p.Type_bType,
-                       p.Type_bSubtype,
-                       p.Type_bFiction,
-                       p.Type_bMovable
-                    ),
-                    Format_Name
-                    (
-                       p.Name_wsRMPObjectId
-                    ),
-                    Format_Owner
-                    (
-                       p.Owner_twRPersonaIx
-                    ),
-                    Format_Position
-                    (
-                       p.Transform_Position_dX,
-                       p.Transform_Position_dY,
-                       p.Transform_Position_dZ
-                    ),
-                    Format_Rotation
-                    (
-                       p.Transform_Rotation_dX,
-                       p.Transform_Rotation_dY,
-                       p.Transform_Rotation_dZ,
-                       p.Transform_Rotation_dW
-                    ),
-                    Format_Scale
-                    (
-                       p.Transform_Scale_dX,
-                       p.Transform_Scale_dY,
-                       p.Transform_Scale_dZ
-                    ),
-                    Format_Bound
-                    (
-                       p.Bound_dX,
-                       p.Bound_dY,
-                       p.Bound_dZ
-                    ),
-                    CASE WHEN p.Type_bSubtype = 255
-                         THEN Format_Attachment
-                              (
-                                 p.Resource_sReference
-                              )
-                         ELSE Format_Resource
-                              (
-                                 p.Resource_qwResource,
-                                 p.Resource_sName,
-                                 p.Resource_sReference
-                              )
-                    END,
+                    Format_RMPObject (twRMPObjectIx),
                  ', "nChildren": ', nChildren,
                  ' }'
                )

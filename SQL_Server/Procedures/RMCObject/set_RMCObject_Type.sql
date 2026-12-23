@@ -56,6 +56,12 @@ BEGIN
 
           EXEC dbo.call_RMCObject_Validate @twRPersonaIx, @twRMCObjectIx, @ObjectHead_Parent_wClass OUTPUT, @ObjectHead_Parent_twObjectIx OUTPUT, @nError OUTPUT
 
+            -- Several columns mean different things for different types, so a new type would misread them.
+            IF @nError = 0
+         BEGIN
+                   EXEC dbo.call_Error 21, 'A celestial object''s type can''t be changed', @nError OUTPUT
+           END
+
             IF @nError = 0
          BEGIN
                    EXEC dbo.call_RMCObject_Validate_Type @ObjectHead_Parent_wClass, @ObjectHead_Parent_twObjectIx, @twRMCObjectIx, @Type_bType, @Type_bSubtype, @Type_bFiction, @nError OUTPUT

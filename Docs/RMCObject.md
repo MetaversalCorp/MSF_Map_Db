@@ -84,13 +84,18 @@ RMCObject can contain:
 ### Set Procedures
 
 - [set_RMCObject_Name](./RMCObject/Set#set_rmcobject_name) - Update name
-- [set_RMCObject_Type](./RMCObject/Set#set_rmcobject_type) - Update type
+- [set_RMCObject_Type](./RMCObject/Set#set_rmcobject_type) - Always fails: a celestial object's type can't be changed
 - [set_RMCObject_Owner](./RMCObject/Set#set_rmcobject_owner) - Transfer ownership
-- [set_RMCObject_Transform](./RMCObject/Set#set_rmcobject_transform) - Update position/rotation/scale
+- [set_RMCObject_Position](./RMCObject/Set#set_rmcobject_position) - Place at a position (replaces an orbit or spin; not on a body)
+- [set_RMCObject_Orbit](./RMCObject/Set#set_rmcobject_orbit) - Place on an orbit (replaces a position or spin; not on a body)
+- [set_RMCObject_Spin](./RMCObject/Set#set_rmcobject_spin) - Place at a position and spin (replaces a position or orbit; not on a body)
+- [set_RMCObject_Ring](./RMCObject/Set#set_rmcobject_ring) - Set a ring's radii (rings only)
+- [set_RMCObject_Precession](./RMCObject/Set#set_rmcobject_precession) - Set a body's axial precession (bodies other than rings only)
+- [set_RMCObject_Rotation](./RMCObject/Set#set_rmcobject_rotation) - Update rotation
+- [set_RMCObject_Scale](./RMCObject/Set#set_rmcobject_scale) - Update scale
 - [set_RMCObject_Bound](./RMCObject/Set#set_rmcobject_bound) - Update bounding box
 - [set_RMCObject_Resource](./RMCObject/Set#set_rmcobject_resource) - Update resource reference
 - [set_RMCObject_Properties](./RMCObject/Set#set_rmcobject_properties) - Update physical properties
-- [set_RMCObject_Orbit_Spin](./RMCObject/Set#set_rmcobject_orbit_spin) - Update orbit, spin or ring
 - [set_RMCObject_RMCObject_Open](./RMCObject/Set#set_rmcobject_rmcobject_open) - Create celestial child
 - [set_RMCObject_RMCObject_Close](./RMCObject/Set#set_rmcobject_rmcobject_close) - Delete celestial child
 - [set_RMCObject_RMTObject_Open](./RMCObject/Set#set_rmcobject_rmtobject_open) - Create terrestrial child

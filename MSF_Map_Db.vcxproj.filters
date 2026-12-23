@@ -247,6 +247,9 @@
     <None Include="SQL_Server\Functions\Format_Control.sql">
       <Filter>SQL_Server\Functions\Format</Filter>
     </None>
+    <None Include="SQL_Server\Functions\Format_Digits.sql">
+      <Filter>SQL_Server\Functions\Format</Filter>
+    </None>
     <None Include="SQL_Server\Functions\Format_Double.sql">
       <Filter>SQL_Server\Functions\Format</Filter>
     </None>
@@ -259,6 +262,9 @@
     <None Include="SQL_Server\Functions\Format_Float.sql">
       <Filter>SQL_Server\Functions\Format</Filter>
     </None>
+    <None Include="SQL_Server\Functions\Format_Json_String.sql">
+      <Filter>SQL_Server\Functions\Format</Filter>
+    </None>
     <None Include="SQL_Server\Functions\Format_Name.sql">
       <Filter>SQL_Server\Functions\Format</Filter>
     </None>
@@ -266,9 +272,6 @@
       <Filter>SQL_Server\Functions\Format</Filter>
     </None>
     <None Include="SQL_Server\Functions\Format_Orbit_Spin.sql">
-      <Filter>SQL_Server\Functions\Format</Filter>
-    </None>
-    <None Include="SQL_Server\Functions\Format_Owner.sql">
       <Filter>SQL_Server\Functions\Format</Filter>
     </None>
     <None Include="SQL_Server\Functions\Format_Properties_C.sql">
@@ -364,9 +367,6 @@
     <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Event_Name.sql">
       <Filter>SQL_Server\Procedures\RMCObject\Call\Event</Filter>
     </None>
-    <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Event_Orbit_Spin.sql">
-      <Filter>SQL_Server\Procedures\RMCObject\Call\Event</Filter>
-    </None>
     <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Event_Owner.sql">
       <Filter>SQL_Server\Procedures\RMCObject\Call\Event</Filter>
     </None>
@@ -388,7 +388,25 @@
     <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Event_RMTObject_Open.sql">
       <Filter>SQL_Server\Procedures\RMCObject\Call\Event</Filter>
     </None>
-    <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Event_Transform.sql">
+    <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Event_Position.sql">
+      <Filter>SQL_Server\Procedures\RMCObject\Call\Event</Filter>
+    </None>
+    <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Event_Precession.sql">
+      <Filter>SQL_Server\Procedures\RMCObject\Call\Event</Filter>
+    </None>
+    <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Event_Orbit.sql">
+      <Filter>SQL_Server\Procedures\RMCObject\Call\Event</Filter>
+    </None>
+    <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Event_Spin.sql">
+      <Filter>SQL_Server\Procedures\RMCObject\Call\Event</Filter>
+    </None>
+    <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Event_Ring.sql">
+      <Filter>SQL_Server\Procedures\RMCObject\Call\Event</Filter>
+    </None>
+    <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Event_Rotation.sql">
+      <Filter>SQL_Server\Procedures\RMCObject\Call\Event</Filter>
+    </None>
+    <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Event_Scale.sql">
       <Filter>SQL_Server\Procedures\RMCObject\Call\Event</Filter>
     </None>
     <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Event_Type.sql">
@@ -409,6 +427,9 @@
     <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Validate_Owner.sql">
       <Filter>SQL_Server\Procedures\RMCObject\Call\Validate</Filter>
     </None>
+    <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Validate_Placement.sql">
+      <Filter>SQL_Server\Procedures\RMCObject\Call\Validate</Filter>
+    </None>
     <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Validate_Properties.sql">
       <Filter>SQL_Server\Procedures\RMCObject\Call\Validate</Filter>
     </None>
@@ -416,6 +437,27 @@
       <Filter>SQL_Server\Procedures\RMCObject\Call\Validate</Filter>
     </None>
     <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Validate_Transform.sql">
+      <Filter>SQL_Server\Procedures\RMCObject\Call\Validate</Filter>
+    </None>
+    <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Validate_Position.sql">
+      <Filter>SQL_Server\Procedures\RMCObject\Call\Validate</Filter>
+    </None>
+    <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Validate_Precession.sql">
+      <Filter>SQL_Server\Procedures\RMCObject\Call\Validate</Filter>
+    </None>
+    <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Validate_Orbit.sql">
+      <Filter>SQL_Server\Procedures\RMCObject\Call\Validate</Filter>
+    </None>
+    <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Validate_Spin.sql">
+      <Filter>SQL_Server\Procedures\RMCObject\Call\Validate</Filter>
+    </None>
+    <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Validate_Ring.sql">
+      <Filter>SQL_Server\Procedures\RMCObject\Call\Validate</Filter>
+    </None>
+    <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Validate_Rotation.sql">
+      <Filter>SQL_Server\Procedures\RMCObject\Call\Validate</Filter>
+    </None>
+    <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Validate_Scale.sql">
       <Filter>SQL_Server\Procedures\RMCObject\Call\Validate</Filter>
     </None>
     <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Validate_Type.sql">
@@ -442,9 +484,6 @@
     <None Include="SQL_Server\Procedures\RMCObject\set_RMCObject_Name.sql">
       <Filter>SQL_Server\Procedures\RMCObject\Set</Filter>
     </None>
-    <None Include="SQL_Server\Procedures\RMCObject\set_RMCObject_Orbit_Spin.sql">
-      <Filter>SQL_Server\Procedures\RMCObject\Set</Filter>
-    </None>
     <None Include="SQL_Server\Procedures\RMCObject\set_RMCObject_Owner.sql">
       <Filter>SQL_Server\Procedures\RMCObject\Set</Filter>
     </None>
@@ -466,7 +505,25 @@
     <None Include="SQL_Server\Procedures\RMCObject\set_RMCObject_RMTObject_Open.sql">
       <Filter>SQL_Server\Procedures\RMCObject\Set</Filter>
     </None>
-    <None Include="SQL_Server\Procedures\RMCObject\set_RMCObject_Transform.sql">
+    <None Include="SQL_Server\Procedures\RMCObject\set_RMCObject_Position.sql">
+      <Filter>SQL_Server\Procedures\RMCObject\Set</Filter>
+    </None>
+    <None Include="SQL_Server\Procedures\RMCObject\set_RMCObject_Precession.sql">
+      <Filter>SQL_Server\Procedures\RMCObject\Set</Filter>
+    </None>
+    <None Include="SQL_Server\Procedures\RMCObject\set_RMCObject_Orbit.sql">
+      <Filter>SQL_Server\Procedures\RMCObject\Set</Filter>
+    </None>
+    <None Include="SQL_Server\Procedures\RMCObject\set_RMCObject_Spin.sql">
+      <Filter>SQL_Server\Procedures\RMCObject\Set</Filter>
+    </None>
+    <None Include="SQL_Server\Procedures\RMCObject\set_RMCObject_Ring.sql">
+      <Filter>SQL_Server\Procedures\RMCObject\Set</Filter>
+    </None>
+    <None Include="SQL_Server\Procedures\RMCObject\set_RMCObject_Rotation.sql">
+      <Filter>SQL_Server\Procedures\RMCObject\Set</Filter>
+    </None>
+    <None Include="SQL_Server\Procedures\RMCObject\set_RMCObject_Scale.sql">
       <Filter>SQL_Server\Procedures\RMCObject\Set</Filter>
     </None>
     <None Include="SQL_Server\Procedures\RMCObject\set_RMCObject_Type.sql">
@@ -790,6 +847,9 @@
     <None Include="MySQL\Functions\Format_Control.sql">
       <Filter>MySQL\Functions</Filter>
     </None>
+    <None Include="MySQL\Functions\Format_Digits.sql">
+      <Filter>MySQL\Functions</Filter>
+    </None>
     <None Include="MySQL\Functions\Format_Double.sql">
       <Filter>MySQL\Functions</Filter>
     </None>
@@ -802,6 +862,9 @@
     <None Include="MySQL\Functions\Format_Float.sql">
       <Filter>MySQL\Functions</Filter>
     </None>
+    <None Include="MySQL\Functions\Format_Json_String.sql">
+      <Filter>MySQL\Functions</Filter>
+    </None>
     <None Include="MySQL\Functions\Format_Name.sql">
       <Filter>MySQL\Functions</Filter>
     </None>
@@ -809,9 +872,6 @@
       <Filter>MySQL\Functions</Filter>
     </None>
     <None Include="MySQL\Functions\Format_Orbit_Spin.sql">
-      <Filter>MySQL\Functions</Filter>
-    </None>
-    <None Include="MySQL\Functions\Format_Owner.sql">
       <Filter>MySQL\Functions</Filter>
     </None>
     <None Include="MySQL\Functions\Format_Properties_C.sql">
@@ -1219,9 +1279,6 @@
     <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Event_Name.sql">
       <Filter>MySQL\Procedures\RMCObject\Call\Event</Filter>
     </None>
-    <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Event_Orbit_Spin.sql">
-      <Filter>MySQL\Procedures\RMCObject\Call\Event</Filter>
-    </None>
     <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Event_Owner.sql">
       <Filter>MySQL\Procedures\RMCObject\Call\Event</Filter>
     </None>
@@ -1243,7 +1300,25 @@
     <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Event_RMTObject_Open.sql">
       <Filter>MySQL\Procedures\RMCObject\Call\Event</Filter>
     </None>
-    <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Event_Transform.sql">
+    <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Event_Position.sql">
+      <Filter>MySQL\Procedures\RMCObject\Call\Event</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Event_Precession.sql">
+      <Filter>MySQL\Procedures\RMCObject\Call\Event</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Event_Orbit.sql">
+      <Filter>MySQL\Procedures\RMCObject\Call\Event</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Event_Spin.sql">
+      <Filter>MySQL\Procedures\RMCObject\Call\Event</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Event_Ring.sql">
+      <Filter>MySQL\Procedures\RMCObject\Call\Event</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Event_Rotation.sql">
+      <Filter>MySQL\Procedures\RMCObject\Call\Event</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Event_Scale.sql">
       <Filter>MySQL\Procedures\RMCObject\Call\Event</Filter>
     </None>
     <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Event_Type.sql">
@@ -1264,6 +1339,9 @@
     <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Validate_Owner.sql">
       <Filter>MySQL\Procedures\RMCObject\Call\Validate</Filter>
     </None>
+    <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Validate_Placement.sql">
+      <Filter>MySQL\Procedures\RMCObject\Call\Validate</Filter>
+    </None>
     <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Validate_Properties.sql">
       <Filter>MySQL\Procedures\RMCObject\Call\Validate</Filter>
     </None>
@@ -1271,6 +1349,27 @@
       <Filter>MySQL\Procedures\RMCObject\Call\Validate</Filter>
     </None>
     <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Validate_Transform.sql">
+      <Filter>MySQL\Procedures\RMCObject\Call\Validate</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Validate_Position.sql">
+      <Filter>MySQL\Procedures\RMCObject\Call\Validate</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Validate_Precession.sql">
+      <Filter>MySQL\Procedures\RMCObject\Call\Validate</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Validate_Orbit.sql">
+      <Filter>MySQL\Procedures\RMCObject\Call\Validate</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Validate_Spin.sql">
+      <Filter>MySQL\Procedures\RMCObject\Call\Validate</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Validate_Ring.sql">
+      <Filter>MySQL\Procedures\RMCObject\Call\Validate</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Validate_Rotation.sql">
+      <Filter>MySQL\Procedures\RMCObject\Call\Validate</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Validate_Scale.sql">
       <Filter>MySQL\Procedures\RMCObject\Call\Validate</Filter>
     </None>
     <None Include="MySQL\Procedures\RMCObject\call_RMCObject_Validate_Type.sql">
@@ -1283,9 +1382,6 @@
       <Filter>MySQL\Procedures\RMCObject\Set</Filter>
     </None>
     <None Include="MySQL\Procedures\RMCObject\set_RMCObject_Name.sql">
-      <Filter>MySQL\Procedures\RMCObject\Set</Filter>
-    </None>
-    <None Include="MySQL\Procedures\RMCObject\set_RMCObject_Orbit_Spin.sql">
       <Filter>MySQL\Procedures\RMCObject\Set</Filter>
     </None>
     <None Include="MySQL\Procedures\RMCObject\set_RMCObject_Owner.sql">
@@ -1309,7 +1405,25 @@
     <None Include="MySQL\Procedures\RMCObject\set_RMCObject_RMTObject_Open.sql">
       <Filter>MySQL\Procedures\RMCObject\Set</Filter>
     </None>
-    <None Include="MySQL\Procedures\RMCObject\set_RMCObject_Transform.sql">
+    <None Include="MySQL\Procedures\RMCObject\set_RMCObject_Position.sql">
+      <Filter>MySQL\Procedures\RMCObject\Set</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMCObject\set_RMCObject_Precession.sql">
+      <Filter>MySQL\Procedures\RMCObject\Set</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMCObject\set_RMCObject_Orbit.sql">
+      <Filter>MySQL\Procedures\RMCObject\Set</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMCObject\set_RMCObject_Spin.sql">
+      <Filter>MySQL\Procedures\RMCObject\Set</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMCObject\set_RMCObject_Ring.sql">
+      <Filter>MySQL\Procedures\RMCObject\Set</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMCObject\set_RMCObject_Rotation.sql">
+      <Filter>MySQL\Procedures\RMCObject\Set</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMCObject\set_RMCObject_Scale.sql">
       <Filter>MySQL\Procedures\RMCObject\Set</Filter>
     </None>
     <None Include="MySQL\Procedures\RMCObject\set_RMCObject_Type.sql">
@@ -1408,6 +1522,12 @@
     <None Include="SQL_Server\Functions\Descendant_C.sql">
       <Filter>SQL_Server\Functions</Filter>
     </None>
+    <None Include="SQL_Server\Functions\IsBody_C.sql">
+      <Filter>SQL_Server\Functions</Filter>
+    </None>
+    <None Include="SQL_Server\Functions\IsRing_C.sql">
+      <Filter>SQL_Server\Functions</Filter>
+    </None>
     <None Include="SQL_Server\Procedures\RMCObject\call_RMCObject_Delete_Descendants.sql">
       <Filter>SQL_Server\Procedures\RMCObject\Call</Filter>
     </None>
@@ -1418,6 +1538,12 @@
       <Filter>SQL_Server\Procedures\RMTObject\Call</Filter>
     </None>
     <None Include="MySQL\Functions\Descendant_C.sql">
+      <Filter>MySQL\Functions</Filter>
+    </None>
+    <None Include="MySQL\Functions\IsBody_C.sql">
+      <Filter>MySQL\Functions</Filter>
+    </None>
+    <None Include="MySQL\Functions\IsRing_C.sql">
       <Filter>MySQL\Functions</Filter>
     </None>
     <None Include="MySQL\Functions\Descendant_T.sql">

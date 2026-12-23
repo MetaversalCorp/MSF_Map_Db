@@ -20,6 +20,81 @@
 
 DROP FUNCTION IF EXISTS Json_RMTObject;
 
+DROP FUNCTION IF EXISTS Format_RMTObject;
+
+DELIMITER $$
+
+-- The object's fields, without its head or child count: an open event's child.
+CREATE FUNCTION Format_RMTObject
+(
+   twRMTObjectIx            BIGINT
+)
+RETURNS TEXT
+READS SQL DATA
+BEGIN
+       DECLARE sObject TEXT;
+
+        SELECT CONCAT
+               (
+                    Format_Type_T
+                    (
+                       t.Type_bType,
+                       t.Type_bSubtype,
+                       t.Type_bFiction
+                    ),
+                    Format_Name
+                    (
+                       t.Name_wsRMTObjectId
+                    ),
+                    Format_Position
+                    (
+                       t.Transform_Position_dX,
+                       t.Transform_Position_dY,
+                       t.Transform_Position_dZ
+                    ),
+                    Format_Rotation
+                    (
+                       t.Transform_Rotation_dX,
+                       t.Transform_Rotation_dY,
+                       t.Transform_Rotation_dZ,
+                       t.Transform_Rotation_dW
+                    ),
+                    Format_Scale
+                    (
+                       t.Transform_Scale_dX,
+                       t.Transform_Scale_dY,
+                       t.Transform_Scale_dZ
+                    ),
+                    Format_Bound
+                    (
+                       t.Bound_dX,
+                       t.Bound_dY,
+                       t.Bound_dZ
+                    ),
+                    Format_Resource
+                    (
+                       t.Type_bSubtype,
+                       t.Resource_qwResource,
+                       t.Resource_sName,
+                       t.Resource_sReference
+                    ),
+                    Format_Properties_T
+                    (
+                       t.Properties_bLockToGround,
+                       t.Properties_bYouth,
+                       t.Properties_bAdult,
+                       t.Properties_bAvatar
+                    )
+               )
+          INTO sObject
+          FROM RMTObject AS t
+         WHERE t.ObjectHead_Self_twObjectIx = twRMTObjectIx;
+
+        RETURN sObject;
+END$$
+  
+DELIMITER ;
+
 DELIMITER $$
 
 CREATE FUNCTION Json_RMTObject
@@ -50,64 +125,7 @@ BEGIN
                        wFlags,
                        t.ObjectHead_twEventIz
                     ),
-                    Format_Type_T
-                    (
-                       t.Type_bType,
-                       t.Type_bSubtype,
-                       t.Type_bFiction
-                    ),
-                    Format_Name
-                    (
-                       t.Name_wsRMTObjectId
-                    ),
-                    Format_Owner
-                    (
-                       t.Owner_twRPersonaIx
-                    ),
-                    Format_Position
-                    (
-                       t.Transform_Position_dX,
-                       t.Transform_Position_dY,
-                       t.Transform_Position_dZ
-                    ),
-                    Format_Rotation
-                    (
-                       t.Transform_Rotation_dX,
-                       t.Transform_Rotation_dY,
-                       t.Transform_Rotation_dZ,
-                       t.Transform_Rotation_dW
-                    ),
-                    Format_Scale
-                    (
-                       t.Transform_Scale_dX,
-                       t.Transform_Scale_dY,
-                       t.Transform_Scale_dZ
-                    ),
-                    Format_Bound
-                    (
-                       t.Bound_dX,
-                       t.Bound_dY,
-                       t.Bound_dZ
-                    ),
-                    CASE WHEN t.Type_bSubtype = 255
-                         THEN Format_Attachment
-                              (
-                                 t.Resource_sReference
-                              )
-                         ELSE Format_Resource
-                              (
-                                 t.Resource_qwResource,
-                                 t.Resource_sName,
-                                 t.Resource_sReference
-                              )
-                    END,
-                    Format_Properties_T
-                    (
-                       t.Properties_bLockToGround,
-                       t.Properties_bYouth,
-                       t.Properties_bAdult,
-                       t.Properties_bAvatar
-                    ),
+                    Format_RMTObject (twRMTObjectIx),
                  ', "nChildren": ', nChildren,
                  ' }'
                )

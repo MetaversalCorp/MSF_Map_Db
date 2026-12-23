@@ -33,13 +33,19 @@ CREATE FUNCTION dbo.Format_Control
 RETURNS NVARCHAR (256)
 AS
 BEGIN
-      RETURN '{ ' + 
-                '"wClass_Object": ' + CAST (@Self_wClass      AS NVARCHAR (16)) + ', ' +
-                '"twObjectIx": '    + CAST (@Self_twObjectIx  AS NVARCHAR (16)) + ', ' +
-                '"wClass_Child": '  + CAST (@Child_wClass     AS NVARCHAR (16)) + ', ' +
-                '"twChildIx": '     + CAST (@Child_twObjectIx AS NVARCHAR (16)) + ', ' +
-                '"wFlags": '        + CAST (@wFlags           AS NVARCHAR (16)) + ', ' +
-                '"twEventIz": '     + CAST (@twEventIz        AS NVARCHAR (16)) + 
+      RETURN '{ ' +
+                '"Self": ' +
+                '{ ' +
+                   '"wClass": '     + CAST (@Self_wClass      AS NVARCHAR (20)) +
+                 ', "twObjectIx": ' + CAST (@Self_twObjectIx  AS NVARCHAR (20)) +
+                ' }' +
+              ', "Child": ' +
+                '{ ' +
+                   '"wClass": '     + CAST (@Child_wClass     AS NVARCHAR (20)) +
+                 ', "twObjectIx": ' + CAST (@Child_twObjectIx AS NVARCHAR (20)) +
+                ' }' +
+              ', "wFlags": '        + CAST (@wFlags           AS NVARCHAR (20)) +
+              ', "twEventIz": '     + CAST (@twEventIz        AS NVARCHAR (20)) +
              ' }'
   END
 GO
