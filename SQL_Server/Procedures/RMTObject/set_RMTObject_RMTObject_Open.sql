@@ -122,7 +122,7 @@ BEGIN
                          ELSE IF @bCoord = @RMTMATRIX_COORD_CYL
                                  EXEC dbo.call_RMTMatrix_Cyl                                       @twRMTObjectIx_Open, @dA, @dB, @dC
                          ELSE IF @bCoord = @RMTMATRIX_COORD_GEO
-                                 EXEC dbo.call_RMTMatrix_Geo                                       @twRMTObjectIx_Open, @dA, @dB, @dC
+                                 EXEC dbo.call_RMTMatrix_Geo @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, @twRMTObjectIx_Open, @dA, @dB, @dC
 
                             EXEC dbo.call_RMTMatrix_Relative @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, @twRMTObjectIx_Open
 

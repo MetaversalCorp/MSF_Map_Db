@@ -34,10 +34,16 @@ CREATE PROCEDURE call_RMTObject_Validate_Campus
    INOUT nError                        INT
 )
 BEGIN
+       DECLARE SBO_CLASS_RMTOBJECT                       INT DEFAULT 72;
+
+       DECLARE dRadius_X DOUBLE DEFAULT 0;
+       DECLARE dRadius_Y DOUBLE DEFAULT 0;
+       DECLARE dRadius_Z DOUBLE DEFAULT 0;
+
             IF dLatitude_Min IS NULL OR dLatitude_Min <> dLatitude_Min
           THEN
                    CALL call_Error (21, 'dLatitude_Min is NULL or NaN',  nError);
-        ELSEIF dLatitude_Min NOT BETWEEN -180 AND 180
+        ELSEIF dLatitude_Min NOT BETWEEN -90 AND 90
           THEN
                    CALL call_Error (21, 'dLatitude_Min is invalid',      nError);
         END IF ;
@@ -45,7 +51,7 @@ BEGIN
             IF dLatitude_Max IS NULL OR dLatitude_Max <> dLatitude_Max
           THEN
                    CALL call_Error (21, 'dLatitude_Max is NULL or NaN',  nError);
-        ELSEIF dLatitude_Max NOT BETWEEN -180 AND 180
+        ELSEIF dLatitude_Max NOT BETWEEN -90 AND 90
           THEN
                    CALL call_Error (21, 'dLatitude_Max is invalid',      nError);
         END IF ;
@@ -64,6 +70,18 @@ BEGIN
         ELSEIF dLongitude_Max NOT BETWEEN -180 AND 180
           THEN
                    CALL call_Error (21, 'dLongitude_Max is invalid',     nError);
+        END IF ;
+
+            -- A campus stands on the ellipsoid of the Geo mantle above it
+
+            IF ObjectHead_Parent_wClass = SBO_CLASS_RMTOBJECT
+          THEN
+                   CALL call_RMTObject_Mantle_Geo (ObjectHead_Parent_twObjectIx, dRadius_X, dRadius_Y, dRadius_Z);
+        END IF ;
+
+            IF dRadius_X = 0
+          THEN
+                   CALL call_Error (21, 'A campus needs a Geo mantle with three radii', nError);
         END IF ;
 END$$
   

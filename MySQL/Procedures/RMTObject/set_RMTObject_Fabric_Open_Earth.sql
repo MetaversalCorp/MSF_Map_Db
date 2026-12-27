@@ -81,6 +81,20 @@ BEGIN
        DECLARE nCount                       INT;
        DECLARE nMatrix                      INT;
 
+
+      -- space has been inserted to maintain file line symmetry with set_RMTObject_Fabric_Open_Misc
+
+       DECLARE dRadius_X                    DOUBLE DEFAULT 0;
+       DECLARE dRadius_Y                    DOUBLE DEFAULT 0;
+       DECLARE dRadius_Z                    DOUBLE DEFAULT 0;
+       DECLARE dNX                          DOUBLE;
+       DECLARE dNY                          DOUBLE;
+       DECLARE dNZ                          DOUBLE;
+       DECLARE dD                           DOUBLE;
+       DECLARE dX                           DOUBLE;
+       DECLARE dY                           DOUBLE;
+       DECLARE dZ                           DOUBLE;
+
             -- Create the temp Error table
         CREATE TEMPORARY TABLE Error
                (
@@ -124,35 +138,41 @@ BEGIN
 
            SET Bound_dZ = (Bound_dX + Bound_dY) / 4.0;
 
-            IF twRMTObjectIx_Root = 1 -- Earth   (ROOT)
-          THEN
-                    SET dC = 6371000.0;
-          ELSE
-                   CALL call_Error (99, 'twRMTObjectIx_Root is invalid', nError);
-        END IF ;
+
+
+
+
+
+
+
+
+
+
+
+      -- space has been inserted to maintain file line symmetry with set_RMTObject_Fabric_Open_Misc
 
             IF nError = 0
           THEN
-                   CALL call_RMTObject_Validate_Name       (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, Name_wsRMTObjectId, nError);
-                -- CALL call_RMPObject_Validate_Type       (SBO_CLASS_RMPOBJECT, 0,             0, Type_bType, Type_bSubtype, Type_bFiction, Type_bMovable, nError);
-                   CALL call_RMPObject_Validate_Owner      (SBO_CLASS_RMPOBJECT, 0,             0, Owner_twRPersonaIx, nError);
-                   CALL call_RMPObject_Validate_Resource   (SBO_CLASS_RMPOBJECT, 0,             0, Resource_qwResource, Resource_sName, Resource_sReference, nError);
-                -- CALL call_RMTObject_Validate_Transform  (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, nError);
-                -- CALL call_RMTObject_Validate_Bound      (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, Bound_dX, Bound_dY, Bound_dZ, nError);
-                -- CALL call_RMTObject_Validate_Properties (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, Properties_bLockToGround, Properties_bYouth, Properties_bAdult, Properties_bAvatar, nError);
+                   CALL call_RMTObject_Validate_Name       (SBO_CLASS_RMTOBJECT, twRMTObjectIx_Root, 0, Name_wsRMTObjectId, nError);
+                -- CALL call_RMPObject_Validate_Type       (SBO_CLASS_RMPOBJECT, 0,                  0, Type_bType, Type_bSubtype, Type_bFiction, Type_bMovable, nError);
+                   CALL call_RMPObject_Validate_Owner      (SBO_CLASS_RMPOBJECT, 0,                  0, Owner_twRPersonaIx, nError);
+                   CALL call_RMPObject_Validate_Resource   (SBO_CLASS_RMPOBJECT, 0,                  0, Resource_qwResource, Resource_sName, Resource_sReference, nError);
+                -- CALL call_RMTObject_Validate_Transform  (SBO_CLASS_RMTOBJECT, twRMTObjectIx_Root, 0, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, nError);
+                -- CALL call_RMTObject_Validate_Bound      (SBO_CLASS_RMTOBJECT, twRMTObjectIx_Root, 0, Bound_dX, Bound_dY, Bound_dZ, nError);
+                -- CALL call_RMTObject_Validate_Properties (SBO_CLASS_RMTOBJECT, twRMTObjectIx_Root, 0, Properties_bLockToGround, Properties_bYouth, Properties_bAdult, Properties_bAvatar, nError);
 
                      IF bCoord = RMTMATRIX_COORD_NUL
                    THEN
-                            CALL call_RMTObject_Validate_Coord_Nul (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, nError);
+                            CALL call_RMTObject_Validate_Coord_Nul (SBO_CLASS_RMTOBJECT, twRMTObjectIx_Root, 0, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, nError);
                  ELSEIF bCoord = RMTMATRIX_COORD_CAR
                    THEN
-                            CALL call_RMTObject_Validate_Coord_Car (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, dA, dB, dC, nError);
+                            CALL call_RMTObject_Validate_Coord_Car (SBO_CLASS_RMTOBJECT, twRMTObjectIx_Root, 0, dA, dB, dC, nError);
                  ELSEIF bCoord = RMTMATRIX_COORD_CYL
                    THEN
-                            CALL call_RMTObject_Validate_Coord_Cyl (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, dA, dB, dC, nError);
+                            CALL call_RMTObject_Validate_Coord_Cyl (SBO_CLASS_RMTOBJECT, twRMTObjectIx_Root, 0, dA, dB, dC, nError);
                  ELSEIF bCoord = RMTMATRIX_COORD_GEO
                    THEN
-                            CALL call_RMTObject_Validate_Coord_Geo (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, dA, dB, dC, nError);
+                            CALL call_RMTObject_Validate_Coord_Geo (SBO_CLASS_RMTOBJECT, twRMTObjectIx_Root, 0, dA, dB, dC, nError);
                    ELSE
                             CALL call_Error (99, 'bCoord is invalid', nError);
                  END IF ;
@@ -160,12 +180,29 @@ BEGIN
 
             IF nError = 0  AND  bCoord = RMTMATRIX_COORD_GEO
           THEN
+                     -- The new parcel's position in the frame of the root's Geo mantle (see call_RMTMatrix_Geo)
+
+                   CALL call_RMTObject_Mantle_Geo (twRMTObjectIx_Root, dRadius_X, dRadius_Y, dRadius_Z);
+
+                    SET dNX = COS(RADIANS(dA)) * COS(RADIANS(dB)),
+                        dNY = COS(RADIANS(dA)) * SIN(RADIANS(dB)),
+                        dNZ = SIN(RADIANS(dA));
+
+                    SET dD  = SQRT(POW(dRadius_X * dNX, 2) + POW(dRadius_Y * dNY, 2) + POW(dRadius_Z * dNZ, 2));
+
+                    SET dX  = (dRadius_X * dRadius_X * dNX / dD) + (dC * dNX),
+                        dY  = (dRadius_Y * dRadius_Y * dNY / dD) + (dC * dNY),
+                        dZ  = (dRadius_Z * dRadius_Z * dNZ / dD) + (dC * dNZ);
+
+                     -- The straight-line distance to every parcel under the same root, in the same frame
+
                  SELECT COUNT(*)
                    INTO nCount
-                   FROM RMTSubsurface AS s
-                   JOIN RMTObject     AS o ON o.ObjectHead_Self_twObjectIx = s.twRMTObjectIx
+                   FROM RMTObject     AS o
+                   JOIN RMTMatrix     AS m ON m.bnMatrix = o.ObjectHead_Self_twObjectIx
                   WHERE o.Type_bType = 11
-                    AND 2 * dC * ASIN(SQRT(POW(SIN((RADIANS(s.dA) - RADIANS(dA)) / 2), 2) + (COS(RADIANS(s.dA)) * COS(RADIANS(dA)) * POW(SIN((RADIANS(s.dB) - RADIANS(dB)) / 2), 2)))) <         (SQRT(POW(o.Bound_dX, 2) + POW(o.Bound_dY, 2)) + SQRT(POW(Bound_dX, 2) + POW(Bound_dY, 2))) / 2;
+                    AND Descendant_T (SBO_CLASS_RMTOBJECT, twRMTObjectIx_Root, o.ObjectHead_Self_wClass, o.ObjectHead_Self_twObjectIx) = 1
+                    AND SQRT(POW(m.d03 - dX, 2) + POW(m.d13 - dY, 2) + POW(m.d23 - dZ, 2)) <          (SQRT(POW(o.Bound_dX, 2) + POW(o.Bound_dY, 2)) + SQRT(POW(Bound_dX, 2) + POW(Bound_dY, 2))) / 2;
 
                      IF nCount > 0
                    THEN
@@ -213,7 +250,7 @@ BEGIN
                                      CALL call_RMTMatrix_Cyl (twRMTObjectIx_Open, dA, dB, dC, nMatrix);
                           ELSEIF bCoord = RMTMATRIX_COORD_GEO
                             THEN
-                                     CALL call_RMTMatrix_Geo (twRMTObjectIx_Open, dA, dB, dC, nMatrix);
+                                     CALL call_RMTMatrix_Geo (SBO_CLASS_RMTOBJECT, twRMTObjectIx, twRMTObjectIx_Open, dA, dB, dC, nMatrix);
                           END IF ;
 
                             CALL call_RMTMatrix_Relative (SBO_CLASS_RMTOBJECT, twRMTObjectIx, twRMTObjectIx_Open);
@@ -237,6 +274,13 @@ BEGIN
                             CALL call_Error (-1, 'Failed to insert RMTObject', nError);
                  END IF ;
         END IF ;
+
+
+
+
+
+
+      -- space has been inserted to maintain file line symmetry with set_RMTObject_Fabric_Open_Misc
 
             IF bCommit = 1
           THEN

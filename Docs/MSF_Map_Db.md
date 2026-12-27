@@ -35,7 +35,7 @@ All positions are in metres in a right-handed, Z-up frame. On a surface, +X is e
 
 **Celestial objects** exist at the universe scale - galaxies containing stars, stars with orbiting planets, planets with moons. These objects have properties like orbit, spin, mass, and gravity.
 
-**Terrestrial objects** exist on the surface of celestial bodies - continents, countries, cities, parcels of land. These objects define regions using geographic or Cartesian coordinates.
+**Terrestrial objects** exist on the surface of celestial bodies - continents, countries, cities, parcels of land. These objects define regions using geodetic, cylindrical, or Cartesian coordinates.
 
 **Physical objects** are tangible 3D items placed in the world - buildings, trees, furniture, vehicles. These are the objects users directly interact with.
 

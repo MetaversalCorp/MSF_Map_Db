@@ -40,14 +40,18 @@ BEGIN
        DECLARE @SBO_CLASS_RMCOBJECT                       INT = 71
        DECLARE @SBO_CLASS_RMTOBJECT                       INT = 72
 
+       DECLARE @dRadius_X FLOAT (53) = 0,
+               @dRadius_Y FLOAT (53) = 0,
+               @dRadius_Z FLOAT (53) = 0
+
             IF @dLatitude_Min IS NULL OR @dLatitude_Min <> @dLatitude_Min
                EXEC dbo.call_Error 21, 'dLatitude_Min is NULL or NaN',  @nError OUTPUT
-       ELSE IF @dLatitude_Min NOT BETWEEN -180 AND 180
+       ELSE IF @dLatitude_Min NOT BETWEEN -90 AND 90
                EXEC dbo.call_Error 21, 'dLatitude_Min is invalid',      @nError OUTPUT
 
             IF @dLatitude_Max IS NULL OR @dLatitude_Max <> @dLatitude_Max
                EXEC dbo.call_Error 21, 'dLatitude_Max is NULL or NaN',  @nError OUTPUT
-       ELSE IF @dLatitude_Max NOT BETWEEN -180 AND 180
+       ELSE IF @dLatitude_Max NOT BETWEEN -90 AND 90
                EXEC dbo.call_Error 21, 'dLatitude_Max is invalid',      @nError OUTPUT
 
             IF @dLongitude_Min IS NULL OR @dLongitude_Min <> @dLongitude_Min
@@ -59,6 +63,14 @@ BEGIN
                EXEC dbo.call_Error 21, 'dLongitude_Max is NULL or NaN', @nError OUTPUT
        ELSE IF @dLongitude_Max NOT BETWEEN -180 AND 180
                EXEC dbo.call_Error 21, 'dLongitude_Max is invalid',     @nError OUTPUT
+
+            -- A campus stands on the ellipsoid of the Geo mantle above it
+
+            IF @ObjectHead_Parent_wClass = @SBO_CLASS_RMTOBJECT
+               EXEC dbo.call_RMTObject_Mantle_Geo @ObjectHead_Parent_twObjectIx, @dRadius_X OUTPUT, @dRadius_Y OUTPUT, @dRadius_Z OUTPUT
+
+            IF @dRadius_X = 0
+               EXEC dbo.call_Error 21, 'A campus needs a Geo mantle with three radii', @nError OUTPUT
 
         RETURN @nError
   END

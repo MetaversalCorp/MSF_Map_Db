@@ -135,7 +135,7 @@ BEGIN
                                  CALL call_RMTMatrix_Cyl (twRMTObjectIx, dA, dB, dC, nResult);
                           ELSEIF bCoord = RMTMATRIX_COORD_GEO
                             THEN
-                                 CALL call_RMTMatrix_Geo (twRMTObjectIx, dA, dB, dC, nResult);
+                                 CALL call_RMTMatrix_Geo (ObjectHead_Parent_wClass, ObjectHead_Parent_twObjectIx, twRMTObjectIx, dA, dB, dC, nResult);
                           END IF ;
 
                             CALL call_RMTMatrix_Relative(ObjectHead_Parent_wClass, ObjectHead_Parent_twObjectIx, twRMTObjectIx);

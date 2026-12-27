@@ -33,9 +33,10 @@ CREATE PROCEDURE search_RMCObject
    IN    sText                        VARCHAR (48)
 )
 BEGIN
+       DECLARE SBO_CLASS_RMCOBJECT                       INT DEFAULT 71;
        DECLARE MVO_RMCOBJECT_TYPE_SATELLITE              INT DEFAULT 18;
 
-       DECLARE bError  INT;
+       DECLARE bError  INT DEFAULT 0;
        DECLARE bCommit INT DEFAULT 0;
        DECLARE nError  INT DEFAULT 0;
 
@@ -87,6 +88,7 @@ BEGIN
                          FROM RMCObject AS o
                         WHERE o.Name_wsRMCObjectId LIKE CONCAT(sText, '%')
                           AND o.Type_bType BETWEEN bType + 1 AND MVO_RMCOBJECT_TYPE_SATELLITE
+                          AND Descendant_C (SBO_CLASS_RMCOBJECT, twRMCObjectIx, o.ObjectHead_Self_wClass, o.ObjectHead_Self_twObjectIx) = 1
                      ORDER BY POW(4.0, o.Type_bType - 7) * (-1) DESC, o.Name_wsRMCObjectId
                         LIMIT 10;
 

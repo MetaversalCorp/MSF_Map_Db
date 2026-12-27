@@ -29,7 +29,7 @@ This page defines terminology and abbreviations used throughout the MSF_Map_Db d
 | **Nul** | Null | No specific coordinates |
 | **Car** | Cartesian | X, Y, Z coordinates |
 | **Cyl** | Cylindrical | Angle, Height, Radius around the parent's +Z axis |
-| **Geo** | Geographic | Latitude, Longitude, Radius on a sphere whose +Z is the north pole |
+| **Geo** | Geodetic | Latitude, Longitude, Altitude on the mantle's ellipsoid, whose +Z is the north pole |
 
 ### Procedure Prefixes
 
@@ -73,7 +73,7 @@ This page defines terminology and abbreviations used throughout the MSF_Map_Db d
 ### B
 
 **Bounding Box**
-: A rectangular box that completely contains an object, in metres. A terrestrial or physical bound stands on the object's origin: the box reaches from -X/2 to +X/2, -Y/2 to +Y/2, and 0 to Z. A celestial bound is three semi-axes about the origin.
+: A rectangular box that completely contains an object, in metres. A terrestrial or physical bound stands on the object's origin: the box reaches from -X/2 to +X/2, -Y/2 to +Y/2, and 0 to Z. A celestial bound is three semi-axes about the origin, and so is a Geo or Cyl mantle's.
 
 ### C
 
@@ -106,8 +106,8 @@ This page defines terminology and abbreviations used throughout the MSF_Map_Db d
 
 ### G
 
-**Geographic Coordinates**
-: A coordinate system using latitude, longitude, and radius (metres) for spherical surfaces. The object's local frame has +X east, +Y north and +Z up.
+**Geodetic Coordinates**
+: A coordinate system using geodetic latitude, longitude, and altitude (metres along the normal, negative below the surface) on the ellipsoid of a Geo mantle. The object's local frame has +X east, +Y north and +Z along the normal.
 
 ### H
 
@@ -130,6 +130,9 @@ This page defines terminology and abbreviations used throughout the MSF_Map_Db d
 : Coordinates relative to an object's parent.
 
 ### M
+
+**Mantle**
+: The topmost terrestrial object of a tree (type 1). Its subtype hints at the shape its subsurfaces follow (0 Nul, 1 Car, 2 Cyl, 3 Geo). A Geo mantle's bound is its body's three semi-axes, the ellipsoid every Geo place in the tree stands on.
 
 **Matrix**
 : A 4x4 transformation matrix stored in `RMTMatrix`.

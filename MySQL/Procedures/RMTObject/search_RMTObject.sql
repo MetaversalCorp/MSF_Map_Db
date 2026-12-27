@@ -33,9 +33,12 @@ CREATE PROCEDURE search_RMTObject
    IN    sText                         VARCHAR (48)
 )
 BEGIN
+       DECLARE SBO_CLASS_RMTOBJECT                       INT DEFAULT 72;
        DECLARE MVO_RMTOBJECT_TYPE_COMMUNITY              INT DEFAULT 9;
+       DECLARE MVO_RMTOBJECT_TYPE_SECTOR                 INT DEFAULT 10;
+       DECLARE MVO_RMTOBJECT_TYPE_PARCEL                 INT DEFAULT 11;
 
-       DECLARE bError  INT;
+       DECLARE bError  INT DEFAULT 0;
        DECLARE bCommit INT DEFAULT 0;
        DECLARE nError  INT;
 
@@ -43,9 +46,13 @@ BEGIN
        DECLARE dRange  DOUBLE;
        DECLARE nCount  INT DEFAULT 0;
 
-       DECLARE dRadius DOUBLE DEFAULT 6371000; -- where do we get this?
+       DECLARE dRadius_X DOUBLE DEFAULT 0;
+       DECLARE dRadius_Y DOUBLE DEFAULT 0;
+       DECLARE dRadius_Z DOUBLE DEFAULT 0;
+
+       DECLARE dRadius DOUBLE;
        DECLARE dHeight DOUBLE DEFAULT SQRT ((dX * dX) + (dY * dY) + (dZ * dZ));
-       DECLARE dNormal DOUBLE DEFAULT IF (dHeight > 0, dRadius / dHeight, 1.0);
+       DECLARE dNormal DOUBLE;
 
             -- Create the temp Error table
         CREATE TEMPORARY TABLE Error
@@ -79,7 +86,14 @@ BEGIN
 
                      IF sText <> ''
                    THEN
-                              -- positions must be normalized to the surface
+                              -- Under a Geo mantle, positions are normalized to a sphere of the ellipsoid's mean radius and
+                              -- distances run along it (with no position, every distance is that radius).  Under any other
+                              -- mantle, distances are straight lines.
+
+                            CALL call_RMTObject_Mantle_Geo (twRMTObjectIx, dRadius_X, dRadius_Y, dRadius_Z);
+
+                             SET dRadius = (dRadius_X + dRadius_Y + dRadius_Z) / 3;
+                             SET dNormal = IF (dHeight > 0  AND  dRadius > 0, dRadius / dHeight, 1.0);
 
                              SET dX = dX * dNormal;
                              SET dY = dY * dNormal;
@@ -94,13 +108,16 @@ BEGIN
                           SELECT 
                                  o.ObjectHead_Self_twObjectIx, 
                                  POW (4.0, o.Type_bType - 7) AS dFactor, 
-                                 IF (dHeight > 0, dRadius, ArcLength (dRadius, dX, dY, dZ, m.d03, m.d13, m.d23)) AS dDistance
+                                 IF (dRadius > 0, IF (dHeight > 0, ArcLength (dRadius, dX, dY, dZ, m.d03, m.d13, m.d23), dRadius), SQRT (POW (m.d03 - dX, 2) + POW (m.d13 - dY, 2) + POW (m.d23 - dZ, 2))) AS dDistance
                             FROM RMTObject AS o
                             JOIN RMTMatrix AS m ON m.bnMatrix = o.ObjectHead_Self_twObjectIx
 
                            WHERE o.Name_wsRMTObjectId LIKE CONCAT(sText, '%')
-                             AND o.Type_bType BETWEEN bType + 1 AND MVO_RMTOBJECT_TYPE_COMMUNITY
-                        ORDER BY POW (4.0, o.Type_bType - 7) * ArcLength (dRadius, dX, dY, dZ, m.d03, m.d13, m.d23), o.Name_wsRMTObjectId
+                             AND    (o.Type_bType  BETWEEN bType + 1 AND MVO_RMTOBJECT_TYPE_COMMUNITY
+                                 OR (o.Type_bType        =               MVO_RMTOBJECT_TYPE_SECTOR  AND  o.Name_wsRMTObjectId NOT LIKE 'Sector (%')
+                                 OR  o.Type_bType        =               MVO_RMTOBJECT_TYPE_PARCEL)
+                             AND Descendant_T (SBO_CLASS_RMTOBJECT, twRMTObjectIx, o.ObjectHead_Self_wClass, o.ObjectHead_Self_twObjectIx) = 1
+                        ORDER BY POW (4.0, o.Type_bType - 7) * IF (dRadius > 0, IF (dHeight > 0, ArcLength (dRadius, dX, dY, dZ, m.d03, m.d13, m.d23), dRadius), SQRT (POW (m.d03 - dX, 2) + POW (m.d13 - dY, 2) + POW (m.d23 - dZ, 2))), o.Name_wsRMTObjectId
                            LIMIT 10;
 
                           SELECT o.ObjectHead_Parent_wClass     AS ObjectHead_wClass_Parent,  -- change client to new names

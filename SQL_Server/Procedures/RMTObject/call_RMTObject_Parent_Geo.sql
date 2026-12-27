@@ -27,18 +27,38 @@ CREATE PROCEDURE dbo.call_RMTObject_Parent_Geo
    @bType_Min                    TINYINT,         -- least acceptable type for a parent subsurface (typically 6 = STATE)
    @dLatitude                    FLOAT (53),
    @dLongitude                   FLOAT (53),
-   @dRadius                      FLOAT (53)
+   @dAltitude                    FLOAT (53)
 )
 AS
 BEGIN
            SET NOCOUNT ON
 
+            -- The place is geodetic, on the ellipsoid of the root's Geo mantle (see call_RMTMatrix_Geo).  Without a Geo
+            -- mantle no parent is found.
+
+       DECLARE @dRadius_X  FLOAT (53) = 0,
+               @dRadius_Y  FLOAT (53) = 0,
+               @dRadius_Z  FLOAT (53) = 0
+
+          EXEC dbo.call_RMTObject_Mantle_Geo @twRMTObjectIx_Root, @dRadius_X OUTPUT, @dRadius_Y OUTPUT, @dRadius_Z OUTPUT
+
        DECLARE @dLat       FLOAT (53) = RADIANS (@dLatitude),
                @dLon       FLOAT (53) = RADIANS (@dLongitude)
-      
-       DECLARE @dX         FLOAT (53) = @dRadius * COS (@dLat) * COS (@dLon),
-               @dY         FLOAT (53) = @dRadius * COS (@dLat) * SIN (@dLon),
-               @dZ         FLOAT (53) = @dRadius * SIN (@dLat)
+
+       DECLARE @dNX        FLOAT (53) = COS (@dLat) * COS (@dLon),
+               @dNY        FLOAT (53) = COS (@dLat) * SIN (@dLon),
+               @dNZ        FLOAT (53) = SIN (@dLat),
+               @dA2        FLOAT (53) = @dRadius_X * @dRadius_X,
+               @dB2        FLOAT (53) = @dRadius_Y * @dRadius_Y,
+               @dC2        FLOAT (53) = @dRadius_Z * @dRadius_Z
+
+       DECLARE @dD         FLOAT (53) = SQRT ((@dA2 * @dNX * @dNX) + (@dB2 * @dNY * @dNY) + (@dC2 * @dNZ * @dNZ))
+
+       DECLARE @dK         FLOAT (53) = IIF (@dD > 0, 1 / @dD, 0)
+
+       DECLARE @dX         FLOAT (53) = (@dA2 * @dNX * @dK) + (@dAltitude * @dNX),
+               @dY         FLOAT (53) = (@dB2 * @dNY * @dK) + (@dAltitude * @dNY),
+               @dZ         FLOAT (53) = (@dC2 * @dNZ * @dK) + (@dAltitude * @dNZ)
       
        DECLARE @nCount        INT,
                @bType         TINYINT,
@@ -72,6 +92,7 @@ BEGIN
         INSERT @Match
              ( nStep,  twRMTObjectIx      )
         SELECT 0,     @twRMTObjectIx_Root
+         WHERE @dRadius_X > 0
       
            SET @nCount = @@ROWCOUNT
       
@@ -86,7 +107,8 @@ BEGIN
                    JOIN dbo.RMTObject AS o  ON m.nStep                        = 0
                                            AND o.ObjectHead_Parent_wClass     = 72
                                            AND o.ObjectHead_Parent_twObjectIx = m.twRMTObjectIx
-                                           AND o.Type_bType                   < 11 -- PARCEL
+                                           AND o.Type_bType                   < 10 -- SECTOR
+                                        -- AND o.Type_bType                   < 11 -- PARCEL
       
                     SET @nCount = @@ROWCOUNT
       

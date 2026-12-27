@@ -58,11 +58,12 @@ BEGIN
        DECLARE bSubtype                     TINYINT UNSIGNED DEFAULT 2;
        DECLARE nMatrix                      INT;
 
-       DECLARE dRadius_Planet               DOUBLE;
+       DECLARE dLongitude_Mid               DOUBLE;
+       DECLARE dLatitude_Equator            DOUBLE;
 
        DECLARE dLatitude                    DOUBLE;
        DECLARE dLongitude                   DOUBLE;
-       DECLARE dRadius                      DOUBLE;
+       DECLARE dAltitude                    DOUBLE;
        DECLARE Bound_dX                     DOUBLE;
        DECLARE Bound_dY                     DOUBLE;
        DECLARE Bound_dZ                     DOUBLE;
@@ -98,17 +99,10 @@ BEGIN
 
          START TRANSACTION;
 
-            IF twRMTObjectIx_Root = 1 -- Earth   (ROOT)
-          THEN
-                    SET dRadius_Planet = 6371000.0;
-          ELSE
-                   CALL call_Error (99, 'twRMTObjectIx_Root is invalid', nError);
-        END IF ;
-
             IF nError = 0
           THEN
                     SET ObjectHead_Parent_wClass     = SBO_CLASS_RMTOBJECT;
-                    SET ObjectHead_Parent_twObjectIx = 0;
+                    SET ObjectHead_Parent_twObjectIx = twRMTObjectIx_Root;
 
                    CALL call_RMTObject_Validate_Name       (ObjectHead_Parent_wClass, ObjectHead_Parent_twObjectIx, 0, Name_wsRMTObjectId, nError);
                 -- CALL call_RMTObject_Validate_Type       (ObjectHead_Parent_wClass, ObjectHead_Parent_twObjectIx, 0, Type_bType, Type_bSubtype, Type_bFiction, nError);
@@ -154,12 +148,27 @@ BEGIN
                -- Step 2
                --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+                     -- The corners, and each edge's extreme: each parallel at the middle longitude, and each meridian at the
+                     -- latitude nearest the equator.  Together they bound the rectangle exactly.
+
+                    SET dLongitude_Mid    = (dLongitude_Min + dLongitude_Max) / 2,
+                        dLatitude_Equator = IF (dLatitude_Min > 0, dLatitude_Min, IF (dLatitude_Max < 0, dLatitude_Max, 0));
+
+                     IF ABS (dLongitude_Max - dLongitude_Min) > 180
+                   THEN
+                             SET dLongitude_Mid = dLongitude_Mid + IF (dLongitude_Mid > 0, -180, 180);
+                 END IF ;
+
                  INSERT INTO _Node
-                        ( dLatitude,     dLongitude     )
-                 VALUES ( dLatitude_Min, dLongitude_Min ),
-                        ( dLatitude_Min, dLongitude_Max ),
-                        ( dLatitude_Max, dLongitude_Min ),
-                        ( dLatitude_Max, dLongitude_Max );
+                        ( dLatitude,         dLongitude     )
+                 VALUES ( dLatitude_Min,     dLongitude_Min ),
+                        ( dLatitude_Min,     dLongitude_Max ),
+                        ( dLatitude_Max,     dLongitude_Min ),
+                        ( dLatitude_Max,     dLongitude_Max ),
+                        ( dLatitude_Min,     dLongitude_Mid ),
+                        ( dLatitude_Max,     dLongitude_Mid ),
+                        ( dLatitude_Equator, dLongitude_Min ),
+                        ( dLatitude_Equator, dLongitude_Max );
 
                --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
                -- Step 3
@@ -167,13 +176,13 @@ BEGIN
 
                    CALL call_RMTObject_Compute
                         (
-                           dRadius_Planet, 
+                           twRMTObjectIx_Root, 
                            0.0, 
                            0.0, 
 
                            dLatitude, 
                            dLongitude, 
-                           dRadius, 
+                           dAltitude, 
                                     
                            Bound_dX, 
                            Bound_dY, 
@@ -186,12 +195,17 @@ BEGIN
                -- Step 4
                --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-                   CALL call_RMTObject_Parent_Geo (1, 6, dLatitude, dLongitude, dRadius_Planet, twRMTParentIx);
+                   CALL call_RMTObject_Parent_Geo (twRMTObjectIx_Root, 6, dLatitude, dLongitude, 0, twRMTParentIx);
 
               -- SELECT twRMTParentIx;
               -- SELECT * FROM RMTObject AS o WHERE o.ObjectHead_Self_twObjectIx = twRMTParentIx;
 
                      -- Make note of the parent object (twRMTParentIx)
+
+                     IF twRMTParentIx = 0
+                   THEN
+                            CALL call_Error (98, 'Coordinate is not within a mapped land area', nError);
+                 END IF ;
         END IF ;
 
             IF nError = 0
@@ -200,26 +214,31 @@ BEGIN
                -- Step 5
                --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+                    -- Every campus is 500 m high and 500 m deep
+
+                    SET dHeight  = 500.0;
+                    SET dDepth   = 500.0;
+
                     -- Sectors with bSubtype = 0 use 1000 m for depth and height, and are roughly 50 - 100 km in diameter
                     -- Sectors with bSubtype = 1 use  750 m for depth and height, and are roughly 10 -  50 km in diameter
                     -- Sectors with bSubtype = 2 use  500 m for depth and height, and are roughly  1 -   5 km in diameter
                     -- Sectors with bSubtype = 3 use  250 m for depth and height, and are roughly .1 -  .5 km in diameter
 
-                    SET bSubtype = CASE
-                                   WHEN Bound_dX * Bound_dX <     250000 THEN 3
-                                   WHEN Bound_dX * Bound_dX <   25000000 THEN 2
-                                   WHEN Bound_dX * Bound_dX < 2500000000 THEN 1
-                                   ELSE                                       0
-                                    END;
+                -- SET bSubtype = CASE
+                --                WHEN Bound_dX * Bound_dX <     250000 THEN 3
+                --                WHEN Bound_dX * Bound_dX <   25000000 THEN 2
+                --                WHEN Bound_dX * Bound_dX < 2500000000 THEN 1
+                --                ELSE                                       0
+                --                 END;
 
-                    SET dHeight  = CASE bSubtype
-                                   WHEN 0 THEN 1000.0
-                                   WHEN 1 THEN  750.0
-                                   WHEN 2 THEN  500.0
-                                   WHEN 3 THEN  250.0
-                                    END;
+                -- SET dHeight  = CASE bSubtype
+                --                WHEN 0 THEN 1000.0
+                --                WHEN 1 THEN  750.0
+                --                WHEN 2 THEN  500.0
+                --                WHEN 3 THEN  250.0
+                --                 END;
 
-                    SET dDepth   = dHeight;
+                -- SET dDepth   = dHeight;
 
                    -- find the appropriate parent
                    -- WHILE
@@ -234,13 +253,13 @@ BEGIN
 
                    CALL call_RMTObject_Compute
                         (
-                           dRadius_Planet, 
+                           twRMTParentIx, 
                            dHeight, 
                            dDepth, 
                                     
                            dLatitude, 
                            dLongitude, 
-                           dRadius, 
+                           dAltitude, 
                                     
                            Bound_dX, 
                            Bound_dY, 
@@ -285,7 +304,7 @@ BEGIN
 
                      IF bError = 0
                    THEN
-                            CALL call_RMTMatrix_Geo (twRMTObjectIx_Open, dLatitude, dLongitude, dRadius, nMatrix); -- from step 6
+                            CALL call_RMTMatrix_Geo (SBO_CLASS_RMTOBJECT, twRMTParentIx, twRMTObjectIx_Open, dLatitude, dLongitude, dAltitude, nMatrix); -- from step 6
 
                             CALL call_RMTMatrix_Relative (SBO_CLASS_RMTOBJECT, twRMTParentIx, twRMTObjectIx_Open);
 
@@ -308,13 +327,14 @@ BEGIN
                           (
                             '{ "parent":{ "class":', t.ObjectHead_Parent_wClass, ', "object":', t.ObjectHead_Parent_twObjectIx, ' }, ',
                               '"object":{ "class":', t.ObjectHead_Self_wClass, ', "object":', t.ObjectHead_Self_twObjectIx, ' }, ',
-                              '"campus":{ "bounds":{ "x":"', Format_Double (t.Bound_dX), '", "y":"', Format_Double (t.Bound_dY), '", "z":"', Format_Double (t.Bound_dZ), '" }, ',
-                                         '"subtype":"', bSubtype, '" }, ',
+                              '"campus":{ "bounds":{ "x":"', Format_Double (t.Bound_dX), '", "y":"', Format_Double (t.Bound_dY), '", "z":"', Format_Double (t.Bound_dZ), '" }',
+                                    --   ', "subtype":"', bSubtype, '"',
+                                         ' }, ',
                               '"planet":{ "matrix":{ "d00":"', Format_Double (mp.d00), '", "d01":"', Format_Double (mp.d01), '", "d02":"', Format_Double (mp.d02), '", "d03":"', Format_Double (mp.d03), '", ',
                                                     '"d10":"', Format_Double (mp.d10), '", "d11":"', Format_Double (mp.d11), '", "d12":"', Format_Double (mp.d12), '", "d13":"', Format_Double (mp.d13), '", ',
                                                     '"d20":"', Format_Double (mp.d20), '", "d21":"', Format_Double (mp.d21), '", "d22":"', Format_Double (mp.d22), '", "d23":"', Format_Double (mp.d23), '", ',
                                                     '"d30":"', Format_Double (mp.d30), '", "d31":"', Format_Double (mp.d31), '", "d32":"', Format_Double (mp.d32), '", "d33":"', Format_Double (mp.d33), '" }, ',
-                                         '"radius":"', Format_Double (s.dC), '", ',
+                                         '"altitude":"', Format_Double (s.dC), '", ',
                                          '"subsurface":{ "dA":', Format_Double (s.dA), ', "dB":', Format_Double (s.dB), ', "dC":', Format_Double (s.dC), ', "tnGeometry":', s.tnGeometry, ' }, ',
                                          '"matrixInverse":{ "d00":"', Format_Double (mn.d00), '", "d01":"', Format_Double (mn.d01), '", "d02":"', Format_Double (mn.d02), '", "d03":"', Format_Double (mn.d03), '", ',
                                                            '"d10":"', Format_Double (mn.d10), '", "d11":"', Format_Double (mn.d11), '", "d12":"', Format_Double (mn.d12), '", "d13":"', Format_Double (mn.d13), '", ',

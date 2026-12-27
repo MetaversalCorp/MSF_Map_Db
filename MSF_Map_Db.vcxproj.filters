@@ -1435,6 +1435,9 @@
     <None Include="SQL_Server\Procedures\RMTObject\call_RMTObject_Parent_Geo.sql">
       <Filter>SQL_Server\Procedures\RMTObject\Call</Filter>
     </None>
+    <None Include="SQL_Server\Procedures\RMTObject\call_RMTObject_Mantle_Geo.sql">
+      <Filter>SQL_Server\Procedures\RMTObject\Call</Filter>
+    </None>
     <None Include="SQL_Server\Procedures\RMTObject\set_RMTObject_Fabric_Close.sql">
       <Filter>SQL_Server\Procedures\RMTObject\Set</Filter>
     </None>
@@ -1568,6 +1571,9 @@
       <Filter>MySQL\Procedures\RMTObject\Call</Filter>
     </None>
     <None Include="MySQL\Procedures\RMTObject\call_RMTObject_Parent_Geo.sql">
+      <Filter>MySQL\Procedures\RMTObject\Call</Filter>
+    </None>
+    <None Include="MySQL\Procedures\RMTObject\call_RMTObject_Mantle_Geo.sql">
       <Filter>MySQL\Procedures\RMTObject\Call</Filter>
     </None>
     <None Include="MySQL\Procedures\RMTObject\call_RMTObject_Validate_Campus.sql">

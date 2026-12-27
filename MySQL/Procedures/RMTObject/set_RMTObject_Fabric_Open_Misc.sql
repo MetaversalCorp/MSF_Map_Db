@@ -84,6 +84,17 @@ BEGIN
        DECLARE nTry                         INT DEFAULT 10;
        DECLARE nRetry                       INT DEFAULT 1;
 
+       DECLARE dRadius_X                    DOUBLE DEFAULT 0;
+       DECLARE dRadius_Y                    DOUBLE DEFAULT 0;
+       DECLARE dRadius_Z                    DOUBLE DEFAULT 0;
+       DECLARE dNX                          DOUBLE;
+       DECLARE dNY                          DOUBLE;
+       DECLARE dNZ                          DOUBLE;
+       DECLARE dD                           DOUBLE;
+       DECLARE dX                           DOUBLE;
+       DECLARE dY                           DOUBLE;
+       DECLARE dZ                           DOUBLE;
+
             -- Create the temp Error table
         CREATE TEMPORARY TABLE Error
                (
@@ -127,139 +138,144 @@ BEGIN
 
            SET Bound_dZ = (Bound_dX + Bound_dY) / 4.0;
 
-         WHILE nTry > 0  AND  nRetry > 0
-            DO
-                    SET nTry   = nTry - 1;
-                    SET nRetry = 0;
+  WHILE nTry > 0  AND  nRetry > 0
+     DO
+        SET nTry   = nTry - 1;
+        SET nRetry = 0;
 
-                    SET Transform_Rotate = RAND() * 360.0;           --   0.0 -> 360.0
-                    SET dA               = RAND() * 120.0 - 60.0;    -- -60.0 ->  60.0
-                    SET dB               = RAND() * 340.0 + 10.0;    --  10.0 -> 350.0
-                     IF dB > 180.0
-                   THEN
-                             SET dB = dB - 360.0;
-                 END IF ;
+           SET Transform_Rotate = RAND() * 360.0;           --   0.0 -> 360.0
+           SET dA               = RAND() * 120.0 - 60.0;    -- -60.0 ->  60.0
+           SET dB               = RAND() * 340.0 + 10.0;    --  10.0 -> 350.0
+            IF dB > 180.0
+          THEN
+                    SET dB = dB - 360.0;
+        END IF ;
 
-                     IF twRMTObjectIx_Root = 5 -- Elysium (ROOT)
+            IF nError = 0
+          THEN
+                   CALL call_RMTObject_Validate_Name       (SBO_CLASS_RMTOBJECT, twRMTObjectIx_Root, 0, Name_wsRMTObjectId, nError);
+                -- CALL call_RMPObject_Validate_Type       (SBO_CLASS_RMPOBJECT, 0,                  0, Type_bType, Type_bSubtype, Type_bFiction, Type_bMovable, nError);
+                   CALL call_RMPObject_Validate_Owner      (SBO_CLASS_RMPOBJECT, 0,                  0, Owner_twRPersonaIx, nError);
+                   CALL call_RMPObject_Validate_Resource   (SBO_CLASS_RMPOBJECT, 0,                  0, Resource_qwResource, Resource_sName, Resource_sReference, nError);
+                -- CALL call_RMTObject_Validate_Transform  (SBO_CLASS_RMTOBJECT, twRMTObjectIx_Root, 0, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, nError);
+                -- CALL call_RMTObject_Validate_Bound      (SBO_CLASS_RMTOBJECT, twRMTObjectIx_Root, 0, Bound_dX, Bound_dY, Bound_dZ, nError);
+                -- CALL call_RMTObject_Validate_Properties (SBO_CLASS_RMTOBJECT, twRMTObjectIx_Root, 0, Properties_bLockToGround, Properties_bYouth, Properties_bAdult, Properties_bAvatar, nError);
+
+                     IF bCoord = RMTMATRIX_COORD_NUL
                    THEN
-                            CALL call_Error (99, 'twRMTObjectIx_Root = 5 is not yet supported', nError);
-                 ELSEIF twRMTObjectIx_Root = 6 -- Karona  (ROOT)
+                            CALL call_RMTObject_Validate_Coord_Nul (SBO_CLASS_RMTOBJECT, twRMTObjectIx_Root, 0, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, nError);
+                 ELSEIF bCoord = RMTMATRIX_COORD_CAR
                    THEN
-                             SET dC = 6371000.0;
-                 ELSEIF twRMTObjectIx_Root = 7 -- Simetra (ROOT)
+                            CALL call_RMTObject_Validate_Coord_Car (SBO_CLASS_RMTOBJECT, twRMTObjectIx_Root, 0, dA, dB, dC, nError);
+                 ELSEIF bCoord = RMTMATRIX_COORD_CYL
                    THEN
-                             SET dC = 3469400.0;
+                            CALL call_RMTObject_Validate_Coord_Cyl (SBO_CLASS_RMTOBJECT, twRMTObjectIx_Root, 0, dA, dB, dC, nError);
+                 ELSEIF bCoord = RMTMATRIX_COORD_GEO
+                   THEN
+                            CALL call_RMTObject_Validate_Coord_Geo (SBO_CLASS_RMTOBJECT, twRMTObjectIx_Root, 0, dA, dB, dC, nError);
                    ELSE
-                            CALL call_Error (99, 'twRMTObjectIx_Root is invalid', nError);
+                            CALL call_Error (99, 'bCoord is invalid', nError);
+                 END IF ;
+        END IF ;
+
+            IF nError = 0  AND  bCoord = RMTMATRIX_COORD_GEO
+          THEN
+                     -- The new parcel's position in the frame of the root's Geo mantle (see call_RMTMatrix_Geo)
+
+                   CALL call_RMTObject_Mantle_Geo (twRMTObjectIx_Root, dRadius_X, dRadius_Y, dRadius_Z);
+
+                    SET dNX = COS(RADIANS(dA)) * COS(RADIANS(dB)),
+                        dNY = COS(RADIANS(dA)) * SIN(RADIANS(dB)),
+                        dNZ = SIN(RADIANS(dA));
+
+                    SET dD  = SQRT(POW(dRadius_X * dNX, 2) + POW(dRadius_Y * dNY, 2) + POW(dRadius_Z * dNZ, 2));
+
+                    SET dX  = (dRadius_X * dRadius_X * dNX / dD) + (dC * dNX),
+                        dY  = (dRadius_Y * dRadius_Y * dNY / dD) + (dC * dNY),
+                        dZ  = (dRadius_Z * dRadius_Z * dNZ / dD) + (dC * dNZ);
+
+                     -- The straight-line distance to every parcel under the same root, in the same frame
+
+                 SELECT COUNT(*)
+                   INTO nCount
+                   FROM RMTObject     AS o
+                   JOIN RMTMatrix     AS m ON m.bnMatrix = o.ObjectHead_Self_twObjectIx
+                  WHERE o.Type_bType = 11
+                    AND Descendant_T (SBO_CLASS_RMTOBJECT, twRMTObjectIx_Root, o.ObjectHead_Self_wClass, o.ObjectHead_Self_twObjectIx) = 1
+                    AND SQRT(POW(m.d03 - dX, 2) + POW(m.d13 - dY, 2) + POW(m.d23 - dZ, 2)) < 2500; -- (SQRT(POW(o.Bound_dX, 2) + POW(o.Bound_dY, 2)) + SQRT(POW(Bound_dX, 2) + POW(Bound_dY, 2))) / 2
+
+                     IF nCount > 0
+                   THEN
+                             SET nRetry = 1;
+                 END IF ;
+        END IF ;
+
+            IF nError = 0  AND  nRetry = 0
+          THEN
+                     IF bCoord = RMTMATRIX_COORD_NUL
+                   THEN
+                            CALL call_Error (99, 'bCoord is invalid', nError);
+                 ELSEIF bCoord = RMTMATRIX_COORD_CAR
+                   THEN
+                            CALL call_Error (99, 'bCoord is invalid', nError);
+                 ELSEIF bCoord = RMTMATRIX_COORD_CYL
+                   THEN
+                            CALL call_Error (99, 'bCoord is invalid', nError);
+                 ELSEIF bCoord = RMTMATRIX_COORD_GEO
+                   THEN
+                            CALL call_RMTObject_Parent_Geo (twRMTObjectIx_Root, 3, dA, dB, dC, twRMTObjectIx); -- LAND
+                   ELSE
+                            CALL call_Error (99, 'bCoord is invalid', nError);
                  END IF ;
 
-                     IF nError = 0
+                     IF twRMTObjectIx = 0
                    THEN
-                            CALL call_RMTObject_Validate_Name       (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, Name_wsRMTObjectId, nError);
-                         -- CALL call_RMPObject_Validate_Type       (SBO_CLASS_RMPOBJECT, 0,             0, Type_bType, Type_bSubtype, Type_bFiction, Type_bMovable, nError);
-                            CALL call_RMPObject_Validate_Owner      (SBO_CLASS_RMPOBJECT, 0,             0, Owner_twRPersonaIx, nError);
-                            CALL call_RMPObject_Validate_Resource   (SBO_CLASS_RMPOBJECT, 0,             0, Resource_qwResource, Resource_sName, Resource_sReference, nError);
-                         -- CALL call_RMTObject_Validate_Transform  (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, nError);
-                         -- CALL call_RMTObject_Validate_Bound      (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, Bound_dX, Bound_dY, Bound_dZ, nError);
-                         -- CALL call_RMTObject_Validate_Properties (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, Properties_bLockToGround, Properties_bYouth, Properties_bAdult, Properties_bAvatar, nError);
+                            CALL call_Error (98, 'Coordinate is not within a mapped land area', nError);
+                 END IF ;
+        END IF ;
 
+            IF nError = 0  AND  nRetry = 0
+          THEN
+                   CALL call_RMTObject_Event_RMTObject_Open (twRMTObjectIx, Name_wsRMTObjectId, MVO_RMTOBJECT_TYPE_PARCEL, 0, 0,  1,  0, '', '',  0, 0, 0,  0, 0, 0, 1,  1, 1, 1,  Bound_dX, Bound_dY, Bound_dZ,  0, 0, 0, 0,  twRMTObjectIx_Open, bError);
+                     IF bError = 0
+                   THEN
                               IF bCoord = RMTMATRIX_COORD_NUL
                             THEN
-                                     CALL call_RMTObject_Validate_Coord_Nul (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, nError);
+                                     CALL call_RMTMatrix_Nul (SBO_CLASS_RMTOBJECT, twRMTObjectIx, twRMTObjectIx_Open,  Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, nMatrix);
                           ELSEIF bCoord = RMTMATRIX_COORD_CAR
                             THEN
-                                     CALL call_RMTObject_Validate_Coord_Car (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, dA, dB, dC, nError);
+                                     CALL call_RMTMatrix_Car (twRMTObjectIx_Open, dA, dB, dC, nMatrix);
                           ELSEIF bCoord = RMTMATRIX_COORD_CYL
                             THEN
-                                     CALL call_RMTObject_Validate_Coord_Cyl (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, dA, dB, dC, nError);
+                                     CALL call_RMTMatrix_Cyl (twRMTObjectIx_Open, dA, dB, dC, nMatrix);
                           ELSEIF bCoord = RMTMATRIX_COORD_GEO
                             THEN
-                                     CALL call_RMTObject_Validate_Coord_Geo (SBO_CLASS_RMTOBJECT, twRMTObjectIx, 0, dA, dB, dC, nError);
-                            ELSE
-                                     CALL call_Error (99, 'bCoord is invalid', nError);
-                          END IF ;
-                 END IF ;
-
-                     IF nError = 0  AND  bCoord = RMTMATRIX_COORD_GEO
-                   THEN
-                          SELECT COUNT(*)
-                            INTO nCount
-                            FROM RMTSubsurface AS s
-                            JOIN RMTObject     AS o ON o.ObjectHead_Self_twObjectIx = s.twRMTObjectIx
-                           WHERE o.Type_bType = 11
-                             AND 2 * dC * ASIN(SQRT(POW(SIN((RADIANS(s.dA) - RADIANS(dA)) / 2), 2) + (COS(RADIANS(s.dA)) * COS(RADIANS(dA)) * POW(SIN((RADIANS(s.dB) - RADIANS(dB)) / 2), 2)))) < 2500; -- (SQRT(POW(o.Bound_dX, 2) + POW(o.Bound_dY, 2)) + SQRT(POW(Bound_dX, 2) + POW(Bound_dY, 2))) / 2
-
-                              IF nCount > 0
-                            THEN
-                                      SET nRetry = 1;
-                          END IF ;
-                 END IF ;
-
-                     IF nError = 0  AND  nRetry = 0
-                   THEN
-                              IF bCoord = RMTMATRIX_COORD_NUL
-                            THEN
-                                     CALL call_Error (99, 'bCoord is invalid', nError);
-                          ELSEIF bCoord = RMTMATRIX_COORD_CAR
-                            THEN
-                                     CALL call_Error (99, 'bCoord is invalid', nError);
-                          ELSEIF bCoord = RMTMATRIX_COORD_CYL
-                            THEN
-                                     CALL call_Error (99, 'bCoord is invalid', nError);
-                          ELSEIF bCoord = RMTMATRIX_COORD_GEO
-                            THEN
-                                     CALL call_RMTObject_Parent_Geo (twRMTObjectIx_Root, 3, dA, dB, dC, twRMTObjectIx); -- LAND
-                            ELSE
-                                     CALL call_Error (99, 'bCoord is invalid', nError);
+                                     CALL call_RMTMatrix_Geo (SBO_CLASS_RMTOBJECT, twRMTObjectIx, twRMTObjectIx_Open, dA, dB, dC, nMatrix);
                           END IF ;
 
-                              IF twRMTObjectIx = 0
-                            THEN
-                                     CALL call_Error (98, 'Coordinate is not within a mapped land area', nError);
-                          END IF ;
-                 END IF ;
+                            CALL call_RMTMatrix_Relative (SBO_CLASS_RMTOBJECT, twRMTObjectIx, twRMTObjectIx_Open);
 
-                     IF nError = 0  AND  nRetry = 0
-                   THEN
-                            CALL call_RMTObject_Event_RMTObject_Open (twRMTObjectIx, Name_wsRMTObjectId, MVO_RMTOBJECT_TYPE_PARCEL, 0, 0,  1,  0, '', '',  0, 0, 0,  0, 0, 0, 1,  1, 1, 1,  Bound_dX, Bound_dY, Bound_dZ,  0, 0, 0, 0,  twRMTObjectIx_Open, bError);
+                             SET Transform_Rotation_dX = 0,
+                                 Transform_Rotation_dY = 0,
+                                 Transform_Rotation_dZ = SIN(RADIANS(Transform_Rotate) * 0.5),
+                                 Transform_Rotation_dW = COS(RADIANS(Transform_Rotate) * 0.5);
+
+                            CALL call_RMTObject_Event_RMPObject_Open (twRMTObjectIx_Open, 'Attachment Point', Type_bType, 255, 0, 0,  Owner_twRPersonaIx,  Resource_qwResource, Resource_sName, Resource_sReference,  0, 0, 0,  Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW,  1, 1, 1,  Bound_dX, Bound_dY, Bound_dZ,  twRMPObjectIx_Open, bError, 0);
                               IF bError = 0
                             THEN
-                                       IF bCoord = RMTMATRIX_COORD_NUL
-                                     THEN
-                                              CALL call_RMTMatrix_Nul (SBO_CLASS_RMTOBJECT, twRMTObjectIx, twRMTObjectIx_Open,  Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, nMatrix);
-                                   ELSEIF bCoord = RMTMATRIX_COORD_CAR
-                                     THEN
-                                              CALL call_RMTMatrix_Car (twRMTObjectIx_Open, dA, dB, dC, nMatrix);
-                                   ELSEIF bCoord = RMTMATRIX_COORD_CYL
-                                     THEN
-                                              CALL call_RMTMatrix_Cyl (twRMTObjectIx_Open, dA, dB, dC, nMatrix);
-                                   ELSEIF bCoord = RMTMATRIX_COORD_GEO
-                                     THEN
-                                              CALL call_RMTMatrix_Geo (twRMTObjectIx_Open, dA, dB, dC, nMatrix);
-                                   END IF ;
-
-                                     CALL call_RMTMatrix_Relative (SBO_CLASS_RMTOBJECT, twRMTObjectIx, twRMTObjectIx_Open);
-
-                                      SET Transform_Rotation_dX = 0,
-                                          Transform_Rotation_dY = 0,
-                                          Transform_Rotation_dZ = SIN(RADIANS(Transform_Rotate) * 0.5),
-                                          Transform_Rotation_dW = COS(RADIANS(Transform_Rotate) * 0.5);
-
-                                     CALL call_RMTObject_Event_RMPObject_Open (twRMTObjectIx_Open, 'Attachment Point', Type_bType, 255, 0, 0,  Owner_twRPersonaIx,  Resource_qwResource, Resource_sName, Resource_sReference,  0, 0, 0,  Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW,  1, 1, 1,  Bound_dX, Bound_dY, Bound_dZ,  twRMPObjectIx_Open, bError, 0);
-                                       IF bError = 0
-                                     THEN
-                                            SELECT SBO_CLASS_RMPOBJECT AS wClass,
-                                                   twRMPObjectIx_Open  AS twRMPObjectIx;
+                                   SELECT SBO_CLASS_RMPOBJECT AS wClass,
+                                          twRMPObjectIx_Open  AS twRMPObjectIx;
    
-                                               SET bCommit = 1;
-                                     ELSE
-                                              CALL call_Error (-2, 'Failed to insert RMPObject', nError);
-                                   END IF ;
+                                      SET bCommit = 1;
                             ELSE
-                                     CALL call_Error (-1, 'Failed to insert RMTObject', nError);
+                                     CALL call_Error (-2, 'Failed to insert RMPObject', nError);
                           END IF ;
+                   ELSE
+                            CALL call_Error (-1, 'Failed to insert RMTObject', nError);
                  END IF ;
-     END WHILE ; -- retry
+        END IF ;
+
+    END WHILE ; -- retry
 
             IF nRetry = 1
           THEN

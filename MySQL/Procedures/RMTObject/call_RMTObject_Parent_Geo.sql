@@ -28,28 +28,57 @@ CREATE PROCEDURE call_RMTObject_Parent_Geo
    IN    bType_Min                     TINYINT UNSIGNED, -- least acceptable type for a parent subsurface (typically 6 = STATE)
    IN    dLatitude                     DOUBLE,
    IN    dLongitude                    DOUBLE,
-   IN    dRadius                       DOUBLE,
+   IN    dAltitude                     DOUBLE,
    OUT   twRMTObjectIx_Parent          BIGINT
 )
 BEGIN
+            -- The place is geodetic, on the ellipsoid of the root's Geo mantle (see call_RMTMatrix_Geo).  Without a Geo
+            -- mantle no parent is found.
+
+       DECLARE dRadius_X   DOUBLE DEFAULT 0;
+       DECLARE dRadius_Y   DOUBLE DEFAULT 0;
+       DECLARE dRadius_Z   DOUBLE DEFAULT 0;
+
        DECLARE dLat        DOUBLE;
        DECLARE dLon        DOUBLE;
+
+       DECLARE dNX         DOUBLE;
+       DECLARE dNY         DOUBLE;
+       DECLARE dNZ         DOUBLE;
+       DECLARE dA2         DOUBLE;
+       DECLARE dB2         DOUBLE;
+       DECLARE dC2         DOUBLE;
+       DECLARE dD          DOUBLE;
+       DECLARE dK          DOUBLE;
 
        DECLARE dPoint_X    DOUBLE;
        DECLARE dPoint_Y    DOUBLE;
        DECLARE dPoint_Z    DOUBLE;
 
-       DECLARE nCount      INT;
+       DECLARE nCount      INT DEFAULT 0;
        DECLARE bType_Max   TINYINT UNSIGNED;
        DECLARE bSubtype    TINYINT UNSIGNED;
        DECLARE bSafe       INT;
 
+          CALL call_RMTObject_Mantle_Geo (twRMTObjectIx_Root, dRadius_X, dRadius_Y, dRadius_Z);
+
            SET dLat     = RADIANS(dLatitude),
                dLon     = RADIANS(dLongitude);
 
-           SET dPoint_X = dRadius * COS(dLat) * COS(dLon),
-               dPoint_Y = dRadius * COS(dLat) * SIN(dLon),
-               dPoint_Z = dRadius * SIN(dLat);
+           SET dNX      = COS(dLat) * COS(dLon),
+               dNY      = COS(dLat) * SIN(dLon),
+               dNZ      = SIN(dLat),
+               dA2      = dRadius_X * dRadius_X,
+               dB2      = dRadius_Y * dRadius_Y,
+               dC2      = dRadius_Z * dRadius_Z;
+
+           SET dD       = SQRT((dA2 * dNX * dNX) + (dB2 * dNY * dNY) + (dC2 * dNZ * dNZ));
+
+           SET dK       = IF (dD > 0, 1 / dD, 0);
+
+           SET dPoint_X = (dA2 * dNX * dK) + (dAltitude * dNX),
+               dPoint_Y = (dB2 * dNY * dK) + (dAltitude * dNY),
+               dPoint_Z = (dC2 * dNZ * dK) + (dAltitude * dNZ);
 
 -- SELECT dPoint_X, dPoint_Y, dPoint_Z
 
@@ -87,11 +116,14 @@ SET SQL_SAFE_UPDATES = 0;        -- this is necessary to prevent error 1175 in t
 
            SET twRMTObjectIx_Parent = 0;
 
-        INSERT INTO Parent_Match
-               ( nStep, twRMTObjectIx      )
-        SELECT   0,     twRMTObjectIx_Root;
+            IF dRadius_X > 0
+          THEN
+                 INSERT INTO Parent_Match
+                        ( nStep, twRMTObjectIx      )
+                 SELECT   0,     twRMTObjectIx_Root;
 
-           SET nCount = ROW_COUNT();
+                    SET nCount = ROW_COUNT();
+        END IF ;
 
          WHILE nCount > 0
             DO
@@ -104,7 +136,8 @@ SET SQL_SAFE_UPDATES = 0;        -- this is necessary to prevent error 1175 in t
                    JOIN RMTObject    AS o  ON m.nStep                        = 0
                                           AND o.ObjectHead_Parent_wClass     = 72
                                           AND o.ObjectHead_Parent_twObjectIx = m.twRMTObjectIx
-                                          AND o.Type_bType                   < 11; -- PARCEL
+                                          AND o.Type_bType                   < 10; -- SECTOR
+                                       -- AND o.Type_bType                   < 11; -- PARCEL
 
                     SET nCount = ROW_COUNT();
 

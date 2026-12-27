@@ -25,8 +25,8 @@
 -- GO
 
 -- This temporary table must exist when executing this stored procedure
--- Populate this table with all nodes that fall within the geographic region of the subsurface being created 
--- prior to executing this stored procedure
+-- Populate this table with the points around the geographic region of the subsurface being created prior to executing
+-- this stored procedure.  The box holds these points, not the edges between them.
 
 -- CREATE TABLE #Node
 -- (
@@ -35,6 +35,12 @@
 -- )
 -- GO
 
+-- The region stands on the ellipsoid of the Geo mantle above @twRMTParentIx.  Each point is taken @dHeight above and
+-- @dDepth below the surface, along its own normal.  The centre moves until the points' box is centred on it, and the box
+-- is measured at the centre returned: its half-widths are the farthest points either side, its bottom the lowest point
+-- (the altitude returned, where the new object's origin goes) and its top @dHeight above the centre.  Without a Geo
+-- mantle every output is NULL.
+
 /******************************************************************************************************************************/
 
 DROP PROCEDURE IF EXISTS dbo.get_RMTObject_Compute
@@ -42,8 +48,7 @@ GO
 
 CREATE PROCEDURE dbo.get_RMTObject_Compute
 (
--- @twRMTParentIx             BIGINT,
-   @dRad                      FLOAT (53),
+   @twRMTParentIx             BIGINT,
    @dHeight                   FLOAT (53),
    @dDepth                    FLOAT (53)
 )
@@ -58,10 +63,26 @@ BEGIN
         DECLARE @twRMTObjectIx  BIGINT = 999999999
         DECLARE @twRMTObjectIx_ BIGINT = 0 - @twRMTObjectIx
 
+        DECLARE @dRadius_X FLOAT (53) = 0,
+                @dRadius_Y FLOAT (53) = 0,
+                @dRadius_Z FLOAT (53) = 0
+
+           EXEC dbo.call_RMTObject_Mantle_Geo @twRMTParentIx, @dRadius_X OUTPUT, @dRadius_Y OUTPUT, @dRadius_Z OUTPUT
+
+        DECLARE @dA2 FLOAT (53) = @dRadius_X * @dRadius_X,
+                @dB2 FLOAT (53) = @dRadius_Y * @dRadius_Y,
+                @dC2 FLOAT (53) = @dRadius_Z * @dRadius_Z
+
         DECLARE @Node TABLE
                 (
                    dLatitude  FLOAT (53),
                    dLongitude FLOAT (53),
+                   dAltitude  FLOAT (53),
+
+                   dNX        FLOAT (53),
+                   dNY        FLOAT (53),
+                   dNZ        FLOAT (53),
+                   dD         FLOAT (53),
                 
                    dX         FLOAT (53),
                    dY         FLOAT (53),
@@ -83,16 +104,35 @@ BEGIN
 
         DECLARE @dX_Bound FLOAT (53), @dY_Bound FLOAT (53), @dZ_Bound FLOAT (53)
 
-             -- Add all boundary nodes into the @Node table, and convert to cartesian coordinates (relative to the surface)
+             -- Without a Geo mantle there is no ellipsoid to stand on: no node is added, and every output is NULL
+
+             IF @dRadius_X = 0
+                SELECT @bDone = 1
+
+             -- Add every boundary node into the @Node table twice, at the top and at the bottom, along its normal
 
          INSERT @Node
-                ( dLatitude, dLongitude, dX, dY, dZ )
-         SELECT dLatitude, 
-                dLongitude,
-                @dRad * COS (RADIANS (dLatitude)) * COS (RADIANS (dLongitude)),
-                @dRad * COS (RADIANS (dLatitude)) * SIN (RADIANS (dLongitude)),
-                @dRad * SIN (RADIANS (dLatitude))
-           FROM #Node
+                ( dLatitude, dLongitude, dAltitude, dNX, dNY, dNZ )
+         SELECT n.dLatitude, 
+                n.dLongitude,
+                a.dAltitude,
+                COS (RADIANS (n.dLatitude)) * COS (RADIANS (n.dLongitude)),
+                COS (RADIANS (n.dLatitude)) * SIN (RADIANS (n.dLongitude)),
+                SIN (RADIANS (n.dLatitude))
+           FROM #Node AS n
+     CROSS JOIN (SELECT @dHeight AS dAltitude UNION ALL SELECT 0 - @dDepth) AS a
+          WHERE @bDone = 0
+
+             -- Convert to cartesian coordinates (relative to the mantle): the surface point the normal leaves from is
+             -- (a^2 nx, b^2 ny, c^2 nz) / sqrt (a^2 nx^2 + b^2 ny^2 + c^2 nz^2)
+
+         UPDATE @Node
+            SET dD = SQRT ((@dA2 * dNX * dNX) + (@dB2 * dNY * dNY) + (@dC2 * dNZ * dNZ))
+
+         UPDATE @Node
+            SET dX = (@dA2 * dNX / dD) + (dAltitude * dNX),
+                dY = (@dB2 * dNY / dD) + (dAltitude * dNY),
+                dZ = (@dC2 * dNZ / dD) + (dAltitude * dNZ)
 
              -- Choose an origin based on the middle of the latitude and longitude (will need to be corrected in a second round)
 
@@ -126,7 +166,7 @@ BEGIN
          
 -- SELECT 0, @dLat_Mid AS dLat_Mid, @dLon_Mid AS dLon_Mid
 
-          WHILE @bDone = 0  AND  @bIter < 10
+          WHILE @bDone = 0
           BEGIN
                       -- Delete any past attempts
 
@@ -135,9 +175,9 @@ BEGIN
          
                       -- Compute the subsurface matrix for the origin of the relation
 
-                    EXEC dbo.call_RMTMatrix_Geo @twRMTObjectIx, @dLat_Mid, @dLon_Mid, @dRad
+                    EXEC dbo.call_RMTMatrix_Geo @SBO_CLASS_RMTOBJECT, @twRMTParentIx, @twRMTObjectIx, @dLat_Mid, @dLon_Mid, 0
                  
-                      -- Convert all of the nodes from surface relative to local relative
+                      -- Convert all of the nodes from mantle relative to local relative
 
                   UPDATE n
                      SET n.dX_ = (m.d00 * n.dX) + (m.d01 * n.dY) + (m.d02 * n.dZ) + (m.d03 * 1),
@@ -153,24 +193,20 @@ BEGIN
                          @dY_Min = MIN (dY_), 
                          @dY_Max = MAX (dY_),
                          @dZ_Min = MIN (dZ_), 
-                         @dZ_Max = MAX (dZ_)    -- should be 0
+                         @dZ_Max = MAX (dZ_)    -- @dHeight at most
                     FROM @Node
                   
                   SELECT @dX_Mid = (@dX_Min + @dX_Max) / 2,
                          @dY_Mid = (@dY_Min + @dY_Max) / 2
 
 -- SELECT 1, @bIter, @dX_Mid AS dX_Mid, @dY_Mid AS dY_Mid
-                  
-                      IF @dZ_Min < 0 - @dRad
-                   BEGIN
-                           SELECT @dZ_Min = @dZ_Min
-                     END
 
-                      -- Check to see if the origin is close to the middle of the bounding box
+                      -- Check to see if the origin is close to the middle of the bounding box.  The last pass always
+                      -- measures at the origin returned.
 
-                      IF ABS (@dX_Mid) > 0.000001  OR ABS (@dY_Mid) > 0.000001
+                      IF (ABS (@dX_Mid) > 0.000001  OR  ABS (@dY_Mid) > 0.000001)  AND  @bIter < 10
                    BEGIN
-                          -- Convert the midpoint back to a surface relative coordinate
+                          -- Convert the midpoint back to a mantle relative coordinate
 
                            SELECT @dX_Mid *= 0.97,
                                   @dY_Mid *= 0.97
@@ -187,14 +223,11 @@ BEGIN
 
 -- SELECT 3, @dX AS dX, @dY AS dY, @dZ AS dZ
 
-                           SELECT @dZ = SQRT ((@dRad * @dRad) - (@dX * @dX) - (@dY * @dY)) * (CASE WHEN @dZ < 0 THEN -1 ELSE 1 END)
-                  
--- SELECT 4, @dX AS dX, @dY AS dY, @dZ AS dZ
+                               -- Convert the midpoint back to latitude and longitude: those of the ellipsoid's normal
+                               -- nearby, along (x / a^2, y / b^2, z / c^2)
 
-                               -- Convert the midpoint back to latitude and longitude
-
-                           SELECT @dLat_Mid = DEGREES (ASIN (@dZ / @dRad)),
-                                  @dLon_Mid = DEGREES (ATN2 (@dY, @dX))
+                           SELECT @dLat_Mid = DEGREES (ATN2 (@dZ / @dC2, SQRT (SQUARE (@dX / @dA2) + SQUARE (@dY / @dB2)))),
+                                  @dLon_Mid = DEGREES (ATN2 (@dY / @dB2, @dX / @dA2))
 
 -- SELECT 5, @dLat_Mid AS dLat_Mid, @dLon_Mid AS dLon_Mid
 
@@ -203,31 +236,22 @@ BEGIN
                     ELSE   SELECT @bDone = 1
             END
 
-             -- Calculate the bounding box dimensions
+             -- Calculate the bounding box dimensions: the farthest point either side of the origin, and from the lowest
+             -- point up to @dHeight above the origin
 
-         SELECT @dX = (@dX_Max - @dX_Min) / 2,
-                @dY = (@dY_Max - @dY_Min) / 2
+         SELECT @dX_Bound = IIF (0 - @dX_Min > @dX_Max, 0 - @dX_Min, @dX_Max),
+                @dY_Bound = IIF (0 - @dY_Min > @dY_Max, 0 - @dY_Min, @dY_Max),
+                @dZ_Bound = @dHeight - @dZ_Min
 
-         SELECT @dX_Bound = @dX * (@dRad + @dHeight) / @dRad,
-                @dY_Bound = @dY * (@dRad + @dHeight) / @dRad
-
-         SELECT @dZ = IIF (@dX > @dY, @dX, @dY)
-
-         SELECT @dZ = @dZ * (@dRad - @dDepth) / @dRad
-
-         SELECT @dZ = SQRT (((@dRad - @dDepth) * (@dRad - @dDepth)) - (@dZ * @dZ))
-
-         SELECT @dZ_Bound = @dRad + @dHeight - @dZ
-
---  SELECT 6, @dX AS dX, @dY AS dY, @dZ AS dZ, @dX_Bound AS dX_Bound, @dY_Bound AS dY_Bound, @dZ_Bound AS dZ_Bound
+--  SELECT 6, @dX_Bound AS dX_Bound, @dY_Bound AS dY_Bound, @dZ_Bound AS dZ_Bound
 
              -- Now that we have the coordinates of the origin, we need to call call_RMTMatrix_Geo one last time
 
          DELETE dbo.RMTMatrix     WHERE bnMatrix      IN (@twRMTObjectIx, @twRMTObjectIx_)
          DELETE dbo.RMTSubsurface WHERE twRMTObjectIx IN (@twRMTObjectIx)
          
-             -- Note that dZ sits at the bottom of the bounding box and acts as the effective radius
-             -- All nodes should be above dZ (positive) after this call
+             -- Note that dZ_Min sits at the bottom of the bounding box and is the altitude of the new object's origin
+             -- All nodes should be above it (positive) after this call
 
 /*
          INSERT dbo.RMTObject
@@ -263,13 +287,13 @@ BEGIN
 
             SET @twRMTObjectIx = SCOPE_IDENTITY ()
 
-           EXEC dbo.call_RMTMatrix_Geo @twRMTObjectIx, @dLat_Mid, @dLon_Mid, @dZ
+           EXEC dbo.call_RMTMatrix_Geo @SBO_CLASS_RMTOBJECT, @twRMTParentIx, @twRMTObjectIx, @dLat_Mid, @dLon_Mid, @dZ_Min
 
            EXEC dbo.call_RMTMatrix_Relative @SBO_CLASS_RMTOBJECT, @twRMTParentIx, @twRMTObjectIx
 */
          SELECT @dLat_Mid     AS dLatitude, 
                 @dLon_Mid     AS dLongitude,
-                @dZ           AS dRadius, 
+                @dZ_Min       AS dAltitude, 
                 @dX_Bound * 2 AS Bound_dX, 
                 @dY_Bound * 2 AS Bound_dY, 
                 @dZ_Bound     AS Bound_dZ

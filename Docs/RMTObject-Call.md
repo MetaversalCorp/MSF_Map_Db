@@ -956,7 +956,7 @@ CALL call_RMTObject_Validate_Properties(72, 100, 0, 1, 1, 0, 1, @nError);
 
 ### call_RMTObject_Validate_Coord_Geo
 
-Validates geographic coordinates.
+Validates geodetic coordinates.
 
 #### Parameters
 
@@ -965,16 +965,18 @@ Validates geographic coordinates.
 | `@ObjectHead_Parent_wClass` | SMALLINT | Parent class ID |
 | `@ObjectHead_Parent_twObjectIx` | BIGINT | Parent object index |
 | `@twRMTObjectIx` | BIGINT | Object index (0 for new objects) |
-| `@dLatitude` | FLOAT(53) | Latitude in degrees |
+| `@dLatitude` | FLOAT(53) | Geodetic latitude in degrees |
 | `@dLongitude` | FLOAT(53) | Longitude in degrees |
-| `@dRadius` | FLOAT(53) | Radius (distance from center) |
+| `@dAltitude` | FLOAT(53) | Altitude along the normal, in metres; negative below the surface |
 | `@nError` | INT OUTPUT | Error count (default 0) |
 
 #### Validation Rules
 
-- Latitude must be -180 to +180
+- Latitude must be -90 to +90
 - Longitude must be -180 to +180
-- Radius must not be 0
+- Altitude can be any value
+- Values must not be NULL or NaN
+- The parent must be a terrestrial object with a Geo mantle above it, or the mantle itself, whose bound gives three radii (see [call_RMTObject_Mantle_Geo](#call_rmtobject_mantle_geo))
 
 #### Tabs {.tabset}
 
@@ -989,7 +991,7 @@ EXEC dbo.call_RMTObject_Validate_Coord_Geo
     @twRMTObjectIx = 0,
     @dLatitude = 40.7128,
     @dLongitude = -74.0060,
-    @dRadius = 6371000,
+    @dAltitude = 10,
     @nError = @nError OUTPUT
 ```
 
@@ -998,7 +1000,7 @@ EXEC dbo.call_RMTObject_Validate_Coord_Geo
 ```sql
 SET @nError = 0;
 
-CALL call_RMTObject_Validate_Coord_Geo(72, 100, 0, 40.7128, -74.0060, 6371000, @nError);
+CALL call_RMTObject_Validate_Coord_Geo(72, 100, 0, 40.7128, -74.0060, 10, @nError);
 ```
 
 ####
@@ -1170,11 +1172,44 @@ CALL call_RMTObject_Validate_Coord_Nul(
 
 ## Geo Procedures
 
-Geographic procedures handle Earth-like spherical coordinate systems.
+Geo procedures place objects on a body's ellipsoid. The mantle (type 1, the topmost terrestrial object of a tree) of subtype 3 (Geo) carries its body's three semi-axes in its bound; every Geo place in the tree stands on that ellipsoid. Latitude and longitude are geodetic (those of the ellipsoid's normal), and the altitude runs out along the normal, negative below the surface.
+
+### call_RMTObject_Mantle_Geo
+
+Finds the Geo mantle above a terrestrial object (or the object itself, if it is the mantle) and returns its three radii: its bound's X, Y and Z. Any other mantle, or a Geo mantle whose bound does not give three radii, returns 0, 0, 0.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `@twRMTObjectIx` | BIGINT | A terrestrial object in the tree |
+| `@dRadius_X` | FLOAT(53) OUTPUT | Semi-axis along the mantle's +X (metres) |
+| `@dRadius_Y` | FLOAT(53) OUTPUT | Semi-axis along the mantle's +Y (metres) |
+| `@dRadius_Z` | FLOAT(53) OUTPUT | Semi-axis along the mantle's +Z, the polar radius (metres) |
+
+#### Tabs {.tabset}
+
+##### SQL Server
+
+```sql
+DECLARE @dRadius_X FLOAT(53), @dRadius_Y FLOAT(53), @dRadius_Z FLOAT(53)
+
+EXEC dbo.call_RMTObject_Mantle_Geo 100, @dRadius_X OUTPUT, @dRadius_Y OUTPUT, @dRadius_Z OUTPUT
+```
+
+##### MySQL
+
+```sql
+CALL call_RMTObject_Mantle_Geo(100, @dRadius_X, @dRadius_Y, @dRadius_Z);
+```
+
+####
+
+---
 
 ### call_RMTObject_Parent_Geo
 
-Finds the best parent object for a given geographic location. Used when placing objects on a surface. SQL Server returns the parent's index as the procedure's return value; MySQL returns it in the `twRMTObjectIx_Parent` OUT parameter.
+Finds the best parent object for a given geographic location. Used when placing objects on a surface. Starting at the root, it descends through every child of a type below sector (10) whose box holds the place, and of the matches with the greatest type and subtype returns the one whose origin is nearest the place, if that type is at least `@bType_Min`. Without a Geo mantle no parent is found (0). SQL Server returns the parent's index as the procedure's return value; MySQL returns it in the `twRMTObjectIx_Parent` OUT parameter.
 
 #### Parameters
 
@@ -1182,9 +1217,9 @@ Finds the best parent object for a given geographic location. Used when placing 
 |-----------|------|-------------|
 | `@twRMTObjectIx_Root` | BIGINT | Root terrestrial object to search from |
 | `@bType_Min` | TINYINT | Minimum type level to consider |
-| `@dLatitude` | FLOAT(53) | Latitude in degrees |
+| `@dLatitude` | FLOAT(53) | Geodetic latitude in degrees |
 | `@dLongitude` | FLOAT(53) | Longitude in degrees |
-| `@dRadius` | FLOAT(53) | Radius (distance from center) |
+| `@dAltitude` | FLOAT(53) | Altitude along the normal, in metres |
 
 #### Tabs {.tabset}
 
@@ -1198,14 +1233,49 @@ EXEC @twRMTObjectIx_Parent = dbo.call_RMTObject_Parent_Geo
     @bType_Min = 8,            -- Minimum type (e.g., City level)
     @dLatitude = 40.7128,
     @dLongitude = -74.0060,
-    @dRadius = 6371000
+    @dAltitude = 0
 ```
 
 ##### MySQL
 
 ```sql
-CALL call_RMTObject_Parent_Geo(100, 8, 40.7128, -74.0060, 6371000, @twRMTObjectIx_Parent);
+CALL call_RMTObject_Parent_Geo(100, 8, 40.7128, -74.0060, 0, @twRMTObjectIx_Parent);
 SELECT @twRMTObjectIx_Parent;
+```
+
+####
+
+---
+
+### call_RMTObject_Compute
+
+The procedure behind [get_RMTObject_Compute](./Get#get_rmtobject_compute), returning its results in OUTPUT parameters instead of a row: the centre (`@dLatitude`, `@dLongitude`), the altitude of the bottom of the box (`@dAltitude`) and the box (`@Bound_dX`, `@Bound_dY`, `@Bound_dZ`) of a region that will be a child of `@twRMTParentIx`. It reads the region's points from `#Node` (SQL Server) or `_Node` (MySQL), and uses object 999999999 as scratch space. Without a Geo mantle above the parent every output is NULL.
+
+#### Parameters
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `@twRMTParentIx` | BIGINT | The terrestrial object the region will be placed under |
+| `@dHeight` | FLOAT(53) | How far the box reaches above the surface, in metres |
+| `@dDepth` | FLOAT(53) | How far the box reaches below the surface, in metres |
+| `@dLatitude`, `@dLongitude`, `@dAltitude` | FLOAT(53) OUTPUT | Geo coordinates of the new object's origin |
+| `@Bound_dX`, `@Bound_dY`, `@Bound_dZ` | FLOAT(53) OUTPUT | The new object's bound |
+
+#### Tabs {.tabset}
+
+##### SQL Server
+
+```sql
+DECLARE @dLatitude FLOAT(53), @dLongitude FLOAT(53), @dAltitude FLOAT(53),
+        @Bound_dX  FLOAT(53), @Bound_dY   FLOAT(53), @Bound_dZ  FLOAT(53)
+
+EXEC dbo.call_RMTObject_Compute 100, 500, 500, @dLatitude OUTPUT, @dLongitude OUTPUT, @dAltitude OUTPUT, @Bound_dX OUTPUT, @Bound_dY OUTPUT, @Bound_dZ OUTPUT
+```
+
+##### MySQL
+
+```sql
+CALL call_RMTObject_Compute(100, 500, 500, @dLatitude, @dLongitude, @dAltitude, @Bound_dX, @Bound_dY, @Bound_dZ);
 ```
 
 ####
@@ -1218,16 +1288,18 @@ Matrix procedures manage the 4x4 transformation matrices stored in `RMTMatrix`.
 
 ### call_RMTMatrix_Geo
 
-Creates transformation matrices from geographic coordinates.
+Creates transformation matrices from geodetic coordinates, on the ellipsoid of the Geo mantle above the parent (see [Geo Procedures](#geo-procedures)).
 
 #### Parameters
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
+| `@ObjectHead_Parent_wClass` | SMALLINT | Parent class ID |
+| `@ObjectHead_Parent_twObjectIx` | BIGINT | Parent object index |
 | `@twRMTObjectIx` | BIGINT | Object index |
-| `@dLatitude` | FLOAT(53) | Latitude in degrees |
+| `@dLatitude` | FLOAT(53) | Geodetic latitude in degrees |
 | `@dLongitude` | FLOAT(53) | Longitude in degrees |
-| `@dRadius` | FLOAT(53) | Radius (distance from center) |
+| `@dAltitude` | FLOAT(53) | Altitude along the normal, in metres; negative below the surface |
 
 #### Tabs {.tabset}
 
@@ -1235,16 +1307,18 @@ Creates transformation matrices from geographic coordinates.
 
 ```sql
 EXEC dbo.call_RMTMatrix_Geo
+    @ObjectHead_Parent_wClass = 72,
+    @ObjectHead_Parent_twObjectIx = 100,
     @twRMTObjectIx = 101,
     @dLatitude = 40.7128,      -- NYC latitude
     @dLongitude = -74.0060,    -- NYC longitude
-    @dRadius = 6371000         -- Earth radius in metres
+    @dAltitude = 10            -- 10 m above the surface
 ```
 
 ##### MySQL
 
 ```sql
-CALL call_RMTMatrix_Geo(101, 40.7128, -74.0060, 6371000);
+CALL call_RMTMatrix_Geo(72, 100, 101, 40.7128, -74.0060, 10, @nResult);
 ```
 
 ####
@@ -1252,12 +1326,13 @@ CALL call_RMTMatrix_Geo(101, 40.7128, -74.0060, 6371000);
 #### How It Works
 
 The procedure:
-1. Converts lat/lon to radians
-2. Calculates the position on the sphere
-3. Builds a rotation whose local axes are +X east, +Y north and +Z up, away from the centre (the planet's +Z is the north pole; latitude 0, longitude 0 lies on +X)
-4. Stores the forward matrix in `RMTMatrix` (positive index)
-5. Calculates and stores the inverse matrix (negative index)
-6. Records the coordinate parameters in `RMTSubsurface`
+1. Reads the radii a, b and c of the Geo mantle above the parent (`call_RMTObject_Mantle_Geo`)
+2. Takes the normal n = (cos lat cos lon, cos lat sin lon, sin lat)
+3. Finds the surface point the normal leaves from, (a^2 nx, b^2 ny, c^2 nz) / sqrt (a^2 nx^2 + b^2 ny^2 + c^2 nz^2), and moves the altitude out along n (with no radii, the altitude is measured from the mantle's centre)
+4. Builds a rotation whose local axes are +X east, +Y north and +Z up along the normal (the mantle's +Z is the north pole; latitude 0, longitude 0 lies on +X)
+5. Stores the forward matrix in `RMTMatrix` (positive index)
+6. Calculates and stores the inverse matrix (negative index)
+7. Records the coordinate parameters in `RMTSubsurface`
 
 ---
 

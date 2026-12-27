@@ -13,7 +13,7 @@ Searches for terrestrial objects by name within a subtree, returning matches ran
 | `@sIPAddress` | NVARCHAR(16) | Client IP address |
 | `@twRPersonaIx` | BIGINT | Session persona index |
 | `@twRMTObjectIx` | BIGINT | Root object to search from |
-| `@dX` | FLOAT(53) | Search origin X (world coordinates) |
+| `@dX` | FLOAT(53) | Search origin X, in the frame of the root's mantle |
 | `@dY` | FLOAT(53) | Search origin Y |
 | `@dZ` | FLOAT(53) | Search origin Z |
 | `@sText` | NVARCHAR(48) | Search text (prefix match) |
@@ -22,7 +22,7 @@ Searches for terrestrial objects by name within a subtree, returning matches ran
 
 Two result sets (or an error result set if validation fails):
 
-**Result Set 0** — Up to 10 matching objects, ranked by proximity and type:
+**Result Set 0** - Up to 10 matching objects, ranked by proximity and type:
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -38,9 +38,9 @@ Two result sets (or an error result set if validation fails):
 | `Type_bFiction` | TINYINT | Fiction flag |
 | `nOrder` | INT | Result ordering index |
 | `dFactor` | FLOAT(53) | Type-based ranking factor |
-| `dDistance` | FLOAT(53) | Arc distance from search origin |
+| `dDistance` | FLOAT(53) | Distance from the search origin (see Behavior) |
 
-**Result Set 1** — Ancestor chain for each match (for navigation):
+**Result Set 1** - Ancestor chain for each match (for navigation):
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -69,16 +69,16 @@ EXEC dbo.search_RMTObject
     @sIPAddress = '127.0.0.1',
     @twRPersonaIx = 1,
     @twRMTObjectIx = 100,      -- NYC (root of search)
-    @dX = 1334500,             -- World X position
-    @dY = 4653200,             -- World Y position
-    @dZ = 4138400,             -- World Z position
+    @dX = 1334500,             -- Mantle X position
+    @dY = -4653200,            -- Mantle Y position
+    @dZ = 4138400,             -- Mantle Z position
     @sText = 'Man'
 ```
 
 #### MySQL
 
 ```sql
-CALL search_RMTObject('127.0.0.1', 1, 100, 1334500, 4653200, 4138400, 'Man');
+CALL search_RMTObject('127.0.0.1', 1, 100, 1334500, -4653200, 4138400, 'Man');
 ```
 
 ###
@@ -87,11 +87,11 @@ CALL search_RMTObject('127.0.0.1', 1, 100, 1334500, 4653200, 4138400, 'Man');
 
 - Searches descendants of the specified object (not ancestors or siblings)
 - Matches objects where `Name_wsRMTObjectId` starts with `@sText`
-- Only searches objects of type greater than the root up to Community (type 9), plus Parcels (type 11)
-- Normalizes search position to surface radius for distance calculations
+- Only searches objects of type greater than the root up to Community (type 9), plus named Sectors (type 10; sectors whose names start with `Sector (` are skipped) and Parcels (type 11)
+- Under a Geo mantle, moves the search origin onto a sphere of the mantle ellipsoid's mean radius and measures each distance along that sphere's surface (with the origin at the centre, every distance is that radius); under any other mantle, distances are straight lines
 - Returns up to 10 results ranked by:
   - Type factor (closer types ranked higher)
-  - Arc distance from search origin
+  - Distance from search origin
   - Alphabetical name
 - Second result set provides the ancestor chain for each match, enabling navigation
 

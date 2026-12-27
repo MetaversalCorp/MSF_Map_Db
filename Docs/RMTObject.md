@@ -4,7 +4,7 @@
 
 ## Overview
 
-Terrestrial objects form the second tier of the spatial hierarchy. They exist on the surfaces of celestial bodies and are placed with geographic, cylindrical or Cartesian coordinates. Each one's local frame has +X east, +Y north and +Z up.
+Terrestrial objects form the second tier of the spatial hierarchy. They exist on the surfaces of celestial bodies and are placed with geodetic, cylindrical, or Cartesian coordinates. Each one's local frame has +X east, +Y north and +Z up.
 
 ## Types
 
@@ -47,9 +47,11 @@ The coordinates an object was placed with are stored in `RMTSubsurface`:
 | Null | 0 | Position, rotation, scale | Relative to the parent |
 | Cartesian | 1 | X, Y, Z | In the parent's frame |
 | Cylindrical | 2 | Angle, Height, Radius | Around the parent's +Z axis; angle 0 lies on +X |
-| Geographic | 3 | Latitude, Longitude, Radius | On a sphere whose +Z is the north pole; latitude 0, longitude 0 lies on +X |
+| Geodetic | 3 | Latitude, Longitude, Altitude | On the ellipsoid of the tree's Geo mantle, whose +Z is the north pole; latitude 0, longitude 0 lies on +X; the altitude runs along the normal |
 
 The open procedures and `set_RMTObject_Transform` take the system as `@bCoord`, using the same IDs.
+
+The mantle (type 1) is the topmost terrestrial object of a tree. Its subtype uses the same IDs as a hint of the shape its subsurfaces follow. A Geo mantle's bound is its body's three semi-axes (X toward the prime meridian, Z toward the pole), and Geo placement anywhere in the tree needs one.
 
 ## Transformation Matrices
 
@@ -102,7 +104,7 @@ RMTObject can contain:
 
 - [Event Procedures](./RMTObject/Call#event-procedures) - Generate change events
 - [Validation Procedures](./RMTObject/Call#validation-procedures) - Validate input data
-- [Geo Procedures](./RMTObject/Call#geo-procedures) - Geographic coordinate operations
+- [Geo Procedures](./RMTObject/Call#geo-procedures) - Geodetic coordinate operations
 - [Matrix Procedures](./RMTObject/Call#matrix-procedures) - Transformation matrix operations
 - [Utility Procedures](./RMTObject/Call#utility-procedures) - Helper functions
 
@@ -113,7 +115,7 @@ RMTObject can contain:
 #### SQL Server
 
 ```sql
--- Create a parcel placed with geographic coordinates (NYC: 40.7829 N, 73.9654 W)
+-- Create a parcel placed with geodetic coordinates (NYC: 40.7829 N, 73.9654 W)
 EXEC dbo.set_RMTObject_RMTObject_Open
     @sIPAddress = '127.0.0.1',
     @twRPersonaIx = 1,
@@ -146,7 +148,7 @@ EXEC dbo.set_RMTObject_RMTObject_Open
     @bCoord = 3,               -- Geo
     @dA = 40.7829,             -- Latitude
     @dB = -73.9654,            -- Longitude
-    @dC = 6371000              -- Earth radius in metres
+    @dC = 0                    -- Altitude in metres
 -- Returns result set: twRMTObjectIx
 ```
 
@@ -162,7 +164,7 @@ CALL set_RMTObject_RMTObject_Open(
     1, 1, 1,
     4000, 800, 100,
     1, 1, 0, 1,
-    3, 40.7829, -73.9654, 6371000,
+    3, 40.7829, -73.9654, 0,
     @nResult
 );
 ```

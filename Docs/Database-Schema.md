@@ -9,7 +9,7 @@ All positions, rotations, scales and bounds are right-handed and Z-up:
 - In an object's local frame, +X is east, +Y is north and +Z is up.
 - At the root of a terrestrial tree (a planet), +Z is the spin axis through the north pole, +X points to latitude 0, longitude 0, and +Y to latitude 0, longitude 90 E.
 - Rotations are quaternions `(dX, dY, dZ, dW)`.
-- A celestial bound is three semi-axes about the object's origin. A terrestrial or physical bound is a box standing on the object's origin: the origin sits at the bottom of the box, in the middle of X and Y, so the box reaches from -X/2 to +X/2, -Y/2 to +Y/2, and 0 to Z. X and Y are full widths and Z is the full height.
+- A celestial bound is three semi-axes about the object's origin. A terrestrial or physical bound is a box standing on the object's origin: the origin sits at the bottom of the box, in the middle of X and Y, so the box reaches from -X/2 to +X/2, -Y/2 to +Y/2, and 0 to Z. X and Y are full widths and Z is the full height. The one exception is a Geo or Cyl mantle (terrestrial type 1, subtype 3 or 2): its bound is its body's three semi-axes about the mantle's origin, the body's centre, X toward the prime meridian and Z toward the north pole.
 
 ## Object Tables
 
@@ -84,7 +84,7 @@ Terrestrial objects: regions on a surface, down to parcels.
 | `ObjectHead_*` | | See above; class 72, parent class 70, 71 or 72 |
 | `Name_wsRMTObjectId` | NVARCHAR(48) | Name |
 | `Type_bType` | TINYINT | Terrestrial type (see [RMTType](#rmttype)) |
-| `Type_bSubtype` | TINYINT | Subtype |
+| `Type_bSubtype` | TINYINT | Subtype; a mantle's is a hint of the shape its subsurfaces follow: 0 = Nul, 1 = Car, 2 = Cyl, 3 = Geo (an ellipsoid) |
 | `Type_bFiction` | TINYINT | 0 = real, 1 = fictional |
 | `Owner_twRPersonaIx` | BIGINT | Owner persona |
 | `Resource_qwResource` | BIGINT | Resource identifier |
@@ -93,7 +93,7 @@ Terrestrial objects: regions on a surface, down to parcels.
 | `Transform_Position_dX/dY/dZ` | FLOAT(53) | Position |
 | `Transform_Rotation_dX/dY/dZ/dW` | FLOAT(53) | Rotation quaternion |
 | `Transform_Scale_dX/dY/dZ` | FLOAT(53) | Scale |
-| `Bound_dX/dY/dZ` | FLOAT(53) | Bound box (m): full widths X and Y, height Z above the origin at its bottom centre |
+| `Bound_dX/dY/dZ` | FLOAT(53) | Bound box (m): full widths X and Y, height Z above the origin at its bottom centre; a Geo or Cyl mantle's is its body's semi-axes about its origin |
 | `Properties_bLockToGround` | TINYINT | Lock children to the ground |
 | `Properties_bYouth` | TINYINT | Open to youth |
 | `Properties_bAdult` | TINYINT | Adult content |
@@ -154,9 +154,9 @@ The coordinates a terrestrial object was placed with.
 |--------|------|-------------|
 | `twRMTObjectIx` | BIGINT | Primary key, the terrestrial object |
 | `tnGeometry` | TINYINT | Coordinate system: 0 = Nul, 1 = Car, 2 = Cyl, 3 = Geo |
-| `dA` | FLOAT(53) | Car x, Cyl angle, Geo latitude |
+| `dA` | FLOAT(53) | Car x, Cyl angle, Geo geodetic latitude |
 | `dB` | FLOAT(53) | Car y, Cyl height, Geo longitude |
-| `dC` | FLOAT(53) | Car z, Cyl radius, Geo radius |
+| `dC` | FLOAT(53) | Car z, Cyl radius, Geo altitude along the normal (negative below the surface) |
 
 ### RMTMatrix
 

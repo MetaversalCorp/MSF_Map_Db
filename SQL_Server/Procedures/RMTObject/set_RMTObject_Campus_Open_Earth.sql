@@ -68,11 +68,9 @@ BEGIN
        DECLARE @nCount   INT     = 0,
                @bSubtype TINYINT = 2
 
-       DECLARE @dRadius_Planet FLOAT (53)
-
        DECLARE @dLatitude      FLOAT (53),
                @dLongitude     FLOAT (53),
-               @dRadius        FLOAT (53),
+               @dAltitude      FLOAT (53),
                @Bound_dX       FLOAT (53),
                @Bound_dY       FLOAT (53),
                @Bound_dZ       FLOAT (53)
@@ -85,16 +83,10 @@ BEGIN
 
          BEGIN TRANSACTION
 
-            IF @twRMTObjectIx_Root = 1 -- Earth   (ROOT)
-         BEGIN
-                    SET @dRadius_Planet = 6371000.0
-           END
-          ELSE EXEC dbo.call_Error 99, 'twRMTObjectIx_Root is invalid', @nError OUTPUT
-
             IF @nError = 0
          BEGIN
                     SET @ObjectHead_Parent_wClass     = @SBO_CLASS_RMTOBJECT
-                    SET @ObjectHead_Parent_twObjectIx = 0
+                    SET @ObjectHead_Parent_twObjectIx = @twRMTObjectIx_Root
 
                    EXEC dbo.call_RMTObject_Validate_Name       @ObjectHead_Parent_wClass, @ObjectHead_Parent_twObjectIx, 0, @Name_wsRMTObjectId, @nError OUTPUT
                 -- EXEC dbo.call_RMTObject_Validate_Type       @ObjectHead_Parent_wClass, @ObjectHead_Parent_twObjectIx, 0, @Type_bType, @Type_bSubtype, @Type_bFiction, @nError OUTPUT
@@ -139,12 +131,25 @@ BEGIN
                -- Step 2
                --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+                     -- The corners, and each edge's extreme: each parallel at the middle longitude, and each meridian at the
+                     -- latitude nearest the equator.  Together they bound the rectangle exactly.
+
+                DECLARE @dLongitude_Mid     FLOAT (53) = (@dLongitude_Min + @dLongitude_Max) / 2,
+                        @dLatitude_Equator  FLOAT (53) = IIF (@dLatitude_Min > 0, @dLatitude_Min, IIF (@dLatitude_Max < 0, @dLatitude_Max, 0))
+
+                     IF ABS (@dLongitude_Max - @dLongitude_Min) > 180
+                        SET @dLongitude_Mid += IIF (@dLongitude_Mid > 0, -180, 180)
+
                  INSERT #Node
-                        ( dLatitude,      dLongitude    )
-                 VALUES (@dLatitude_Min, @dLongitude_Min),
-                        (@dLatitude_Min, @dLongitude_Max),
-                        (@dLatitude_Max, @dLongitude_Min),
-                        (@dLatitude_Max, @dLongitude_Max)
+                        ( dLatitude,          dLongitude    )
+                 VALUES (@dLatitude_Min,     @dLongitude_Min),
+                        (@dLatitude_Min,     @dLongitude_Max),
+                        (@dLatitude_Max,     @dLongitude_Min),
+                        (@dLatitude_Max,     @dLongitude_Max),
+                        (@dLatitude_Min,     @dLongitude_Mid),
+                        (@dLatitude_Max,     @dLongitude_Mid),
+                        (@dLatitude_Equator, @dLongitude_Min),
+                        (@dLatitude_Equator, @dLongitude_Max)
 
                --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
                -- Step 3
@@ -152,13 +157,13 @@ BEGIN
 
                    EXEC dbo.call_RMTObject_Compute
 
-                                    @dRadius_Planet, 
+                                    @twRMTObjectIx_Root, 
                                     0.0, 
                                     0.0, 
 
                                     @dLatitude  OUTPUT, 
                                     @dLongitude OUTPUT, 
-                                    @dRadius    OUTPUT, 
+                                    @dAltitude  OUTPUT, 
                                     
                                     @Bound_dX   OUTPUT, 
                                     @Bound_dY   OUTPUT, 
@@ -170,12 +175,15 @@ BEGIN
                -- Step 4
                --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-                   EXEC @twRMTParentIx = dbo.call_RMTObject_Parent_Geo 1, 6, @dLatitude, @dLongitude, @dRadius_Planet
+                   EXEC @twRMTParentIx = dbo.call_RMTObject_Parent_Geo @twRMTObjectIx_Root, 6, @dLatitude, @dLongitude, 0
 
               -- SELECT @twRMTParentIx
               -- SELECT * FROM dbo.RMTObject WHERE ObjectHead_Self_twObjectIx = @twRMTParentIx
 
                      -- Make note of the parent object (@twRMTParentIx)
+
+                     IF @twRMTParentIx = 0
+                        EXEC dbo.call_Error 98, 'Coordinate is not within a mapped land area', @nError OUTPUT
            END
 
             IF @nError = 0
@@ -184,26 +192,31 @@ BEGIN
                -- Step 5
                --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+                    -- Every campus is 500 m high and 500 m deep
+
+                   SET @dHeight  = 500.0
+                   SET @dDepth   = 500.0
+
                     -- Sectors with bSubtype = 0 use 1000 m for depth and height, and are roughly 50 - 100 km in diameter
                     -- Sectors with bSubtype = 1 use  750 m for depth and height, and are roughly 10 -  50 km in diameter
                     -- Sectors with bSubtype = 2 use  500 m for depth and height, and are roughly  1 -   5 km in diameter
                     -- Sectors with bSubtype = 3 use  250 m for depth and height, and are roughly .1 -  .5 km in diameter
 
-                   SET @bSubtype = CASE
-                                   WHEN @Bound_dX * @Bound_dX <     250000 THEN 3
-                                   WHEN @Bound_dX * @Bound_dX <   25000000 THEN 2
-                                   WHEN @Bound_dX * @Bound_dX < 2500000000 THEN 1
-                                   ELSE                                         0
-                                    END
+                -- SET @bSubtype = CASE
+                --                 WHEN @Bound_dX * @Bound_dX <     250000 THEN 3
+                --                 WHEN @Bound_dX * @Bound_dX <   25000000 THEN 2
+                --                 WHEN @Bound_dX * @Bound_dX < 2500000000 THEN 1
+                --                 ELSE                                         0
+                --                  END
 
-                   SET @dHeight  = CASE @bSubtype
-                                   WHEN 0 THEN 1000.0
-                                   WHEN 1 THEN  750.0
-                                   WHEN 2 THEN  500.0
-                                   WHEN 3 THEN  250.0
-                                    END
+                -- SET @dHeight  = CASE @bSubtype
+                --                 WHEN 0 THEN 1000.0
+                --                 WHEN 1 THEN  750.0
+                --                 WHEN 2 THEN  500.0
+                --                 WHEN 3 THEN  250.0
+                --                  END
 
-                   SET @dDepth   = @dHeight
+                -- SET @dDepth   = @dHeight
 
                    -- find the appropriate parent
                    -- WHILE
@@ -218,13 +231,13 @@ BEGIN
 
                   EXEC dbo.call_RMTObject_Compute
 
-                                    @dRadius_Planet, 
+                                    @twRMTParentIx, 
                                     @dHeight, 
                                     @dDepth, 
                                     
                                     @dLatitude  OUTPUT, 
                                     @dLongitude OUTPUT, 
-                                    @dRadius    OUTPUT, 
+                                    @dAltitude  OUTPUT, 
                                     
                                     @Bound_dX   OUTPUT, 
                                     @Bound_dY   OUTPUT, 
@@ -265,7 +278,7 @@ BEGIN
 
                      IF @bError = 0
                   BEGIN
-                            EXEC dbo.call_RMTMatrix_Geo @twRMTObjectIx_Open, @dLatitude, @dLongitude, @dRadius -- from step 6
+                            EXEC dbo.call_RMTMatrix_Geo @SBO_CLASS_RMTOBJECT, @twRMTParentIx, @twRMTObjectIx_Open, @dLatitude, @dLongitude, @dAltitude -- from step 6
 
                             EXEC dbo.call_RMTMatrix_Relative @SBO_CLASS_RMTOBJECT, @twRMTParentIx, @twRMTObjectIx_Open
 
@@ -287,13 +300,14 @@ BEGIN
                           (
                             '{ "parent":{ "class":', t.ObjectHead_Parent_wClass, ', "object":', t.ObjectHead_Parent_twObjectIx, ' }, ',
                               '"object":{ "class":', t.ObjectHead_Self_wClass, ', "object":', t.ObjectHead_Self_twObjectIx, ' }, ',
-                              '"campus":{ "bounds":{ "x":"', dbo.Format_Double (t.Bound_dX), '", "y":"', dbo.Format_Double (t.Bound_dY), '", "z":"', dbo.Format_Double (t.Bound_dZ), '" }, ',
-                                         '"subtype":"', @bSubtype, '" }, ',
+                              '"campus":{ "bounds":{ "x":"', dbo.Format_Double (t.Bound_dX), '", "y":"', dbo.Format_Double (t.Bound_dY), '", "z":"', dbo.Format_Double (t.Bound_dZ), '" }',
+                                    --   ', "subtype":"', @bSubtype, '"',
+                                         ' }, ',
                               '"planet":{ "matrix":{ "d00":"', dbo.Format_Double (mp.d00), '", "d01":"', dbo.Format_Double (mp.d01), '", "d02":"', dbo.Format_Double (mp.d02), '", "d03":"', dbo.Format_Double (mp.d03), '", ',
                                                     '"d10":"', dbo.Format_Double (mp.d10), '", "d11":"', dbo.Format_Double (mp.d11), '", "d12":"', dbo.Format_Double (mp.d12), '", "d13":"', dbo.Format_Double (mp.d13), '", ',
                                                     '"d20":"', dbo.Format_Double (mp.d20), '", "d21":"', dbo.Format_Double (mp.d21), '", "d22":"', dbo.Format_Double (mp.d22), '", "d23":"', dbo.Format_Double (mp.d23), '", ',
                                                     '"d30":"', dbo.Format_Double (mp.d30), '", "d31":"', dbo.Format_Double (mp.d31), '", "d32":"', dbo.Format_Double (mp.d32), '", "d33":"', dbo.Format_Double (mp.d33), '" }, ',
-                                         '"radius":"', dbo.Format_Double (s.dC), '", ',
+                                         '"altitude":"', dbo.Format_Double (s.dC), '", ',
                                          '"subsurface":{ "dA":', dbo.Format_Double (s.dA), ', "dB":', dbo.Format_Double (s.dB), ', "dC":', dbo.Format_Double (s.dC), ', "tnGeometry":', s.tnGeometry, ' }, ',
                                          '"matrixInverse":{ "d00":"', dbo.Format_Double (mn.d00), '", "d01":"', dbo.Format_Double (mn.d01), '", "d02":"', dbo.Format_Double (mn.d02), '", "d03":"', dbo.Format_Double (mn.d03), '", ',
                                                            '"d10":"', dbo.Format_Double (mn.d10), '", "d11":"', dbo.Format_Double (mn.d11), '", "d12":"', dbo.Format_Double (mn.d12), '", "d13":"', dbo.Format_Double (mn.d13), '", ',

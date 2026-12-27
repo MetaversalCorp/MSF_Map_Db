@@ -49,7 +49,7 @@ Regions on a surface.
 | 5 | Territory | 11 | Parcel |
 | 6 | State | | |
 
-Terrestrial objects are placed with geographic, cylindrical or Cartesian coordinates (see [Coordinate Systems](#coordinate-systems)).
+Terrestrial objects are placed with geodetic, cylindrical, or Cartesian coordinates (see [Coordinate Systems](#coordinate-systems)).
 
 ### Tier 3: Physical Objects (RMPObject, class 73)
 
@@ -82,19 +82,19 @@ All positions, rotations, scales and bounds are right-handed and Z-up:
 - In an object's local frame, +X is east, +Y is north and +Z is up.
 - At the root of a terrestrial tree (a planet), +Z is the spin axis through the north pole, +X points to latitude 0, longitude 0, and +Y to latitude 0, longitude 90 E.
 - Rotations are quaternions `(x, y, z, w)`.
-- A celestial bound is three semi-axes about the object's origin. A terrestrial or physical bound is a box standing on the object's origin: the origin sits at the bottom of the box, in the middle of X and Y, so the box reaches from -X/2 to +X/2, -Y/2 to +Y/2, and 0 to Z. X and Y are full widths and Z is the full height.
+- A celestial bound is three semi-axes about the object's origin. A terrestrial or physical bound is a box standing on the object's origin: the origin sits at the bottom of the box, in the middle of X and Y, so the box reaches from -X/2 to +X/2, -Y/2 to +Y/2, and 0 to Z. X and Y are full widths and Z is the full height. The one exception is a Geo or Cyl mantle (terrestrial type 1, subtype 3 or 2): its bound is its body's three semi-axes about the mantle's origin, the body's centre, X toward the prime meridian and Z toward the north pole.
 
 ## Coordinate Systems
 
 A terrestrial object is placed with one of four coordinate systems. The coordinates are kept in `RMTSubsurface`, and the transform they produce in `RMTMatrix`.
 
-### Geographic (Geo)
-On a sphere, such as a planet:
-- **Latitude**: -90 to +90 degrees
+### Geodetic (Geo)
+On an ellipsoid, such as a planet:
+- **Latitude**: -90 to +90 degrees, geodetic (the latitude of the ellipsoid's normal)
 - **Longitude**: -180 to +180 degrees, east positive
-- **Radius**: distance from the centre
+- **Altitude**: metres along the normal, negative below the surface
 
-The object's local +X points east, +Y north and +Z away from the centre.
+The ellipsoid is the bound of the tree's mantle, which must be a Geo mantle (type 1, subtype 3) with three radii. The object's local +X points east, +Y north and +Z along the normal, away from the surface.
 
 ### Cylindrical (Cyl)
 On the inside or outside of a cylinder, such as a rotating habitat:
@@ -172,7 +172,7 @@ Every change made through a `set_*` procedure records an event, and MSF_Map_Svc 
 Read an object and its immediate children:
 - `get_<Class>_Update` - for a session (takes `twRPersonaIx`)
 - `get_<Class>` - without a session (`get_RMRoot` returns only the root's celestial children)
-- `get_RMTObject_Compute` - the centre and bound of a region given by latitude/longitude points
+- `get_RMTObject_Compute` - the centre, altitude and bound of a region given by latitude/longitude points
 
 ### search_* Procedures
 Find objects by name near a position: `search_RMCObject`, `search_RMTObject`.

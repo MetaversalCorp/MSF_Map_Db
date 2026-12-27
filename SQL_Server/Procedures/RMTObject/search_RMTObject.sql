@@ -64,11 +64,19 @@ BEGIN
 
                    IF @sText <> ''
                 BEGIN
-                            -- positions must be normalized to the surface
+                            -- Under a Geo mantle, positions are normalized to a sphere of the ellipsoid's mean radius and
+                            -- distances run along it (with no position, every distance is that radius).  Under any other
+                            -- mantle, distances are straight lines.
 
-                       DECLARE @dRadius FLOAT (53) = 6371000 -- where do we get this?
+                       DECLARE @dRadius_X FLOAT (53) = 0,
+                               @dRadius_Y FLOAT (53) = 0,
+                               @dRadius_Z FLOAT (53) = 0
+
+                          EXEC dbo.call_RMTObject_Mantle_Geo @twRMTObjectIx, @dRadius_X OUTPUT, @dRadius_Y OUTPUT, @dRadius_Z OUTPUT
+
+                       DECLARE @dRadius FLOAT (53) = (@dRadius_X + @dRadius_Y + @dRadius_Z) / 3
                        DECLARE @dHeight FLOAT (53) = SQRT ((@dX * @dX) + (@dY * @dY) + (@dZ * @dZ))
-                       DECLARE @dNormal FLOAT (53) = IIF (@dHeight > 0, @dRadius / @dHeight, 1.0)
+                       DECLARE @dNormal FLOAT (53) = IIF (@dHeight > 0  AND  @dRadius > 0, @dRadius / @dHeight, 1.0)
 
                            SET @dX *= @dNormal
                            SET @dY *= @dNormal
@@ -95,7 +103,7 @@ BEGIN
                           FROM dbo.RMTObject AS o
                           JOIN dbo.RMTMatrix AS m ON m.bnMatrix = o.ObjectHead_Self_twObjectIx
                    CROSS APPLY (SELECT POWER (CAST (4.0 AS FLOAT (53)), o.Type_bType - 7)                                                              AS dFactor    ) AS f
-                   CROSS APPLY (SELECT IIF (@dHeight > 0, @dRadius, dbo.ArcLength (@dRadius, @dX, @dY, @dZ, m.d03, m.d13, m.d23))                      AS dDistance  ) AS d
+                   CROSS APPLY (SELECT IIF (@dRadius > 0, IIF (@dHeight > 0, dbo.ArcLength (@dRadius, @dX, @dY, @dZ, m.d03, m.d13, m.d23), @dRadius), SQRT (SQUARE (m.d03 - @dX) + SQUARE (m.d13 - @dY) + SQUARE (m.d23 - @dZ))) AS dDistance) AS d
                    CROSS APPLY (SELECT dbo.Descendant_T (@SBO_CLASS_RMTOBJECT, @twRMTObjectIx, o.ObjectHead_Self_wClass, o.ObjectHead_Self_twObjectIx) AS bDescendant) AS i
                          WHERE o.Name_wsRMTObjectId LIKE @sText + '%'
                            AND    (o.Type_bType  BETWEEN @bType + 1 AND @MVO_RMTOBJECT_TYPE_COMMUNITY

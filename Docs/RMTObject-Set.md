@@ -138,14 +138,14 @@ Updates position, rotation, and scale. This also updates the transformation matr
 | `@bCoord` | TINYINT | Coordinate system (0=Nul, 1=Car, 2=Cyl, 3=Geo) |
 | `@dA` | FLOAT(53) | First coordinate (x, angle, or latitude) |
 | `@dB` | FLOAT(53) | Second coordinate (y, height, or longitude) |
-| `@dC` | FLOAT(53) | Third coordinate (z, radius, or radius) |
+| `@dC` | FLOAT(53) | Third coordinate (z, radius, or altitude) |
 
 #### Tabs {.tabset}
 
 ##### SQL Server
 
 ```sql
--- Using Geographic coordinates
+-- Using Geodetic coordinates
 EXEC dbo.set_RMTObject_Transform
     @sIPAddress = '127.0.0.1',
     @twRPersonaIx = 1,
@@ -160,10 +160,10 @@ EXEC dbo.set_RMTObject_Transform
     @Transform_Scale_dX = 1,
     @Transform_Scale_dY = 1,
     @Transform_Scale_dZ = 1,
-    @bCoord = 3,               -- Geographic
+    @bCoord = 3,               -- Geodetic
     @dA = 40.7128,             -- Latitude
     @dB = -74.0060,            -- Longitude
-    @dC = 6371000              -- Radius in metres
+    @dC = 10                   -- Altitude in metres
 ```
 
 ##### MySQL
@@ -174,8 +174,8 @@ CALL set_RMTObject_Transform(
     0, 0, 0,
     0, 0, 0, 1,
     1, 1, 1,
-    3,                         -- Geographic
-    40.7128, -74.0060, 6371000,
+    3,                         -- Geodetic
+    40.7128, -74.0060, 10,
     @nResult
 );
 ```
@@ -387,10 +387,10 @@ EXEC dbo.set_RMTObject_RMTObject_Open
     @Properties_bYouth = 1,
     @Properties_bAdult = 0,
     @Properties_bAvatar = 1,
-    @bCoord = 3,               -- Geographic
+    @bCoord = 3,               -- Geodetic
     @dA = 40.7831,             -- Latitude
     @dB = -73.9712,            -- Longitude
-    @dC = 6371000              -- Radius in metres
+    @dC = 0                    -- Altitude in metres
 ```
 
 ##### MySQL
@@ -405,7 +405,7 @@ CALL set_RMTObject_RMTObject_Open(
     1, 1, 1,
     21600, 3700, 100,
     1, 1, 0, 1,
-    3, 40.7831, -73.9712, 6371000,
+    3, 40.7831, -73.9712, 0,
     @nResult
 );
 ```
@@ -589,7 +589,7 @@ Fabric procedures manage the spatial fabric configuration for terrestrial object
 
 ### set_RMTObject_Fabric_Open
 
-Creates a new fabric (terrestrial object hierarchy) with specified coordinate system. Two source files define a procedure of this name: `set_RMTObject_Fabric_Open_Earth.sql` for Earth, and `set_RMTObject_Fabric_Open_Misc.sql` for the fictional worlds Karona and Simetra. Each file drops the procedure again at its end, so an installed database does not contain it; to use one, run that file's `CREATE PROCEDURE` on its own.
+Creates a new fabric (terrestrial object hierarchy) with specified coordinate system. The parcel stands on the ellipsoid of the root's Geo mantle, at altitude `@dC`, under the parent `call_RMTObject_Parent_Geo` finds there. Two source files define a procedure of this name. `set_RMTObject_Fabric_Open_Earth.sql`, written for Earth, places the parcel at `@dA`, `@dB` and refuses it if it would overlap another parcel under the same root (their centres closer than the sum of their half-diagonals). `set_RMTObject_Fabric_Open_Misc.sql`, written for fictional worlds, ignores `@dA`, `@dB` and `@Transform_Rotate` and picks a random place (latitude -60 to 60) and rotation, trying up to 10 times to land at least 2,500 m from every other parcel under the same root. Each file drops the procedure again at its end, so an installed database does not contain it; to use one, run that file's `CREATE PROCEDURE` on its own.
 
 #### Parameters
 
@@ -637,10 +637,10 @@ EXEC dbo.set_RMTObject_Fabric_Open
     @Bound_dY = 100000,
     @Bound_dZ = 1000,
     @Transform_Rotate = 0,
-    @bCoord = 3,               -- Geographic
+    @bCoord = 3,               -- Geodetic
     @dA = 40.7128,             -- Latitude
     @dB = -74.0060,            -- Longitude
-    @dC = 6371000              -- Radius in metres
+    @dC = 0                    -- Altitude in metres
 ```
 
 ##### MySQL
@@ -655,7 +655,7 @@ CALL set_RMTObject_Fabric_Open(
     1, 1, 1,
     100000, 100000, 1000,
     0, 3,
-    40.7128, -74.0060, 6371000,
+    40.7128, -74.0060, 0,
     @nResult
 );
 ```

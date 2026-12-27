@@ -121,50 +121,63 @@ DECLARE @nTry   INT = 10,
             IF @db > 180.0
                SET @dB -= 360.0
 
-            IF @twRMTObjectIx_Root = 5 -- Elysium (ROOT)
-         BEGIN
-                   EXEC dbo.call_Error 99, 'twRMTObjectIx_Root = 5 is not yet supported', @nError OUTPUT
-           END
-       ELSE IF @twRMTObjectIx_Root = 6 -- Karona  (ROOT)
-         BEGIN
-                    SET @dC = 6371000.0
-           END
-       ELSE IF @twRMTObjectIx_Root = 7 -- Simetra (ROOT)
-         BEGIN
-                    SET @dC = 3469400.0
-           END
-          ELSE EXEC dbo.call_Error 99, 'twRMTObjectIx_Root is invalid', @nError OUTPUT
-
             IF @nError = 0
          BEGIN
-                   EXEC dbo.call_RMTObject_Validate_Name       @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, 0, @Name_wsRMTObjectId, @nError OUTPUT
-                -- EXEC dbo.call_RMPObject_Validate_Type       @SBO_CLASS_RMPOBJECT, 0,              0, @Type_bType, @Type_bSubtype, @Type_bFiction, @Type_bMovable, @nError OUTPUT
-                   EXEC dbo.call_RMPObject_Validate_Owner      @SBO_CLASS_RMPOBJECT, 0,              0, @Owner_twRPersonaIx, @nError OUTPUT
-                   EXEC dbo.call_RMPObject_Validate_Resource   @SBO_CLASS_RMPOBJECT, 0,              0, @Resource_qwResource, @Resource_sName, @Resource_sReference, @nError OUTPUT
-                -- EXEC dbo.call_RMTObject_Validate_Transform  @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, 0, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ, @nError OUTPUT
-                -- EXEC dbo.call_RMTObject_Validate_Bound      @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, 0, @Bound_dX, @Bound_dY, @Bound_dZ, @nError OUTPUT
-                -- EXEC dbo.call_RMTObject_Validate_Properties @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, 0, @Properties_bLockToGround, @Properties_bYouth, @Properties_bAdult, @Properties_bAvatar, @nError OUTPUT
+                   EXEC dbo.call_RMTObject_Validate_Name       @SBO_CLASS_RMTOBJECT, @twRMTObjectIx_Root, 0, @Name_wsRMTObjectId, @nError OUTPUT
+                -- EXEC dbo.call_RMPObject_Validate_Type       @SBO_CLASS_RMPOBJECT, 0,                   0, @Type_bType, @Type_bSubtype, @Type_bFiction, @Type_bMovable, @nError OUTPUT
+                   EXEC dbo.call_RMPObject_Validate_Owner      @SBO_CLASS_RMPOBJECT, 0,                   0, @Owner_twRPersonaIx, @nError OUTPUT
+                   EXEC dbo.call_RMPObject_Validate_Resource   @SBO_CLASS_RMPOBJECT, 0,                   0, @Resource_qwResource, @Resource_sName, @Resource_sReference, @nError OUTPUT
+                -- EXEC dbo.call_RMTObject_Validate_Transform  @SBO_CLASS_RMTOBJECT, @twRMTObjectIx_Root, 0, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ, @nError OUTPUT
+                -- EXEC dbo.call_RMTObject_Validate_Bound      @SBO_CLASS_RMTOBJECT, @twRMTObjectIx_Root, 0, @Bound_dX, @Bound_dY, @Bound_dZ, @nError OUTPUT
+                -- EXEC dbo.call_RMTObject_Validate_Properties @SBO_CLASS_RMTOBJECT, @twRMTObjectIx_Root, 0, @Properties_bLockToGround, @Properties_bYouth, @Properties_bAdult, @Properties_bAvatar, @nError OUTPUT
 
                      IF @bCoord = @RMTMATRIX_COORD_NUL
-                        EXEC dbo.call_RMTObject_Validate_Coord_Nul @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, 0, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ, @nError OUTPUT
+                        EXEC dbo.call_RMTObject_Validate_Coord_Nul @SBO_CLASS_RMTOBJECT, @twRMTObjectIx_Root, 0, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ, @nError OUTPUT
                 ELSE IF @bCoord = @RMTMATRIX_COORD_CAR
-                        EXEC dbo.call_RMTObject_Validate_Coord_Car @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, 0, @dA, @dB, @dC, @nError OUTPUT
+                        EXEC dbo.call_RMTObject_Validate_Coord_Car @SBO_CLASS_RMTOBJECT, @twRMTObjectIx_Root, 0, @dA, @dB, @dC, @nError OUTPUT
                 ELSE IF @bCoord = @RMTMATRIX_COORD_CYL
-                        EXEC dbo.call_RMTObject_Validate_Coord_Cyl @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, 0, @dA, @dB, @dC, @nError OUTPUT
+                        EXEC dbo.call_RMTObject_Validate_Coord_Cyl @SBO_CLASS_RMTOBJECT, @twRMTObjectIx_Root, 0, @dA, @dB, @dC, @nError OUTPUT
                 ELSE IF @bCoord = @RMTMATRIX_COORD_GEO
-                        EXEC dbo.call_RMTObject_Validate_Coord_Geo @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, 0, @dA, @dB, @dC, @nError OUTPUT
+                        EXEC dbo.call_RMTObject_Validate_Coord_Geo @SBO_CLASS_RMTOBJECT, @twRMTObjectIx_Root, 0, @dA, @dB, @dC, @nError OUTPUT
                    ELSE EXEC dbo.call_Error 99, 'bCoord is invalid', @nError OUTPUT
            END
 
             IF @nError = 0  AND  @bCoord = @RMTMATRIX_COORD_GEO
          BEGIN
-                DECLARE @nCount INT
+                DECLARE @nCount    INT,
+                        @dRadius_X FLOAT (53),
+                        @dRadius_Y FLOAT (53),
+                        @dRadius_Z FLOAT (53),
+                        @dNX       FLOAT (53),
+                        @dNY       FLOAT (53),
+                        @dNZ       FLOAT (53),
+                        @dD        FLOAT (53),
+                        @dX        FLOAT (53),
+                        @dY        FLOAT (53),
+                        @dZ        FLOAT (53)
+
+                     -- The new parcel's position in the frame of the root's Geo mantle (see call_RMTMatrix_Geo)
+
+                   EXEC dbo.call_RMTObject_Mantle_Geo @twRMTObjectIx_Root, @dRadius_X OUTPUT, @dRadius_Y OUTPUT, @dRadius_Z OUTPUT
+
+                 SELECT @dNX = COS (RADIANS (@dA)) * COS (RADIANS (@dB)),
+                        @dNY = COS (RADIANS (@dA)) * SIN (RADIANS (@dB)),
+                        @dNZ = SIN (RADIANS (@dA))
+
+                 SELECT @dD  = SQRT (SQUARE (@dRadius_X * @dNX) + SQUARE (@dRadius_Y * @dNY) + SQUARE (@dRadius_Z * @dNZ))
+
+                 SELECT @dX  = (@dRadius_X * @dRadius_X * @dNX / @dD) + (@dC * @dNX),
+                        @dY  = (@dRadius_Y * @dRadius_Y * @dNY / @dD) + (@dC * @dNY),
+                        @dZ  = (@dRadius_Z * @dRadius_Z * @dNZ / @dD) + (@dC * @dNZ)
+
+                     -- The straight-line distance to every parcel under the same root, in the same frame
 
                  SELECT @nCount = COUNT (*)
-                   FROM dbo.RMTSubsurface AS s
-                   JOIN dbo.RMTObject     AS o ON o.ObjectHead_Self_twObjectIx = s.twRMTObjectIx
+                   FROM dbo.RMTObject     AS o
+                   JOIN dbo.RMTMatrix     AS m ON m.bnMatrix = o.ObjectHead_Self_twObjectIx
                   WHERE o.Type_bType = 11
-                    AND 2 * @dC * ASIN (SQRT (SQUARE (SIN ((RADIANS (s.dA) - RADIANS (@dA)) / 2)) + (COS (RADIANS (s.dA)) * COS (RADIANS (@dA)) * SQUARE (SIN ((RADIANS (s.dB) - RADIANS (@dB)) / 2))))) < 2500 -- (SQRT (SQUARE (o.Bound_dX) + SQUARE (o.Bound_dY)) + SQRT (SQUARE (@Bound_dX) + SQUARE (@Bound_dY))) / 2
+                    AND dbo.Descendant_T (@SBO_CLASS_RMTOBJECT, @twRMTObjectIx_Root, o.ObjectHead_Self_wClass, o.ObjectHead_Self_twObjectIx) = 1
+                    AND SQRT (SQUARE (m.d03 - @dX) + SQUARE (m.d13 - @dY) + SQUARE (m.d23 - @dZ)) < 2500 -- (SQRT (SQUARE (o.Bound_dX) + SQUARE (o.Bound_dY)) + SQRT (SQUARE (@Bound_dX) + SQUARE (@Bound_dY))) / 2
 
                      IF @nCount > 0
                         SET @nRetry = 1
@@ -198,7 +211,7 @@ DECLARE @nTry   INT = 10,
                          ELSE IF @bCoord = @RMTMATRIX_COORD_CYL
                                  EXEC dbo.call_RMTMatrix_Cyl                                       @twRMTObjectIx_Open, @dA, @dB, @dC
                          ELSE IF @bCoord = @RMTMATRIX_COORD_GEO
-                                 EXEC dbo.call_RMTMatrix_Geo                                       @twRMTObjectIx_Open, @dA, @dB, @dC
+                                 EXEC dbo.call_RMTMatrix_Geo @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, @twRMTObjectIx_Open, @dA, @dB, @dC
 
                             EXEC dbo.call_RMTMatrix_Relative @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, @twRMTObjectIx_Open
 

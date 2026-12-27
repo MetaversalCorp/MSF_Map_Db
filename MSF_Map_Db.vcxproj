@@ -190,6 +190,7 @@
     <None Include="MySQL\Procedures\RMTObject\call_RMTObject_Event_Transform.sql" />
     <None Include="MySQL\Procedures\RMTObject\call_RMTObject_Event_Type.sql" />
     <None Include="MySQL\Procedures\RMTObject\call_RMTObject_Log.sql" />
+    <None Include="MySQL\Procedures\RMTObject\call_RMTObject_Mantle_Geo.sql" />
     <None Include="MySQL\Procedures\RMTObject\call_RMTObject_Parent_Geo.sql" />
     <None Include="MySQL\Procedures\RMTObject\call_RMTObject_Select.sql" />
     <None Include="MySQL\Procedures\RMTObject\call_RMTObject_Validate.sql" />
@@ -422,6 +423,7 @@
     <None Include="SQL_Server\Procedures\RMTObject\call_RMTObject_Event_Transform.sql" />
     <None Include="SQL_Server\Procedures\RMTObject\call_RMTObject_Event_Type.sql" />
     <None Include="SQL_Server\Procedures\RMTObject\call_RMTObject_Log.sql" />
+    <None Include="SQL_Server\Procedures\RMTObject\call_RMTObject_Mantle_Geo.sql" />
     <None Include="SQL_Server\Procedures\RMTObject\call_RMTObject_Parent_Geo.sql" />
     <None Include="SQL_Server\Procedures\RMTObject\call_RMTObject_Select.sql" />
     <None Include="SQL_Server\Procedures\RMTObject\call_RMTObject_Validate.sql" />

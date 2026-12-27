@@ -28,7 +28,7 @@ CREATE PROCEDURE dbo.call_RMTObject_Validate_Coord_Geo
    @twRMTObjectIx                BIGINT,
    @dLatitude                    FLOAT (53),
    @dLongitude                   FLOAT (53),
-   @dRadius                      FLOAT (53),
+   @dAltitude                    FLOAT (53),
    @nError                       INT = 0         OUTPUT
 )
 AS
@@ -39,9 +39,13 @@ BEGIN
        DECLARE @SBO_CLASS_RMCOBJECT                       INT = 71
        DECLARE @SBO_CLASS_RMTOBJECT                       INT = 72
 
+       DECLARE @dRadius_X FLOAT (53) = 0,
+               @dRadius_Y FLOAT (53) = 0,
+               @dRadius_Z FLOAT (53) = 0
+
             IF @dLatitude IS NULL OR @dLatitude <> @dLatitude
                EXEC dbo.call_Error 21, 'dLatitude is NULL or NaN',  @nError OUTPUT
-       ELSE IF @dLatitude NOT BETWEEN -180 AND 180
+       ELSE IF @dLatitude NOT BETWEEN -90 AND 90
                EXEC dbo.call_Error 21, 'dLatitude is invalid',      @nError OUTPUT
 
             IF @dLongitude IS NULL OR @dLongitude <> @dLongitude
@@ -49,10 +53,16 @@ BEGIN
        ELSE IF @dLongitude NOT BETWEEN -180 AND 180
                EXEC dbo.call_Error 21, 'dLongitude is invalid',     @nError OUTPUT
 
-            IF @dRadius IS NULL OR @dRadius <> @dRadius
-               EXEC dbo.call_Error 21, 'dRadius is NULL or NaN',    @nError OUTPUT
-       ELSE IF @dRadius = 0
-               EXEC dbo.call_Error 21, 'dRadius is invalid',        @nError OUTPUT
+            IF @dAltitude IS NULL OR @dAltitude <> @dAltitude
+               EXEC dbo.call_Error 21, 'dAltitude is NULL or NaN',  @nError OUTPUT
+
+            -- A Geo place stands on the ellipsoid of the Geo mantle above it
+
+            IF @ObjectHead_Parent_wClass = @SBO_CLASS_RMTOBJECT
+               EXEC dbo.call_RMTObject_Mantle_Geo @ObjectHead_Parent_twObjectIx, @dRadius_X OUTPUT, @dRadius_Y OUTPUT, @dRadius_Z OUTPUT
+
+            IF @dRadius_X = 0
+               EXEC dbo.call_Error 21, 'Geo needs a Geo mantle with three radii', @nError OUTPUT
 
             IF @nError = 0
          BEGIN
