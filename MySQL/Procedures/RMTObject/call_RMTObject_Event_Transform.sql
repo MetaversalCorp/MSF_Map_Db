@@ -60,7 +60,9 @@ BEGIN
                         o.Transform_Scale_dZ    = Transform_Scale_dZ
                   WHERE o.ObjectHead_Self_twObjectIx = twRMTObjectIx;
 
-                    SET bError = IF (ROW_COUNT () = 1, 0, 1);
+                    -- An unchanged row counts 0 unless the client sets CLIENT_FOUND_ROWS; call_RMTObject_Event has already found it
+
+                    SET bError = IF (ROW_COUNT () <= 1, 0, 1);
 
                      IF bError = 0
                    THEN

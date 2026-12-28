@@ -88,35 +88,48 @@ BEGIN
 
             IF @nError = 0
          BEGIN
+                 DELETE dbo.RMTMatrix
+                  WHERE bnMatrix =     @twRMTObjectIx
+                     OR bnMatrix = 0 - @twRMTObjectIx
+
+                 -- SET @nCount += @@ROWCOUNT -- 2
+
+                 DELETE dbo.RMTSubsurface
+                  WHERE twRMTObjectIx = @twRMTObjectIx
+
+                 -- SET @nCount += @@ROWCOUNT -- 1
+
+                 -- assume these succeeded for now
+
+                     IF @bCoord = @RMTMATRIX_COORD_NUL
+                        EXEC dbo.call_RMTMatrix_Nul @ObjectHead_Parent_wClass, @ObjectHead_Parent_twObjectIx, @twRMTObjectIx, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ
+                ELSE IF @bCoord = @RMTMATRIX_COORD_CAR
+                        EXEC dbo.call_RMTMatrix_Car                                                           @twRMTObjectIx, @dA, @dB, @dC
+                ELSE IF @bCoord = @RMTMATRIX_COORD_CYL
+                        EXEC dbo.call_RMTMatrix_Cyl                                                           @twRMTObjectIx, @dA, @dB, @dC
+                ELSE IF @bCoord = @RMTMATRIX_COORD_GEO
+                        EXEC dbo.call_RMTMatrix_Geo @ObjectHead_Parent_wClass, @ObjectHead_Parent_twObjectIx, @twRMTObjectIx, @dA, @dB, @dC
+
+                   EXEC dbo.call_RMTMatrix_Relative @ObjectHead_Parent_wClass, @ObjectHead_Parent_twObjectIx, @twRMTObjectIx
+
+                 -- The event carries the transform call_RMTMatrix_Relative set from the matrices, not the one passed in
+
+                 SELECT @Transform_Position_dX = Transform_Position_dX,
+                        @Transform_Position_dY = Transform_Position_dY,
+                        @Transform_Position_dZ = Transform_Position_dZ,
+                        @Transform_Rotation_dX = Transform_Rotation_dX,
+                        @Transform_Rotation_dY = Transform_Rotation_dY,
+                        @Transform_Rotation_dZ = Transform_Rotation_dZ,
+                        @Transform_Rotation_dW = Transform_Rotation_dW,
+                        @Transform_Scale_dX    = Transform_Scale_dX,
+                        @Transform_Scale_dY    = Transform_Scale_dY,
+                        @Transform_Scale_dZ    = Transform_Scale_dZ
+                   FROM dbo.RMTObject
+                  WHERE ObjectHead_Self_twObjectIx = @twRMTObjectIx
+
                    EXEC @bError = dbo.call_RMTObject_Event_Transform @twRMTObjectIx, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ
                      IF @bError = 0
-                  BEGIN
-                          DELETE dbo.RMTMatrix
-                           WHERE bnMatrix =     @twRMTObjectIx
-                              OR bnMatrix = 0 - @twRMTObjectIx
-
-                          -- SET @nCount += @@ROWCOUNT -- 2
-
-                          DELETE dbo.RMTSubsurface
-                           WHERE twRMTObjectIx = @twRMTObjectIx
-
-                          -- SET @nCount += @@ROWCOUNT -- 1
-
-                          -- assume these succeeded for now
-
-                              IF @bCoord = @RMTMATRIX_COORD_NUL
-                                 EXEC dbo.call_RMTMatrix_Nul @ObjectHead_Parent_wClass, @ObjectHead_Parent_twObjectIx, @twRMTObjectIx, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ
-                         ELSE IF @bCoord = @RMTMATRIX_COORD_CAR
-                                 EXEC dbo.call_RMTMatrix_Car                                                           @twRMTObjectIx, @dA, @dB, @dC
-                         ELSE IF @bCoord = @RMTMATRIX_COORD_CYL
-                                 EXEC dbo.call_RMTMatrix_Cyl                                                           @twRMTObjectIx, @dA, @dB, @dC
-                         ELSE IF @bCoord = @RMTMATRIX_COORD_GEO
-                                 EXEC dbo.call_RMTMatrix_Geo @ObjectHead_Parent_wClass, @ObjectHead_Parent_twObjectIx, @twRMTObjectIx, @dA, @dB, @dC
-
-                            EXEC dbo.call_RMTMatrix_Relative @ObjectHead_Parent_wClass, @ObjectHead_Parent_twObjectIx, @twRMTObjectIx
-
-                             SET @bCommit = 1
-                    END
+                        SET @bCommit = 1
                    ELSE EXEC dbo.call_Error -1, 'Failed to update RMTObject'
            END
        

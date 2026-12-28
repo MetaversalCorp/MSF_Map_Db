@@ -123,7 +123,7 @@ SELECT @nResult;
 
 ### set_RMTObject_Transform
 
-Updates position, rotation, and scale. This also updates the transformation matrices.
+Places a terrestrial object, rebuilds its transformation matrices, and records a `TRANSFORM` event. With `@bCoord` 0 (Nul) the transform passed in places it; with any other system `@dA`, `@dB` and `@dC` do, and the transform passed in is ignored. Either way the object's stored transform, and the one the event carries, is the one its matrices give relative to its parent.
 
 #### Parameters
 

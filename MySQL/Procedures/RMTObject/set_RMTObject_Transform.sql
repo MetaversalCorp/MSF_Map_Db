@@ -108,41 +108,48 @@ BEGIN
 
             IF nError = 0
           THEN
+                 DELETE FROM RMTMatrix AS m
+                  WHERE m.bnMatrix = twRMTObjectIx
+                     OR m.bnMatrix = 0 - twRMTObjectIx;
+
+                 -- SET nCount += @@ROWCOUNT -- 2
+
+                 DELETE FROM RMTSubsurface AS s
+                  WHERE s.twRMTObjectIx = twRMTObjectIx;
+
+                 -- SET nCount += @@ROWCOUNT -- 1
+
+                 -- assume these succeeded for now
+
+                     IF bCoord = RMTMATRIX_COORD_NUL
+                   THEN
+                        CALL call_RMTMatrix_Nul (ObjectHead_Parent_wClass, ObjectHead_Parent_twObjectIx, twRMTObjectIx, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, nResult);
+                 ELSEIF bCoord = RMTMATRIX_COORD_CAR
+                   THEN
+                        CALL call_RMTMatrix_Car (twRMTObjectIx, dA, dB, dC, nResult);
+                 ELSEIF bCoord = RMTMATRIX_COORD_CYL
+                   THEN
+                        CALL call_RMTMatrix_Cyl (twRMTObjectIx, dA, dB, dC, nResult);
+                 ELSEIF bCoord = RMTMATRIX_COORD_GEO
+                   THEN
+                        CALL call_RMTMatrix_Geo (ObjectHead_Parent_wClass, ObjectHead_Parent_twObjectIx, twRMTObjectIx, dA, dB, dC, nResult);
+                 END IF ;
+
+                   CALL call_RMTMatrix_Relative(ObjectHead_Parent_wClass, ObjectHead_Parent_twObjectIx, twRMTObjectIx);
+
+                 -- The event carries the transform call_RMTMatrix_Relative set from the matrices, not the one passed in
+
+                 SELECT o.Transform_Position_dX, o.Transform_Position_dY, o.Transform_Position_dZ, o.Transform_Rotation_dX, o.Transform_Rotation_dY, o.Transform_Rotation_dZ, o.Transform_Rotation_dW, o.Transform_Scale_dX, o.Transform_Scale_dY, o.Transform_Scale_dZ
+                   INTO   Transform_Position_dX,   Transform_Position_dY,   Transform_Position_dZ,   Transform_Rotation_dX,   Transform_Rotation_dY,   Transform_Rotation_dZ,   Transform_Rotation_dW,   Transform_Scale_dX,   Transform_Scale_dY,   Transform_Scale_dZ
+                   FROM RMTObject AS o
+                  WHERE o.ObjectHead_Self_twObjectIx = twRMTObjectIx;
+
                    CALL call_RMTObject_Event_Transform (twRMTObjectIx, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, bError);
                      IF bError = 0
                    THEN
-                          DELETE FROM RMTMatrix AS m
-                           WHERE m.bnMatrix = twRMTObjectIx
-                              OR m.bnMatrix = 0 - twRMTObjectIx;
-
-                          -- SET nCount += @@ROWCOUNT -- 2
-
-                          DELETE FROM RMTSubsurface AS s
-                           WHERE s.twRMTObjectIx = twRMTObjectIx;
-
-                          -- SET nCount += @@ROWCOUNT -- 1
-
-                          -- assume these succeeded for now
-
-                              IF bCoord = RMTMATRIX_COORD_NUL
-                            THEN
-                                 CALL call_RMTMatrix_Nul (ObjectHead_Parent_wClass, ObjectHead_Parent_twObjectIx, twRMTObjectIx, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, nResult);
-                          ELSEIF bCoord = RMTMATRIX_COORD_CAR
-                            THEN
-                                 CALL call_RMTMatrix_Car (twRMTObjectIx, dA, dB, dC, nResult);
-                          ELSEIF bCoord = RMTMATRIX_COORD_CYL
-                            THEN
-                                 CALL call_RMTMatrix_Cyl (twRMTObjectIx, dA, dB, dC, nResult);
-                          ELSEIF bCoord = RMTMATRIX_COORD_GEO
-                            THEN
-                                 CALL call_RMTMatrix_Geo (ObjectHead_Parent_wClass, ObjectHead_Parent_twObjectIx, twRMTObjectIx, dA, dB, dC, nResult);
-                          END IF ;
-
-                            CALL call_RMTMatrix_Relative(ObjectHead_Parent_wClass, ObjectHead_Parent_twObjectIx, twRMTObjectIx);
-
-                             SET bCommit = 1;
+                        SET bCommit = 1;
                    ELSE 
-                            CALL call_Error (-1, 'Failed to update RMTObject', nError);
+                        CALL call_Error (-1, 'Failed to update RMTObject', nError);
                  END IF ;
         END IF ;
        
