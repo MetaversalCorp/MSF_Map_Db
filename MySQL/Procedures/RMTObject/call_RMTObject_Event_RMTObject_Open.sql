@@ -50,14 +50,23 @@ CREATE PROCEDURE call_RMTObject_Event_RMTObject_Open
    IN    Properties_bYouth             TINYINT UNSIGNED,
    IN    Properties_bAdult             TINYINT UNSIGNED,
    IN    Properties_bAvatar            TINYINT UNSIGNED,
+   IN    bCoord                        TINYINT UNSIGNED,
+   IN    dA                            DOUBLE,
+   IN    dB                            DOUBLE,
+   IN    dC                            DOUBLE,
    OUT   twRMTObjectIx_Open            BIGINT,
    OUT   bError                        INT
 )
 BEGIN
        DECLARE SBO_CLASS_RMTOBJECT                        INT DEFAULT 72;
        DECLARE SUBSCRIBE_REFRESH_EVENT_EX_FLAG_OPEN       INT DEFAULT 0x01;
+       DECLARE RMTMATRIX_COORD_NUL                        INT DEFAULT 0;
+       DECLARE RMTMATRIX_COORD_CAR                        INT DEFAULT 1;
+       DECLARE RMTMATRIX_COORD_CYL                        INT DEFAULT 2;
+       DECLARE RMTMATRIX_COORD_GEO                        INT DEFAULT 3;
 
        DECLARE twEventIz BIGINT;
+       DECLARE nMatrix   INT;
 
           CALL call_RMTObject_Event (twRMTObjectIx, twEventIz, bError);
             IF bError = 0
@@ -71,6 +80,26 @@ BEGIN
                      IF bError = 0
                    THEN
                              SET twRMTObjectIx_Open = LAST_INSERT_ID ();
+
+                          -- assume these succeeded for now
+
+                              IF bCoord = RMTMATRIX_COORD_NUL
+                            THEN
+                                 CALL call_RMTMatrix_Nul (SBO_CLASS_RMTOBJECT, twRMTObjectIx, twRMTObjectIx_Open, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, nMatrix);
+                          ELSEIF bCoord = RMTMATRIX_COORD_CAR
+                            THEN
+                                 CALL call_RMTMatrix_Car (twRMTObjectIx_Open, dA, dB, dC, nMatrix);
+                          ELSEIF bCoord = RMTMATRIX_COORD_CYL
+                            THEN
+                                 CALL call_RMTMatrix_Cyl (twRMTObjectIx_Open, dA, dB, dC, nMatrix);
+                          ELSEIF bCoord = RMTMATRIX_COORD_GEO
+                            THEN
+                                 CALL call_RMTMatrix_Geo (SBO_CLASS_RMTOBJECT, twRMTObjectIx, twRMTObjectIx_Open, dA, dB, dC, nMatrix);
+                          END IF ;
+
+                            CALL call_RMTMatrix_Relative (SBO_CLASS_RMTOBJECT, twRMTObjectIx, twRMTObjectIx_Open);
+
+                          -- The event carries the object as its matrices place it (call_RMTMatrix_Relative set its transform)
 
                           INSERT INTO Event
                                  (sType, Self_wClass, Self_twObjectIx, Child_wClass, Child_twObjectIx, wFlags, twEventIz, sJSON_Object, sJSON_Child, sJSON_Change)

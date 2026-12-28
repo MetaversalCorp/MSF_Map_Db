@@ -79,7 +79,6 @@ BEGIN
        DECLARE twRMPObjectIx_Open           BIGINT;
 
        DECLARE nCount                       INT;
-       DECLARE nMatrix                      INT;
 
 
       -- space has been inserted to maintain file line symmetry with set_RMTObject_Fabric_Open_Misc
@@ -236,25 +235,9 @@ BEGIN
 
             IF nError = 0
           THEN
-                   CALL call_RMTObject_Event_RMTObject_Open (twRMTObjectIx, Name_wsRMTObjectId, MVO_RMTOBJECT_TYPE_PARCEL, 0, 0,  1,  0, '', '',  0, 0, 0,  0, 0, 0, 1,  1, 1, 1,  Bound_dX, Bound_dY, Bound_dZ,  0, 0, 0, 0,  twRMTObjectIx_Open, bError);
+                   CALL call_RMTObject_Event_RMTObject_Open (twRMTObjectIx, Name_wsRMTObjectId, MVO_RMTOBJECT_TYPE_PARCEL, 0, 0,  1,  0, '', '',  0, 0, 0,  0, 0, 0, 1,  1, 1, 1,  Bound_dX, Bound_dY, Bound_dZ,  0, 0, 0, 0,  bCoord, dA, dB, dC,  twRMTObjectIx_Open, bError);
                      IF bError = 0
                    THEN
-                              IF bCoord = RMTMATRIX_COORD_NUL
-                            THEN
-                                     CALL call_RMTMatrix_Nul (SBO_CLASS_RMTOBJECT, twRMTObjectIx, twRMTObjectIx_Open,  Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, nMatrix);
-                          ELSEIF bCoord = RMTMATRIX_COORD_CAR
-                            THEN
-                                     CALL call_RMTMatrix_Car (twRMTObjectIx_Open, dA, dB, dC, nMatrix);
-                          ELSEIF bCoord = RMTMATRIX_COORD_CYL
-                            THEN
-                                     CALL call_RMTMatrix_Cyl (twRMTObjectIx_Open, dA, dB, dC, nMatrix);
-                          ELSEIF bCoord = RMTMATRIX_COORD_GEO
-                            THEN
-                                     CALL call_RMTMatrix_Geo (SBO_CLASS_RMTOBJECT, twRMTObjectIx, twRMTObjectIx_Open, dA, dB, dC, nMatrix);
-                          END IF ;
-
-                            CALL call_RMTMatrix_Relative (SBO_CLASS_RMTOBJECT, twRMTObjectIx, twRMTObjectIx_Open);
-
                              SET Transform_Rotation_dX = 0,
                                  Transform_Rotation_dY = 0,
                                  Transform_Rotation_dZ = SIN(RADIANS(Transform_Rotate) * 0.5),

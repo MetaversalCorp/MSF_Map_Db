@@ -274,14 +274,14 @@ BEGIN
                                     0,                                   -- Properties_bYouth
                                     0,                                   -- Properties_bAdult
                                     0,                                   -- Properties_bAvatar
+                                    @RMTMATRIX_COORD_GEO,                -- bCoord
+                                    @dLatitude,                          -- dA                               -- from step 6
+                                    @dLongitude,                         -- dB                               -- from step 6
+                                    @dAltitude,                          -- dC                               -- from step 6
                                     @twRMTObjectIx_Open OUTPUT           -- twRMTObjectIx_Open
 
                      IF @bError = 0
                   BEGIN
-                            EXEC dbo.call_RMTMatrix_Geo @SBO_CLASS_RMTOBJECT, @twRMTParentIx, @twRMTObjectIx_Open, @dLatitude, @dLongitude, @dAltitude -- from step 6
-
-                            EXEC dbo.call_RMTMatrix_Relative @SBO_CLASS_RMTOBJECT, @twRMTParentIx, @twRMTObjectIx_Open
-
                           SELECT @SBO_CLASS_RMTOBJECT AS wClass,
                                  @twRMTObjectIx_Open  AS twRMTObjectIx
    

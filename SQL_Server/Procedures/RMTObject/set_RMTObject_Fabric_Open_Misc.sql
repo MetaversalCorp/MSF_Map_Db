@@ -201,20 +201,9 @@ DECLARE @nTry   INT = 10,
 
             IF @nError = 0  AND  @nRetry = 0
          BEGIN
-                   EXEC @bError = dbo.call_RMTObject_Event_RMTObject_Open @twRMTObjectIx, @Name_wsRMTObjectId, @MVO_RMTOBJECT_TYPE_PARCEL, 0, 0,  1,  0, '', '',  0, 0, 0,  0, 0, 0, 1,  1, 1, 1,  @Bound_dX, @Bound_dY, @Bound_dZ,  0, 0, 0, 0,  @twRMTObjectIx_Open OUTPUT
+                   EXEC @bError = dbo.call_RMTObject_Event_RMTObject_Open @twRMTObjectIx, @Name_wsRMTObjectId, @MVO_RMTOBJECT_TYPE_PARCEL, 0, 0,  1,  0, '', '',  0, 0, 0,  0, 0, 0, 1,  1, 1, 1,  @Bound_dX, @Bound_dY, @Bound_dZ,  0, 0, 0, 0,  @bCoord, @dA, @dB, @dC,  @twRMTObjectIx_Open OUTPUT
                      IF @bError = 0
                   BEGIN
-                              IF @bCoord = @RMTMATRIX_COORD_NUL
-                                 EXEC dbo.call_RMTMatrix_Nul @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, @twRMTObjectIx_Open,  @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ
-                         ELSE IF @bCoord = @RMTMATRIX_COORD_CAR
-                                 EXEC dbo.call_RMTMatrix_Car                                       @twRMTObjectIx_Open, @dA, @dB, @dC
-                         ELSE IF @bCoord = @RMTMATRIX_COORD_CYL
-                                 EXEC dbo.call_RMTMatrix_Cyl                                       @twRMTObjectIx_Open, @dA, @dB, @dC
-                         ELSE IF @bCoord = @RMTMATRIX_COORD_GEO
-                                 EXEC dbo.call_RMTMatrix_Geo @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, @twRMTObjectIx_Open, @dA, @dB, @dC
-
-                            EXEC dbo.call_RMTMatrix_Relative @SBO_CLASS_RMTOBJECT, @twRMTObjectIx, @twRMTObjectIx_Open
-
                           SELECT @Transform_Rotation_dX = 0,
                                  @Transform_Rotation_dY = 0,
                                  @Transform_Rotation_dZ = SIN (RADIANS (@Transform_Rotate) * 0.5),

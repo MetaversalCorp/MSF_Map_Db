@@ -300,7 +300,7 @@ CALL call_RMTObject_Event_Properties(100, 1, 1, 0, 1);
 
 ### call_RMTObject_Event_RMTObject_Open
 
-Generates an event when a new terrestrial child object is created. Inserts the new object into the database and inserts an event record into the `#Event` temporary table with complete child object data.
+Generates an event when a new terrestrial child object is created. Inserts the new object into the database, places it (`call_RMTMatrix_Nul`, `_Car`, `_Cyl` or `_Geo` by `@bCoord`, then `call_RMTMatrix_Relative`), and inserts an event record into the `#Event` temporary table with complete child object data. The event carries the transform the matrices give, not the one passed in.
 
 #### Parameters
 
@@ -323,6 +323,8 @@ Generates an event when a new terrestrial child object is created. Inserts the n
 | `@Properties_bYouth` | TINYINT | Youth content rating |
 | `@Properties_bAdult` | TINYINT | Adult content rating |
 | `@Properties_bAvatar` | TINYINT | Avatar access allowed |
+| `@bCoord` | TINYINT | Coordinate system (0=Nul, 1=Car, 2=Cyl, 3=Geo); with Nul the transform passed in places the object |
+| `@dA`, `@dB`, `@dC` | FLOAT(53) | Coordinates |
 | `@twRMTObjectIx_Open` | BIGINT OUTPUT | Created child object index |
 
 #### Tabs {.tabset}
@@ -359,6 +361,10 @@ EXEC dbo.call_RMTObject_Event_RMTObject_Open
     @Properties_bYouth = 1,
     @Properties_bAdult = 0,
     @Properties_bAvatar = 1,
+    @bCoord = 0,               -- Nul
+    @dA = 0,
+    @dB = 0,
+    @dC = 0,
     @twRMTObjectIx_Open = @twCountyIx OUTPUT
 ```
 
@@ -375,7 +381,8 @@ CALL call_RMTObject_Event_RMTObject_Open(
     1, 1, 1,
     10000, 5000, 500,
     1, 1, 0, 1,
-    @twCountyIx
+    0, 0, 0, 0,
+    @twCountyIx, @bError
 );
 ```
 

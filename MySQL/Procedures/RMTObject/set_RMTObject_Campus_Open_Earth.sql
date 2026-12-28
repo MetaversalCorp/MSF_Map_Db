@@ -43,6 +43,7 @@ BEGIN
        DECLARE SBO_CLASS_RMPOBJECT                        INT DEFAULT 73;
        DECLARE MVO_RMTOBJECT_TYPE_SECTOR                  INT DEFAULT 10;
        DECLARE RMTOBJECT_OP_CAMPUS_OPEN                   INT DEFAULT 21;
+       DECLARE RMTMATRIX_COORD_GEO                        INT DEFAULT 3;
 
        DECLARE nError  INT DEFAULT 0;
        DECLARE bCommit INT DEFAULT 0;
@@ -56,7 +57,6 @@ BEGIN
 
        DECLARE nCount                       INT DEFAULT 0;
        DECLARE bSubtype                     TINYINT UNSIGNED DEFAULT 2;
-       DECLARE nMatrix                      INT;
 
        DECLARE dLongitude_Mid               DOUBLE;
        DECLARE dLatitude_Equator            DOUBLE;
@@ -298,16 +298,16 @@ BEGIN
                            0,                                  -- Properties_bYouth
                            0,                                  -- Properties_bAdult
                            0,                                  -- Properties_bAvatar
+                           RMTMATRIX_COORD_GEO,                -- bCoord
+                           dLatitude,                          -- dA                               -- from step 6
+                           dLongitude,                         -- dB                               -- from step 6
+                           dAltitude,                          -- dC                               -- from step 6
                            twRMTObjectIx_Open,                 -- twRMTObjectIx_Open
                            bError
                         );
 
                      IF bError = 0
                    THEN
-                            CALL call_RMTMatrix_Geo (SBO_CLASS_RMTOBJECT, twRMTParentIx, twRMTObjectIx_Open, dLatitude, dLongitude, dAltitude, nMatrix); -- from step 6
-
-                            CALL call_RMTMatrix_Relative (SBO_CLASS_RMTOBJECT, twRMTParentIx, twRMTObjectIx_Open);
-
                           SELECT SBO_CLASS_RMTOBJECT AS wClass,
                                  twRMTObjectIx_Open  AS twRMTObjectIx;
    

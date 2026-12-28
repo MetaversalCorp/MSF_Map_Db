@@ -65,10 +65,6 @@ BEGIN
 
        DECLARE @SBO_CLASS_RMROOT                          INT = 70
        DECLARE @RMROOT_OP_RMTOBJECT_OPEN                  INT = 13
-       DECLARE @RMTMATRIX_COORD_NUL                       INT = 0
-       DECLARE @RMTMATRIX_COORD_CAR                       INT = 1
-       DECLARE @RMTMATRIX_COORD_CYL                       INT = 2
-       DECLARE @RMTMATRIX_COORD_GEO                       INT = 3
 
             -- Create the temp Error table
         SELECT * INTO #Error FROM dbo.Table_Error ()
@@ -112,20 +108,9 @@ BEGIN
 
             IF @nError = 0
          BEGIN
-                   EXEC @bError = dbo.call_RMRoot_Event_RMTObject_Open @twRMRootIx, @Name_wsRMTObjectId, @Type_bType, @Type_bSubtype, @Type_bFiction, @Owner_twRPersonaIx, @Resource_qwResource, @Resource_sName, @Resource_sReference, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ, @Bound_dX, @Bound_dY, @Bound_dZ, @Properties_bLockToGround, @Properties_bYouth, @Properties_bAdult, @Properties_bAvatar, @twRMTObjectIx_Open OUTPUT
+                   EXEC @bError = dbo.call_RMRoot_Event_RMTObject_Open @twRMRootIx, @Name_wsRMTObjectId, @Type_bType, @Type_bSubtype, @Type_bFiction, @Owner_twRPersonaIx, @Resource_qwResource, @Resource_sName, @Resource_sReference, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ, @Bound_dX, @Bound_dY, @Bound_dZ, @Properties_bLockToGround, @Properties_bYouth, @Properties_bAdult, @Properties_bAvatar, @bCoord, @dA, @dB, @dC, @twRMTObjectIx_Open OUTPUT
                      IF @bError = 0
                   BEGIN
-                              IF @bCoord = @RMTMATRIX_COORD_NUL
-                                 EXEC dbo.call_RMTMatrix_Nul @SBO_CLASS_RMROOT, @twRMRootIx, @twRMTObjectIx_Open, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ
-                         ELSE IF @bCoord = @RMTMATRIX_COORD_CAR
-                                 EXEC dbo.call_RMTMatrix_Car                                 @twRMTObjectIx_Open, @dA, @dB, @dC
-                         ELSE IF @bCoord = @RMTMATRIX_COORD_CYL
-                                 EXEC dbo.call_RMTMatrix_Cyl                                 @twRMTObjectIx_Open, @dA, @dB, @dC
-                         ELSE IF @bCoord = @RMTMATRIX_COORD_GEO
-                                 EXEC dbo.call_RMTMatrix_Geo @SBO_CLASS_RMROOT, @twRMRootIx, @twRMTObjectIx_Open, @dA, @dB, @dC
-
-                            EXEC dbo.call_RMTMatrix_Relative @SBO_CLASS_RMROOT, @twRMRootIx, @twRMTObjectIx_Open
-
                           SELECT @twRMTObjectIx_Open AS twRMTObjectIx
    
                              SET @bCommit = 1

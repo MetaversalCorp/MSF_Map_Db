@@ -622,7 +622,7 @@ CALL set_RMCObject_RMCObject_Open(
 
 ### set_RMCObject_RMTObject_Open
 
-Creates a new terrestrial object on a celestial surface.
+Creates a new terrestrial object on a celestial surface, places it, and records an `RMTOBJECT_OPEN` event. With `@bCoord` 0 (Nul) the transform passed in places it; with any other system `@dA`, `@dB` and `@dC` do, and the transform passed in is ignored. Either way the object's stored transform, and the one the event carries, is the one its matrices give relative to the surface.
 
 #### Parameters
 

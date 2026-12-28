@@ -61,10 +61,6 @@ CREATE PROCEDURE set_RMRoot_RMTObject_Open
 BEGIN
        DECLARE SBO_CLASS_RMROOT                           INT DEFAULT 70;
        DECLARE RMROOT_OP_RMTOBJECT_OPEN                   INT DEFAULT 13;
-       DECLARE RMTMATRIX_COORD_NUL                        INT DEFAULT 0;
-       DECLARE RMTMATRIX_COORD_CAR                        INT DEFAULT 1;
-       DECLARE RMTMATRIX_COORD_CYL                        INT DEFAULT 2;
-       DECLARE RMTMATRIX_COORD_GEO                        INT DEFAULT 3;
 
        DECLARE nError  INT DEFAULT 0;
        DECLARE bCommit INT DEFAULT 0;
@@ -134,25 +130,9 @@ BEGIN
 
             IF nError = 0
           THEN
-                   CALL call_RMRoot_Event_RMTObject_Open (twRMRootIx, Name_wsRMTObjectId, Type_bType, Type_bSubtype, Type_bFiction, Owner_twRPersonaIx, Resource_qwResource, Resource_sName, Resource_sReference, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, Bound_dX, Bound_dY, Bound_dZ, Properties_bLockToGround, Properties_bYouth, Properties_bAdult, Properties_bAvatar, twRMTObjectIx_Open, bError);
+                   CALL call_RMRoot_Event_RMTObject_Open (twRMRootIx, Name_wsRMTObjectId, Type_bType, Type_bSubtype, Type_bFiction, Owner_twRPersonaIx, Resource_qwResource, Resource_sName, Resource_sReference, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, Bound_dX, Bound_dY, Bound_dZ, Properties_bLockToGround, Properties_bYouth, Properties_bAdult, Properties_bAvatar, bCoord, dA, dB, dC, twRMTObjectIx_Open, bError);
                      IF bError = 0
                    THEN
-                              IF bCoord = RMTMATRIX_COORD_NUL
-                            THEN
-                                 CALL call_RMTMatrix_Nul (SBO_CLASS_RMROOT, twRMRootIx, twRMTObjectIx_Open, Transform_Position_dX, Transform_Position_dY, Transform_Position_dZ, Transform_Rotation_dX, Transform_Rotation_dY, Transform_Rotation_dZ, Transform_Rotation_dW, Transform_Scale_dX, Transform_Scale_dY, Transform_Scale_dZ, nResult);
-                          ELSEIF bCoord = RMTMATRIX_COORD_CAR
-                            THEN
-                                 CALL call_RMTMatrix_Car (twRMTObjectIx_Open, dA, dB, dC, nResult);
-                          ELSEIF bCoord = RMTMATRIX_COORD_CYL
-                            THEN
-                                 CALL call_RMTMatrix_Cyl (twRMTObjectIx_Open, dA, dB, dC, nResult);
-                          ELSEIF bCoord = RMTMATRIX_COORD_GEO
-                            THEN
-                                 CALL call_RMTMatrix_Geo (SBO_CLASS_RMROOT, twRMRootIx, twRMTObjectIx_Open, dA, dB, dC, nResult);
-                          END IF ;
-
-                            CALL call_RMTMatrix_Relative (SBO_CLASS_RMROOT, twRMRootIx, twRMTObjectIx_Open);
-
                           SELECT twRMTObjectIx_Open AS twRMTObjectIx;
    
                              SET bCommit = 1;

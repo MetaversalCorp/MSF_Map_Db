@@ -325,7 +325,7 @@ CALL set_RMTObject_Properties('127.0.0.1', 1, 100, 1, 1, 0, 1, @nResult);
 
 ### set_RMTObject_RMTObject_Open
 
-Creates a new terrestrial object as a child.
+Creates a new terrestrial object as a child, places it, and records an `RMTOBJECT_OPEN` event. With `@bCoord` 0 (Nul) the transform passed in places it; with any other system `@dA`, `@dB` and `@dC` do, and the transform passed in is ignored. Either way the object's stored transform, and the one the event carries, is the one its matrices give relative to its parent.
 
 #### Parameters
 

@@ -49,6 +49,10 @@ CREATE PROCEDURE dbo.call_RMRoot_Event_RMTObject_Open
    @Properties_bYouth            TINYINT,
    @Properties_bAdult            TINYINT,
    @Properties_bAvatar           TINYINT,
+   @bCoord                       TINYINT,
+   @dA                           FLOAT (53),
+   @dB                           FLOAT (53),
+   @dC                           FLOAT (53),
    @twRMTObjectIx                BIGINT OUTPUT
 )
 AS
@@ -58,6 +62,10 @@ BEGIN
        DECLARE @SBO_CLASS_RMROOT                          INT = 70
        DECLARE @SBO_CLASS_RMTOBJECT                       INT = 72
        DECLARE @SUBSCRIBE_REFRESH_EVENT_EX_FLAG_OPEN      INT = 0x01
+       DECLARE @RMTMATRIX_COORD_NUL                       INT = 0
+       DECLARE @RMTMATRIX_COORD_CAR                       INT = 1
+       DECLARE @RMTMATRIX_COORD_CYL                       INT = 2
+       DECLARE @RMTMATRIX_COORD_GEO                       INT = 3
 
        DECLARE @bError    INT,
                @twEventIz BIGINT
@@ -75,6 +83,21 @@ BEGIN
                    IF @bError = 0
                 BEGIN
                          SET @twRMTObjectIx = SCOPE_IDENTITY ()
+
+                      -- assume these succeeded for now
+
+                          IF @bCoord = @RMTMATRIX_COORD_NUL
+                             EXEC dbo.call_RMTMatrix_Nul @SBO_CLASS_RMROOT, @twRMRootIx, @twRMTObjectIx, @Transform_Position_dX, @Transform_Position_dY, @Transform_Position_dZ, @Transform_Rotation_dX, @Transform_Rotation_dY, @Transform_Rotation_dZ, @Transform_Rotation_dW, @Transform_Scale_dX, @Transform_Scale_dY, @Transform_Scale_dZ
+                     ELSE IF @bCoord = @RMTMATRIX_COORD_CAR
+                             EXEC dbo.call_RMTMatrix_Car                                 @twRMTObjectIx, @dA, @dB, @dC
+                     ELSE IF @bCoord = @RMTMATRIX_COORD_CYL
+                             EXEC dbo.call_RMTMatrix_Cyl                                 @twRMTObjectIx, @dA, @dB, @dC
+                     ELSE IF @bCoord = @RMTMATRIX_COORD_GEO
+                             EXEC dbo.call_RMTMatrix_Geo @SBO_CLASS_RMROOT, @twRMRootIx, @twRMTObjectIx, @dA, @dB, @dC
+
+                        EXEC dbo.call_RMTMatrix_Relative @SBO_CLASS_RMROOT, @twRMRootIx, @twRMTObjectIx
+
+                      -- The event carries the object as its matrices place it (call_RMTMatrix_Relative set its transform)
 
                       INSERT #Event
                              (sType, Self_wClass, Self_twObjectIx, Child_wClass, Child_twObjectIx, wFlags, twEventIz, sJSON_Object, sJSON_Child, sJSON_Change)

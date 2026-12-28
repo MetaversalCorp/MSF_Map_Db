@@ -187,7 +187,7 @@ CALL call_RMRoot_Event_RMCObject_Close(1, 42);
 
 ### call_RMRoot_Event_RMTObject_Open
 
-Generates an event when a terrestrial object is created directly under the root. Inserts the new object into the database and inserts an event record into the `#Event` temporary table with complete child object data.
+Generates an event when a terrestrial object is created directly under the root. Inserts the new object into the database, places it (`call_RMTMatrix_Nul`, `_Car`, `_Cyl` or `_Geo` by `@bCoord`, then `call_RMTMatrix_Relative`), and inserts an event record into the `#Event` temporary table with complete child object data. The event carries the transform the matrices give, not the one passed in.
 
 #### Parameters
 
@@ -210,6 +210,8 @@ Generates an event when a terrestrial object is created directly under the root.
 | `@Properties_bYouth` | TINYINT | Youth content rating |
 | `@Properties_bAdult` | TINYINT | Adult content rating |
 | `@Properties_bAvatar` | TINYINT | Avatar access allowed |
+| `@bCoord` | TINYINT | Coordinate system (0=Nul, 1=Car, 2=Cyl, 3=Geo); with Nul the transform passed in places the object |
+| `@dA`, `@dB`, `@dC` | FLOAT(53) | Coordinates |
 | `@twRMTObjectIx` | BIGINT OUTPUT | Created child object index |
 
 #### Tabs {.tabset}
@@ -238,7 +240,7 @@ SET @twRMTObjectIx = 0;
 CALL call_RMRoot_Event_RMTObject_Open(
     1, 'Test Region', 8, 0, 0, 1,
     -- ... additional parameters ...
-    @twRMTObjectIx
+    @twRMTObjectIx, @bError
 );
 ```
 
